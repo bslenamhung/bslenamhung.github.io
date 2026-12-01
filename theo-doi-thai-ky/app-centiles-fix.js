@@ -1004,15 +1004,28 @@ async function loadDueDateReminders(){
  const {data:followups,error}=await db.from("patient_due_date_followups").select("patient_user_id,birth_status,actual_birth_date,updated_at");
  if(error){status.textContent="Chưa tải được trạng thái theo dõi ngày dự sinh. Vui lòng tải lại trang hoặc thử nút Làm mới.";return;}
  const saved=new Map((followups||[]).map(r=>[r.patient_user_id,r]));
+ // Lấy ngày khám gần nhất của từng bệnh nhân để ưu tiên người vừa được cập nhật số liệu.
+ const {data:visitRows,error:visitError}=await db.from("fetal_weight_records")
+  .select("patient_user_id,scan_date")
+  .order("scan_date",{ascending:false})
+  .range(0,9999);
+ if(visitError){status.textContent="Không tải được ngày khám gần nhất để sắp xếp danh sách. Vui lòng bấm Làm mới.";console.error("Không tải được ngày khám gần nhất:",visitError);return;}
+ const latestVisitByPatient=new Map();
+ (visitRows||[]).forEach(r=>{if(r.patient_user_id&&r.scan_date&&!latestVisitByPatient.has(r.patient_user_id))latestVisitByPatient.set(r.patient_user_id,r.scan_date);});
  const today=todayLocal();
  const pending=(patientDirectory||[])
   .filter(p=>p.due_date&&(saved.get(p.user_id)?.birth_status!=="delivered"))
   .map(p=>{
    const diff=Math.round((Date.parse(p.due_date+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000);
-   return {...p,dueDiff:diff,followup:saved.get(p.user_id)||{birth_status:"pending"}};
+   return {...p,dueDiff:diff,latestVisitDate:latestVisitByPatient.get(p.user_id)||null,followup:saved.get(p.user_id)||{birth_status:"pending"}};
   })
   .filter(p=>p.dueDiff<0||(p.dueDiff>=0&&p.dueDiff<=35))
-  .sort((a,b)=>a.due_date.localeCompare(b.due_date));
+  .sort((a,b)=>{
+   if(a.latestVisitDate&&b.latestVisitDate)return b.latestVisitDate.localeCompare(a.latestVisitDate)||a.due_date.localeCompare(b.due_date);
+   if(a.latestVisitDate)return -1;
+   if(b.latestVisitDate)return 1;
+   return a.due_date.localeCompare(b.due_date);
+  });
  const groups=[
   {key:"week3",title:"Còn 3 tuần đến ngày sinh",subtitle:"Thai 35 tuần đến 36 tuần 6 ngày",countId:"adminDueWeek3Count",items:pending.filter(p=>p.dueDiff>=22&&p.dueDiff<=35)},
   {key:"week2",title:"Còn 2 tuần đến ngày sinh",subtitle:"Thai 37 tuần đến 37 tuần 6 ngày",countId:"adminDueWeek2Count",items:pending.filter(p=>p.dueDiff>=15&&p.dueDiff<=21)},
