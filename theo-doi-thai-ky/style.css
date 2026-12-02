@@ -1636,3 +1636,9 @@ label:has(#editPatientUltrasoundAbnormalities){
 #adminPatientProfile .profileGrid > div:has(#patientProfilePara) > strong{
   font-weight:800 !important;
 }
+
+/* Ensure PARA is highlighted with the full row, including its value, in the pregnancy admin profile. */
+#adminPatientProfile .adminImportantPatientField,
+#adminPatientProfile .adminImportantPatientField strong {
+  font-weight: 800 !important;
+}
