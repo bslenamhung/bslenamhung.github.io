@@ -288,10 +288,13 @@ async function loadAdminMotherSymptoms(){
 }
 function renderMilestones(map){
  const a=$("weeks3to5"),b=$("weeks18to21");a.replaceChildren();b.replaceChildren();
- for(const p of directory){
-  const pp=map.get(p.user_id);if(!pp||pp.status!=="confirmed")continue;
-  const days=ageDays(pp.birth_date,today());if(days<0)continue;
-  const target=days>=21&&days<=35?a:days>=126&&days<=147?b:null;if(!target)continue;
+ const candidates=directory.map(p=>({p,pp:map.get(p.user_id)}))
+  .filter(x=>x.pp&&x.pp.status==="confirmed")
+  .map(x=>({...x,days:ageDays(x.pp.birth_date,today())}))
+  .filter(x=>x.days>=0&&(x.days>=21&&x.days<=35||x.days>=126&&x.days<=147))
+  .sort((x,y)=>y.days-x.days||String(x.p.display_name||x.p.username||"").localeCompare(String(y.p.display_name||y.p.username||""),"vi"));
+ for(const {p,pp,days} of candidates){
+  const target=days>=21&&days<=35?a:b;
   const card=document.createElement("div");card.className="person";
   const detailBtn=document.createElement("button");detailBtn.type="button";detailBtn.className="patient-detail-trigger";
   detailBtn.textContent=(p.display_name||p.username)+"  ▾";detailBtn.setAttribute("aria-expanded","false");
