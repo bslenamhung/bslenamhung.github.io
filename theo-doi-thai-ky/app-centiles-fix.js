@@ -943,8 +943,18 @@ $("recordForm").addEventListener("submit", async e => {
   const {error}=await db.from("fetal_weight_records").insert(row);
   if(error){fail("recordMessage","Không lưu được: "+error.message);return;}
   $("recordForm").reset();$("gaWeeks").value="";$("gaDays").value="";
-  fail("recordMessage","Đã lưu lần khám.");
-  await loadSelectedPatient();
+  await refreshAdminPatientCounts();
+  if(staleObstetricFilterIds){
+   staleObstetricFilterIds=new Set((staleObstetricPatients||[]).map(p=>p.user_id));
+   selectedPatient=null;
+   $("patientSelect").value="";
+   renderPatientOptions();
+   await loadSelectedPatient();
+   toast("Đã lưu lần khám. Danh sách cảnh báo đã được cập nhật; bệnh nhân vừa nhập số liệu sẽ được đưa khỏi danh sách nếu không còn quá 7 ngày.");
+  }else{
+   fail("recordMessage","Đã lưu lần khám.");
+   await loadSelectedPatient();
+  }
 });
 $("testForm").addEventListener("submit", async e => {
   e.preventDefault(); fail("testMessage", "");
