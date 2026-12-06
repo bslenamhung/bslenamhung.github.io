@@ -537,22 +537,21 @@ function renderStaleObstetricPatients(){
 $("staleObstetricAlert")?.addEventListener("click",async(e)=>{
  e.preventDefault();
  e.stopPropagation();
- const search=$("patientSearch"),count=$("patientSearchCount"),panel=$("staleObstetricPanel");
- if(!search||!count)return;
+ const panel=$("staleObstetricPanel");
+ if(!panel)return;
+ staleObstetricFilterIds=null;
  showAdminView("obstetric");
- if(panel)panel.hidden=true;
- search.value="";
- selectedPatient=null;
+ panel.hidden=false;
+ renderStaleObstetricPatients();
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+ // Refresh the overdue list so the bell always opens the current patient list.
  try{
   await loadPatients();
-  staleObstetricFilterIds=new Set((staleObstetricPatients||[]).map(p=>p.user_id));
-  renderPatientOptions();
-  count.textContent="Đang lọc "+staleObstetricFilterIds.size+" bệnh nhân sản khoa quá 7 ngày chưa cập nhật trong mục Chọn bệnh nhân.";
-  search.scrollIntoView({behavior:"smooth",block:"center"});
-  search.focus({preventScroll:true});
+  renderStaleObstetricPatients();
  }catch(error){
-  console.error("Không lọc được bệnh nhân sản khoa quá hạn:",error);
-  count.textContent="Không tải được danh sách bệnh nhân chưa cập nhật. Vui lòng thử lại.";
+  console.error("Không tải được danh sách bệnh nhân sản khoa quá hạn:",error);
+  const status=$("staleObstetricPanelStatus");
+  if(status)status.textContent="Không tải được danh sách mới nhất. Vui lòng bấm Làm mới trang quản trị.";
  }
 });
 $("closeStaleObstetricPanel")?.addEventListener("click",()=>{$("staleObstetricPanel").hidden=true;});
