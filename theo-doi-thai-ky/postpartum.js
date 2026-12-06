@@ -291,7 +291,7 @@ function renderMilestones(map){
  const groups=[{el:a,min:21,max:35},{el:b,min:126,max:147}];
  for(const group of groups){
   const candidates=directory.map(p=>({p,pp:map.get(p.user_id)}))
-   .filter(x=>x.pp&&x.pp.status==="confirmed"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.pp.birth_date||"")))
+   .filter(x=>x.pp&&x.pp.status==="confirmed"&&String(x.pp.birth_date||"").length===10&&String(x.pp.birth_date)[4]==="-"&&String(x.pp.birth_date)[7]==="-")
    .map(x=>({...x,days:ageDays(x.pp.birth_date,today())}))
    .filter(x=>x.days>=group.min&&x.days<=group.max)
    .sort((x,y)=>String(x.pp.birth_date).localeCompare(String(y.pp.birth_date))||
