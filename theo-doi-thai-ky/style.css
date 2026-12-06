@@ -1642,3 +1642,9 @@ label:has(#editPatientUltrasoundAbnormalities){
 #adminPatientProfile .adminImportantPatientField strong {
   font-weight: 800 !important;
 }
+
+.stalePregnancyAlert{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-left:7px;padding:4px 8px;border-radius:999px;background:#fff0ed;color:#b42318;font-size:13px;font-weight:800;vertical-align:middle;white-space:nowrap;box-shadow:0 0 0 1px #f3b5ad inset}
+.stalePregnancyAlert[hidden]{display:none!important}
+.stalePregnancyAlert span:first-child{display:inline-block;animation:stalePregnancyBell 1.8s ease-in-out infinite}
+@keyframes stalePregnancyBell{0%,75%,100%{transform:rotate(0)}80%{transform:rotate(14deg)}85%{transform:rotate(-14deg)}90%{transform:rotate(9deg)}95%{transform:rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.stalePregnancyAlert span:first-child{animation:none}}
