@@ -430,7 +430,10 @@ function normalizePatientSearch(value) {
 function renderPatientOptions() {
  const select=$("patientSelect"), query=normalizePatientSearch($("patientSearch").value);
  const terms=query.split(/\s+/).filter(Boolean);
- const filtered=patientDirectory.filter(p=>{
+ const baseDirectory=staleObstetricFilterIds
+  ? patientDirectory.filter(p=>staleObstetricFilterIds.has(p.user_id))
+  : patientDirectory;
+ const filtered=baseDirectory.filter(p=>{
   const haystack=normalizePatientSearch([p.username,p.display_name,p.phone].filter(Boolean).join(" "));
   return terms.every(term=>haystack.includes(term));
  }).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
@@ -443,9 +446,13 @@ function renderPatientOptions() {
   select.add(new Option(label,p.user_id));
  });
  select.value=selectedPatient||"";
- $("patientSearchCount").textContent=query
-  ? "Tìm thấy "+filtered.length+" / "+patientDirectory.length+" bệnh nhân. Tên đăng nhập phù hợp được tìm cả khi chỉ nhập một phần; kết quả xếp từ tài khoản tạo gần nhất."
-  : "Có "+patientDirectory.length+" bệnh nhân. Gõ không dấu cũng tìm được.";
+ $("patientSearchCount").textContent=staleObstetricFilterIds
+  ? (query
+    ? "Tìm thấy "+filtered.length+" / "+baseDirectory.length+" bệnh nhân chưa cập nhật trong nhóm theo dõi sản khoa."
+    : "Đang lọc "+baseDirectory.length+" bệnh nhân sản khoa quá 7 ngày chưa cập nhật. Xóa bộ lọc bằng cách bấm lại mục Theo dõi sản khoa.")
+  : (query
+    ? "Tìm thấy "+filtered.length+" / "+patientDirectory.length+" bệnh nhân. Tên đăng nhập phù hợp được tìm cả khi chỉ nhập một phần; kết quả xếp từ tài khoản tạo gần nhất."
+    : "Có "+patientDirectory.length+" bệnh nhân. Gõ không dấu cũng tìm được.");
  if(query && filtered.length===0) $("patientSearchCount").textContent="Không tìm thấy bệnh nhân phù hợp. Thử họ tên không dấu, tên đăng nhập hoặc số điện thoại.";
 }
 function setAdminPatientCount(mode, counts){
@@ -462,6 +469,7 @@ function setAdminPatientCount(mode, counts){
 let adminPatientCounts={pregnancy:0,obstetric:0,postpartum:0};
 let stalePregnancyPatients=[];
 let staleObstetricPatients=[];
+let staleObstetricFilterIds=null;
 
 function renderStalePregnancyPatients(){
  const list=$("stalePregnancyPatientList"),status=$("stalePregnancyPanelStatus");
@@ -529,21 +537,22 @@ function renderStaleObstetricPatients(){
 $("staleObstetricAlert")?.addEventListener("click",async(e)=>{
  e.preventDefault();
  e.stopPropagation();
- const panel=$("staleObstetricPanel"),list=$("staleObstetricPatientList"),status=$("staleObstetricPanelStatus");
- if(!panel||!list||!status)return;
+ const search=$("patientSearch"),count=$("patientSearchCount"),panel=$("staleObstetricPanel");
+ if(!search||!count)return;
  showAdminView("obstetric");
- panel.hidden=false;
- list.replaceChildren();
- status.textContent="Đang tải và kiểm tra danh sách bệnh nhân quá 7 ngày chưa nhập số liệu…";
- panel.scrollIntoView({behavior:"smooth",block:"start"});
+ if(panel)panel.hidden=true;
+ search.value="";
+ selectedPatient=null;
  try{
   await loadPatients();
-  renderStaleObstetricPatients();
-  panel.hidden=false;
-  panel.scrollIntoView({behavior:"smooth",block:"start"});
+  staleObstetricFilterIds=new Set((staleObstetricPatients||[]).map(p=>p.user_id));
+  renderPatientOptions();
+  count.textContent="Đang lọc "+staleObstetricFilterIds.size+" bệnh nhân sản khoa quá 7 ngày chưa cập nhật trong mục Chọn bệnh nhân.";
+  search.scrollIntoView({behavior:"smooth",block:"center"});
+  search.focus({preventScroll:true});
  }catch(error){
-  console.error("Không tải được danh sách cảnh báo sản khoa:",error);
-  status.textContent="Không tải được dữ liệu để lập danh sách. Vui lòng tải lại trang và thử lại.";
+  console.error("Không lọc được bệnh nhân sản khoa quá hạn:",error);
+  count.textContent="Không tải được danh sách bệnh nhân chưa cập nhật. Vui lòng thử lại.";
  }
 });
 $("closeStaleObstetricPanel")?.addEventListener("click",()=>{$("staleObstetricPanel").hidden=true;});
@@ -1329,7 +1338,7 @@ function showAdminView(view){
  if(active)active.scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("togglePregnancyAdmin")?.addEventListener("click",()=>showAdminView("pregnancy"));
-$("toggleObstetricTracking")?.addEventListener("click",()=>showAdminView("obstetric"));
+$("toggleObstetricTracking")?.addEventListener("click",()=>{staleObstetricFilterIds=null;renderPatientOptions();showAdminView("obstetric");});
 $("togglePostpartumAdmin")?.addEventListener("click",()=>showAdminView("postpartum"));
 $("toggleRegistrationApproval")?.addEventListener("click",()=>showAdminView("registration"));
 // Pending patient registration review queue. Selecting a request prefills the existing
