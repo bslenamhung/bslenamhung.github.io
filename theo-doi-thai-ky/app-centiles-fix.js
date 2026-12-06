@@ -469,7 +469,7 @@ function renderStalePregnancyPatients(){
  list.replaceChildren();
  const patients=stalePregnancyPatients||[];
  status.textContent="Có "+patients.length+" bệnh nhân đang mang thai quá 4 tuần chưa có số liệu cân nặng thai nhi mới.";
- if(!patients.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Hiện không có bệnh nhân nào cần cảnh báo.";list.append(empty);return;}
+ if(!patients.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Hiện chưa tìm thấy bệnh nhân thuộc nhóm theo dõi sản khoa quá 7 ngày chưa nhập số liệu. Danh sách chỉ tính hồ sơ đang có ngày dự sinh, chưa xác nhận sinh và có ngày cập nhật gần nhất quá 7 ngày.";list.append(empty);return;}
  patients.forEach(p=>{
   const card=document.createElement("article");card.className="stalePregnancyPatient";
   const details=document.createElement("div");details.className="stalePregnancyPatientDetails";
@@ -526,11 +526,25 @@ function renderStaleObstetricPatients(){
   card.append(details,open);list.append(card);
  });
 }
-$("staleObstetricAlert")?.addEventListener("click",()=>{
+$("staleObstetricAlert")?.addEventListener("click",async(e)=>{
+ e.preventDefault();
+ e.stopPropagation();
+ const panel=$("staleObstetricPanel"),list=$("staleObstetricPatientList"),status=$("staleObstetricPanelStatus");
+ if(!panel||!list||!status)return;
  showAdminView("obstetric");
- const panel=$("staleObstetricPanel");panel.hidden=false;
- renderStaleObstetricPatients();
+ panel.hidden=false;
+ list.replaceChildren();
+ status.textContent="Đang tải và kiểm tra danh sách bệnh nhân quá 7 ngày chưa nhập số liệu…";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
+ try{
+  await loadPatients();
+  renderStaleObstetricPatients();
+  panel.hidden=false;
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){
+  console.error("Không tải được danh sách cảnh báo sản khoa:",error);
+  status.textContent="Không tải được dữ liệu để lập danh sách. Vui lòng tải lại trang và thử lại.";
+ }
 });
 $("closeStaleObstetricPanel")?.addEventListener("click",()=>{$("staleObstetricPanel").hidden=true;});
 
@@ -605,6 +619,7 @@ async function refreshAdminPatientCounts(){
     stalePregnancyPatients=[];staleObstetricPatients=[];
     staleAlert.hidden=true;
     const oa=$("staleObstetricAlert");if(oa)oa.hidden=true;
+    const os=$("staleObstetricPanelStatus");if(os)os.textContent="Lỗi khi tải ngày nhập số liệu gần nhất: "+(visitError.message||"Không rõ nguyên nhân")+".";
     console.error("Không tải được dữ liệu để kiểm tra cảnh báo quá hạn nhập số liệu:",visitError);
    }
   }else{
