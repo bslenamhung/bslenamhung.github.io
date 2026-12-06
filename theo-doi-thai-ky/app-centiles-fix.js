@@ -938,7 +938,7 @@ $("recordForm").addEventListener("submit", async e => {
   const followUpRaw=$("followUpDate").value.trim(); const followUpDate=followUpRaw ? dueDateIso(followUpRaw) : null;
   if(followUpRaw&&!followUpDate){fail("recordMessage","Ngày hẹn tái khám không hợp lệ. Vui lòng nhập theo dd/mm/yyyy.");$("followUpDate").value="";return;}
   const efwRaw=$("efw").value.trim(); const efwValue=efwRaw===""?null:Number(efwRaw);
-  if(efwValue!==null&&(!Number.isFinite(efwValue)||efwValue<100||efwValue>7000)){fail("recordMessage","Nếu nhập cân nặng, vui lòng nhập từ 100 đến 7000 gam.");return;}
+  if(efwValue!==null&&(!Number.isFinite(efwValue)||efwValue<=0||efwValue>7000)){fail("recordMessage","Nếu nhập cân nặng, vui lòng nhập số lớn hơn 0 và không quá 7000 gam.");return;}
   const row = { patient_user_id:selectedPatient, created_by:user.id, scan_date:scanDate, follow_up_date:followUpDate, ga_weeks:g.weeks, ga_days:g.days, efw_grams:efwValue, note:$("recordNote").value.trim() || null };
   const {error}=await db.from("fetal_weight_records").insert(row);
   if(error){fail("recordMessage","Không lưu được: "+error.message);return;}
@@ -1000,7 +1000,7 @@ function intergrowthEfwCentile(ga, percentile) {
 }
 function drawChart(data, canvasId="weightChart", emptyId="chartEmpty") {
   const canvas=$(canvasId),ctx=canvas.getContext("2d"),empty=$(emptyId);
-  const pts=[...data].filter(p=>p.efw_grams!==null&&p.efw_grams!==undefined&&Number.isFinite(Number(p.efw_grams))&&Number(p.efw_grams)>=100&&Number(p.efw_grams)<=7000)
+  const pts=[...data].filter(p=>p.efw_grams!==null&&p.efw_grams!==undefined&&Number.isFinite(Number(p.efw_grams))&&Number(p.efw_grams)>0&&Number(p.efw_grams)<=7000)
     .map(p=>({...p,gaExact:Number(p.ga_weeks)+Number(p.ga_days||0)/7,efw:Number(p.efw_grams)}))
     .sort((a,b)=>a.gaExact-b.gaExact);
   const W=1000,H=550,x0=78,x1=900,y0=42,y1=445,minGA=22,maxGA=40,minW=300,maxW=4500;
