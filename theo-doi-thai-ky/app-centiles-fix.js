@@ -461,6 +461,7 @@ function setAdminPatientCount(mode, counts){
 }
 let adminPatientCounts={pregnancy:0,obstetric:0,postpartum:0};
 let stalePregnancyPatients=[];
+let staleObstetricPatients=[];
 
 function renderStalePregnancyPatients(){
  const list=$("stalePregnancyPatientList"),status=$("stalePregnancyPanelStatus");
@@ -498,6 +499,41 @@ $("stalePregnancyAlert")?.addEventListener("click",()=>{
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 });
 $("closeStalePregnancyPanel")?.addEventListener("click",()=>{$("stalePregnancyPanel").hidden=true;});
+function renderStaleObstetricPatients(){
+ const list=$("staleObstetricPatientList"),status=$("staleObstetricPanelStatus");
+ if(!list||!status)return;
+ list.replaceChildren();
+ const patients=staleObstetricPatients||[];
+ status.textContent="Có "+patients.length+" bệnh nhân thuộc danh sách theo dõi sản khoa đã quá 7 ngày chưa có số liệu cân nặng thai nhi mới.";
+ if(!patients.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Hiện không có bệnh nhân nào cần cảnh báo.";list.append(empty);return;}
+ patients.forEach(p=>{
+  const card=document.createElement("article");card.className="stalePregnancyPatient";
+  const details=document.createElement("div");details.className="stalePregnancyPatientDetails";
+  const name=document.createElement("strong");name.textContent=p.display_name||p.username||"Chưa có họ tên";
+  const account=document.createElement("span");account.textContent="Tài khoản: "+(p.username||"Chưa cập nhật");
+  const phone=document.createElement("span");phone.textContent="Điện thoại: "+(p.phone||"Chưa cập nhật");
+  const last=document.createElement("span");last.textContent=p.neverMeasured?"Chưa từng nhập số liệu cân nặng thai nhi":"Ngày nhập số liệu gần nhất: "+(p.latestVisitDate?dateVi(p.latestVisitDate):"Chưa cập nhật");
+  const age=document.createElement("span");age.className="stalePregnancyAge";age.textContent="Đã "+p.daysSince+" ngày chưa cập nhật";
+  details.append(name,account,phone,last,age);
+  const open=document.createElement("button");open.type="button";open.className="primary";open.textContent="Mở hồ sơ";
+  open.addEventListener("click",async()=>{
+   showAdminView("pregnancy");
+   $("patientSearch").value=p.username||p.display_name||"";
+   renderPatientOptions();$("patientSelect").value=p.user_id;
+   await loadSelectedPatient();await refreshRecordGestation();
+   $("adminPatientProfile").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  card.append(details,open);list.append(card);
+ });
+}
+$("staleObstetricAlert")?.addEventListener("click",()=>{
+ showAdminView("obstetric");
+ const panel=$("staleObstetricPanel");panel.hidden=false;
+ renderStaleObstetricPatients();
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("closeStaleObstetricPanel")?.addEventListener("click",()=>{$("staleObstetricPanel").hidden=true;});
+
 
 async function refreshAdminPatientCounts(){
  if(user?.app_metadata?.role!=="admin")return;
@@ -544,13 +580,37 @@ async function refreshAdminPatientCounts(){
     }).filter(Boolean).sort((a,b)=>b.daysSince-a.daysSince);
     staleCount.textContent=String(stalePregnancyPatients.length);
     if(!$("stalePregnancyPanel").hidden)renderStalePregnancyPatients();
-    staleAlert.hidden=stale.length===0;
-    staleAlert.title=stale.length+" thai kỳ đã quá 4 tuần chưa có số liệu theo dõi mới";
+    staleAlert.hidden=stalePregnancyPatients.length===0;
+    staleAlert.title=stalePregnancyPatients.length+" thai kỳ đã quá 4 tuần chưa có số liệu theo dõi mới";
+    const obstetricAlert=$("staleObstetricAlert"),obstetricCount=$("staleObstetricAlertCount");
+    if(obstetricAlert&&obstetricCount){
+     const candidates=activePregnancies.filter(p=>{
+      const dueDiff=Math.round((Date.parse(p.due_date+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000);
+      return dueDiff<0||dueDiff<=35;
+     });
+     staleObstetricPatients=candidates.map(p=>{
+      const latestVisitDate=latestByPatient.get(p.user_id)||null;
+      const referenceDate=latestVisitDate||String(p.created_at||"").slice(0,10);
+      if(!referenceDate)return null;
+      const stamp=Date.parse(referenceDate+"T00:00:00");
+      const daysSince=Number.isFinite(stamp)?Math.floor((cutoff-stamp)/86400000):0;
+      return daysSince>7?{...p,latestVisitDate,referenceDate,daysSince,neverMeasured:!latestVisitDate}:null;
+     }).filter(Boolean).sort((a,b)=>b.daysSince-a.daysSince);
+     obstetricCount.textContent=String(staleObstetricPatients.length);
+     obstetricAlert.hidden=staleObstetricPatients.length===0;
+     obstetricAlert.title=staleObstetricPatients.length+" bệnh nhân sản khoa đã quá 1 tuần chưa có số liệu mới";
+     if(!$("staleObstetricPanel").hidden)renderStaleObstetricPatients();
+    }
    }else{
+    stalePregnancyPatients=[];staleObstetricPatients=[];
     staleAlert.hidden=true;
-    console.error("Không tải được dữ liệu để kiểm tra cảnh báo thai kỳ quá 4 tuần:",visitError);
+    const oa=$("staleObstetricAlert");if(oa)oa.hidden=true;
+    console.error("Không tải được dữ liệu để kiểm tra cảnh báo quá hạn nhập số liệu:",visitError);
    }
-  }else{staleCount.textContent="0";staleAlert.hidden=true;}
+  }else{
+   stalePregnancyPatients=[];staleObstetricPatients=[];staleCount.textContent="0";staleAlert.hidden=true;
+   const oa=$("staleObstetricAlert"),oc=$("staleObstetricAlertCount");if(oa)oa.hidden=true;if(oc)oc.textContent="0";
+  }
  }
  const active=$("adminDueDatePanel")&&!$("adminDueDatePanel").hidden?"obstetric":"pregnancy";
  setAdminPatientCount(active,adminPatientCounts);
