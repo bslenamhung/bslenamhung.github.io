@@ -460,6 +460,45 @@ function setAdminPatientCount(mode, counts){
  label.textContent=item[0];value.textContent=String(item[1]);note.textContent=item[2];
 }
 let adminPatientCounts={pregnancy:0,obstetric:0,postpartum:0};
+let stalePregnancyPatients=[];
+
+function renderStalePregnancyPatients(){
+ const list=$("stalePregnancyPatientList"),status=$("stalePregnancyPanelStatus");
+ if(!list||!status)return;
+ list.replaceChildren();
+ const patients=stalePregnancyPatients||[];
+ status.textContent="Có "+patients.length+" bệnh nhân đang mang thai quá 4 tuần chưa có số liệu cân nặng thai nhi mới.";
+ if(!patients.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Hiện không có bệnh nhân nào cần cảnh báo.";list.append(empty);return;}
+ patients.forEach(p=>{
+  const card=document.createElement("article");card.className="stalePregnancyPatient";
+  const details=document.createElement("div");details.className="stalePregnancyPatientDetails";
+  const name=document.createElement("strong");name.textContent=p.display_name||p.username||"Chưa có họ tên";
+  const account=document.createElement("span");account.textContent="Tài khoản: "+(p.username||"Chưa cập nhật");
+  const phone=document.createElement("span");phone.textContent="Điện thoại: "+(p.phone||"Chưa cập nhật");
+  const last=document.createElement("span");last.textContent=p.neverMeasured?"Chưa từng nhập số liệu cân nặng thai nhi":"Ngày nhập số liệu gần nhất: "+(p.latestVisitDate?dateVi(p.latestVisitDate):"Chưa cập nhật");
+  const age=document.createElement("span");age.className="stalePregnancyAge";age.textContent="Đã "+p.daysSince+" ngày chưa cập nhật";
+  details.append(name,account,phone,last,age);
+  const open=document.createElement("button");open.type="button";open.className="primary";open.textContent="Mở hồ sơ";
+  open.addEventListener("click",async()=>{
+   showAdminView("pregnancy");
+   $("patientSearch").value=p.username||p.display_name||"";
+   renderPatientOptions();
+   $("patientSelect").value=p.user_id;
+   await loadSelectedPatient();
+   await refreshRecordGestation();
+   $("adminPatientProfile").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  card.append(details,open);list.append(card);
+ });
+}
+$("stalePregnancyAlert")?.addEventListener("click",()=>{
+ showAdminView("pregnancy");
+ const panel=$("stalePregnancyPanel");panel.hidden=false;
+ renderStalePregnancyPatients();
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("closeStalePregnancyPanel")?.addEventListener("click",()=>{$("stalePregnancyPanel").hidden=true;});
+
 async function refreshAdminPatientCounts(){
  if(user?.app_metadata?.role!=="admin")return;
  const today=todayLocal();
@@ -495,13 +534,16 @@ async function refreshAdminPatientCounts(){
     const latestByPatient=new Map();
     (visits||[]).forEach(row=>{if(row.patient_user_id&&!latestByPatient.has(row.patient_user_id))latestByPatient.set(row.patient_user_id,row.scan_date);});
     const cutoff=Date.parse(today+"T00:00:00");
-    const stale=activePregnancies.filter(p=>{
-     const referenceDate=latestByPatient.get(p.user_id)||String(p.created_at||"").slice(0,10);
-     if(!referenceDate)return false;
+    stalePregnancyPatients=activePregnancies.map(p=>{
+     const latestVisitDate=latestByPatient.get(p.user_id)||null;
+     const referenceDate=latestVisitDate||String(p.created_at||"").slice(0,10);
+     if(!referenceDate)return null;
      const stamp=Date.parse(referenceDate+"T00:00:00");
-     return Number.isFinite(stamp)&&cutoff-stamp>28*86400000;
-    });
-    staleCount.textContent=String(stale.length);
+     const daysSince=Number.isFinite(stamp)?Math.floor((cutoff-stamp)/86400000):0;
+     return daysSince>28?{...p,latestVisitDate,referenceDate,daysSince,neverMeasured:!latestVisitDate}:null;
+    }).filter(Boolean).sort((a,b)=>b.daysSince-a.daysSince);
+    staleCount.textContent=String(stalePregnancyPatients.length);
+    if(!$("stalePregnancyPanel").hidden)renderStalePregnancyPatients();
     staleAlert.hidden=stale.length===0;
     staleAlert.title=stale.length+" thai kỳ đã quá 4 tuần chưa có số liệu theo dõi mới";
    }else{
