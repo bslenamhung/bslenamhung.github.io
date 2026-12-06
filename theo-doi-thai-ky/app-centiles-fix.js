@@ -483,6 +483,33 @@ async function refreshAdminPatientCounts(){
  if(followupResult.error||postpartumResult.error){
   const note=$("adminPatientCountNote");if(note)note.textContent="Một nguồn dữ liệu phụ chưa tải được; số đếm đã hiển thị từ dữ liệu truy cập được. Kiểm tra kết nối/bảng theo dõi sau sinh.";
  }
+
+ // Alert active pregnancies with no fetal measurement for more than 28 days.
+ // Use latest scan_date; for patients without any measurement, use profile created_at.
+ const staleAlert=$("stalePregnancyAlert"),staleCount=$("stalePregnancyAlertCount");
+ if(staleAlert&&staleCount){
+  const activeIds=activePregnancies.map(p=>p.user_id);
+  if(activeIds.length){
+   const {data:visits,error:visitError}=await db.from("fetal_weight_records").select("patient_user_id,scan_date").in("patient_user_id",activeIds).order("scan_date",{ascending:false});
+   if(!visitError){
+    const latestByPatient=new Map();
+    (visits||[]).forEach(row=>{if(row.patient_user_id&&!latestByPatient.has(row.patient_user_id))latestByPatient.set(row.patient_user_id,row.scan_date);});
+    const cutoff=Date.parse(today+"T00:00:00");
+    const stale=activePregnancies.filter(p=>{
+     const referenceDate=latestByPatient.get(p.user_id)||String(p.created_at||"").slice(0,10);
+     if(!referenceDate)return false;
+     const stamp=Date.parse(referenceDate+"T00:00:00");
+     return Number.isFinite(stamp)&&cutoff-stamp>28*86400000;
+    });
+    staleCount.textContent=String(stale.length);
+    staleAlert.hidden=stale.length===0;
+    staleAlert.title=stale.length+" thai kỳ đã quá 4 tuần chưa có số liệu theo dõi mới";
+   }else{
+    staleAlert.hidden=true;
+    console.error("Không tải được dữ liệu để kiểm tra cảnh báo thai kỳ quá 4 tuần:",visitError);
+   }
+  }else{staleCount.textContent="0";staleAlert.hidden=true;}
+ }
  const active=$("adminDueDatePanel")&&!$("adminDueDatePanel").hidden?"obstetric":"pregnancy";
  setAdminPatientCount(active,adminPatientCounts);
 }
