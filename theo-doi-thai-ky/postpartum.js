@@ -288,31 +288,33 @@ async function loadAdminMotherSymptoms(){
 }
 function renderMilestones(map){
  const a=$("weeks3to5"),b=$("weeks18to21");a.replaceChildren();b.replaceChildren();
- const candidates=directory.map(p=>({p,pp:map.get(p.user_id)}))
-  .filter(x=>x.pp&&x.pp.status==="confirmed")
-  .map(x=>({...x,days:ageDays(x.pp.birth_date,today())}))
-  .filter(x=>x.days>=0&&(x.days>=21&&x.days<=35||x.days>=126&&x.days<=147))
-  .sort((x,y)=>y.days-x.days||String(x.p.display_name||x.p.username||"").localeCompare(String(y.p.display_name||y.p.username||""),"vi"));
- for(const {p,pp,days} of candidates){
-  const target=days>=21&&days<=35?a:b;
-  const card=document.createElement("div");card.className="person";
-  const detailBtn=document.createElement("button");detailBtn.type="button";detailBtn.className="patient-detail-trigger";
-  detailBtn.textContent=(p.display_name||p.username)+"  ▾";detailBtn.setAttribute("aria-expanded","false");
-  const small=document.createElement("small");small.textContent=ageText(pp.birth_date,today())+" · Ngày sinh: "+vi(pp.birth_date);
-  card.append(detailBtn,small);target.append(card);
-  detailBtn.addEventListener("click",async()=>{
-   const existing=target.querySelector('[data-detail-for="'+p.user_id+'"]');
-   if(existing){existing.remove();detailBtn.setAttribute("aria-expanded","false");detailBtn.textContent=(p.display_name||p.username)+"  ▾";return;}
-   document.querySelectorAll("#adminMilestones .patient-detail-panel").forEach(x=>x.remove());
-   document.querySelectorAll("#adminMilestones .patient-detail-trigger").forEach(x=>{x.setAttribute("aria-expanded","false");x.textContent=x.textContent.replace("  ▴","  ▾");});
-   const detail=document.createElement("div");detail.className="patient-detail-panel";detail.dataset.detailFor=p.user_id;
-   detail.style.margin="8px 0 14px";detail.innerHTML='<p class="muted">Đang tải thông tin bệnh nhân…</p>';
-   card.after(detail);detailBtn.setAttribute("aria-expanded","true");detailBtn.textContent=(p.display_name||p.username)+"  ▴";
-   await loadPatientDetail(p,pp,detail);
-  });
+ const groups=[{el:a,min:21,max:35},{el:b,min:126,max:147}];
+ for(const group of groups){
+  const candidates=directory.map(p=>({p,pp:map.get(p.user_id)}))
+   .filter(x=>x.pp&&x.pp.status==="confirmed"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.pp.birth_date||"")))
+   .map(x=>({...x,days:ageDays(x.pp.birth_date,today())}))
+   .filter(x=>x.days>=group.min&&x.days<=group.max)
+   .sort((x,y)=>String(x.pp.birth_date).localeCompare(String(y.pp.birth_date))||
+     String(x.p.display_name||x.p.username||"").localeCompare(String(y.p.display_name||y.p.username||""),"vi"));
+  for(const {p,pp} of candidates){
+   const card=document.createElement("div");card.className="person";
+   const detailBtn=document.createElement("button");detailBtn.type="button";detailBtn.className="patient-detail-trigger";
+   detailBtn.textContent=(p.display_name||p.username)+"  ▾";detailBtn.setAttribute("aria-expanded","false");
+   const small=document.createElement("small");small.textContent=ageText(pp.birth_date,today())+" · Ngày sinh: "+vi(pp.birth_date);
+   card.append(detailBtn,small);group.el.append(card);
+   detailBtn.addEventListener("click",async()=>{
+    const existing=group.el.querySelector('[data-detail-for="'+p.user_id+'"]');
+    if(existing){existing.remove();detailBtn.setAttribute("aria-expanded","false");detailBtn.textContent=(p.display_name||p.username)+"  ▾";return;}
+    document.querySelectorAll("#adminMilestones .patient-detail-panel").forEach(x=>x.remove());
+    document.querySelectorAll("#adminMilestones .patient-detail-trigger").forEach(x=>{x.setAttribute("aria-expanded","false");x.textContent=x.textContent.replace("  ▴","  ▾");});
+    const detail=document.createElement("div");detail.className="patient-detail-panel";detail.dataset.detailFor=p.user_id;
+    detail.style.margin="8px 0 14px";detail.innerHTML='<p class="muted">Đang tải thông tin bệnh nhân…</p>';
+    card.after(detail);detailBtn.setAttribute("aria-expanded","true");detailBtn.textContent=(p.display_name||p.username)+"  ▴";
+    await loadPatientDetail(p,pp,detail);
+   });
+  }
+  if(!group.el.children.length)group.el.textContent="Chưa có bệnh nhân trong mốc này.";
  }
- if(!a.children.length)a.textContent="Chưa có bệnh nhân trong mốc này.";
- if(!b.children.length)b.textContent="Chưa có bệnh nhân trong mốc này.";
 }
 $("adminBirthForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("adminPatientSelect").value,birth_date=dateToISO($("adminBirthDate").value),sex=$("adminBabySex").value;if(!id||!birth_date||birth_date>today()){msg("adminBirthStatus","Chọn bệnh nhân và ngày sinh hợp lệ.");return;}const w=$("adminBirthWeight").value,l=$("adminBirthLength").value;const {error}=await db.from("patient_postpartum_profiles").upsert({patient_user_id:id,birth_date,sex,birth_weight_g:w?Number(w):null,birth_length_cm:l?Number(l):null,status:"confirmed",source:"doctor",confirmed_by:user.id,confirmed_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"patient_user_id"});if(error){msg("adminBirthStatus","Không lưu được thông tin sinh: "+error.message);return;}msg("adminBirthStatus","Đã xác nhận sinh và lưu thông tin.");await loadDirectory();});
 start().then(()=>{window.__BSHUNG_POSTPARTUM_BOOT_OK__?.();}).catch(e=>{console.error("[Theo dõi sau sinh] Khởi tạo thất bại:",e);const status=$("sessionStatus");if(status){status.hidden=false;status.textContent=e?.message==="Kiểm tra phiên đăng nhập quá thời gian chờ."?"Không thể xác minh phiên đăng nhập sau 10 giây. Vui lòng đăng nhập lại hoặc tải lại trang.":"Có lỗi khi tải khu vực sau sinh: "+(e?.message||"lỗi không xác định");}});
