@@ -1903,3 +1903,7 @@ label:has(#editPatientUltrasoundAbnormalities){
 
 /* Admin exclusive navigation: the hidden attribute must win over every panel layout rule. */
 #adminView [hidden]{display:none!important}
+
+
+/* Respect hidden state for every portal and admin panel. */
+main [hidden]{display:none!important}
