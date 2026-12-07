@@ -1334,6 +1334,8 @@ function showAdminView(view){
   obstetric:$("adminDueDatePanel"),
   postpartum:$("postpartumAdminPanel"),
   registration:$("registrationApprovalPanel"),
+  infertility:$("infertilityAdminPanel"),
+  gynecology:$("gynecologyAdminPanel"),
   stats:$("patientAccessStatsPanel")
  };
  // Also close secondary admin work areas so only the chosen dashboard section remains.
@@ -1341,9 +1343,9 @@ function showAdminView(view){
  Object.entries(panels).forEach(([key,panel])=>{
   if(panel)panel.hidden=(key!==view);
  });
- ["togglePregnancyAdmin","toggleObstetricTracking","togglePostpartumAdmin","toggleRegistrationApproval","togglePatientAccessStats"].forEach((id,index)=>{
+ ["togglePregnancyAdmin","toggleObstetricTracking","togglePostpartumAdmin","toggleRegistrationApproval","toggleInfertilityAdmin","toggleGynecologyAdmin","togglePatientAccessStats"].forEach((id,index)=>{
   const button=$(id);if(!button)return;
-  const selected=["pregnancy","obstetric","postpartum","registration","stats"][index]===view;
+  const selected=["pregnancy","obstetric","postpartum","registration","infertility","gynecology","stats"][index]===view;
   button.classList.toggle("active",selected);
   button.setAttribute("aria-expanded",String(selected));
  });
