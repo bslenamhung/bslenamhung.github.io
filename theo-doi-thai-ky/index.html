@@ -84,7 +84,7 @@
 }
 @media(prefers-reduced-motion:reduce){.pregnancyFeatureGrid .pregnancyFeatureCard{transition:none}}
 </style>
-</head>
+<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#b84e79"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="BS HÙNG"><link rel="apple-touch-icon" href="./clinic-logo-bs-hung.jpg"><link rel="stylesheet" href="./pwa.css?v=20261207-pwa-v1"></head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
 <main>
@@ -536,4 +536,5 @@ document.addEventListener("DOMContentLoaded",function(){
  if(pregnancyLink)pregnancyLink.addEventListener("click",function(e){e.preventDefault();panel.hidden=true;tracking.hidden=false;document.querySelectorAll(".patientAreaSwitchLink").forEach(a=>a.classList.toggle("active",a===pregnancyLink));});
  frame.addEventListener("load",function(){try{const doc=frame.contentDocument;if(!doc)return;const resize=()=>{const main=doc.querySelector("main");const contentBottom=main?Math.ceil(main.getBoundingClientRect().bottom+doc.defaultView.scrollY):0;const footer=doc.querySelector(".clinicFooter");const footerHeight=footer?Math.ceil(footer.getBoundingClientRect().height):0;/* Use content height plus footer height, not footer absolute bottom: mobile layouts can leave footer at viewport bottom and create a large blank iframe tail. */const contentHeight=contentBottom+footerHeight+8;frame.style.height=Math.max(220,contentHeight)+"px";};resize();if(frame._resizeObserver)frame._resizeObserver.disconnect();frame._resizeObserver=new ResizeObserver(resize);const main=doc.querySelector("main");if(main)frame._resizeObserver.observe(main);if(doc.body)frame._resizeObserver.observe(doc.body);}catch(e){}});
 });
-</script></body></html>
+</script><script src="./pwa.js?v=20261207-pwa-v1"></script>
+</body></html>
