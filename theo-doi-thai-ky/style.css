@@ -1663,3 +1663,131 @@ label:has(#editPatientUltrasoundAbnormalities){
 
 #staleObstetricAlert{margin-left:6px}
 #staleObstetricAlert[hidden]{display:none!important}
+
+
+/* Patient-facing mobile readability: larger type without changing the admin dashboard. */
+@media (max-width: 720px) {
+  #patientView {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  #patientView p,
+  #patientView li,
+  #patientView label,
+  #patientView .muted,
+  #patientView .note,
+  #patientView .empty,
+  #patientView .emptyInline {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  #patientView h2,
+  #patientView .panel > h2,
+  #patientView .pregnancyDetailSection h2 {
+    font-size: 20px;
+    line-height: 1.4;
+  }
+  #patientView h3 {
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  #patientView .head h1 {
+    font-size: clamp(27px, 7vw, 34px);
+    line-height: 1.25;
+  }
+  #patientView .head .eyebrow {
+    font-size: 12px;
+    letter-spacing: .08em;
+  }
+  #patientView .patientAreaSwitchLink {
+    font-size: 16px;
+    line-height: 1.4;
+    min-height: 52px;
+  }
+  #patientView .shopPortalLink strong {
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  #patientView .shopPortalLink small {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  #patientView .profileDisclosureTitle {
+    font-size: 19px;
+    line-height: 1.45;
+  }
+  #patientView .profileDisclosureGestation {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  #patientView .profileDisclosureHint {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  #patientView .profileGrid small {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  #patientView .profileGrid strong {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  #patientView .pregnancyFeatureText strong {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  #patientView .pregnancyFeatureText small {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  #patientView .pregnancyScheduleItem strong {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  #patientView .pregnancyScheduleItem span {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  #patientView .maternalWeightPanel h2 {
+    font-size: 20px;
+  }
+  #patientView .maternalWeightForm label,
+  #patientView .maternalWeightAdvice,
+  #patientView .maternalWeightPanel > p.muted,
+  #patientView .maternalWeightPanel .maternalWeightArticleLink {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  #patientView .maternalWeightForm input,
+  #patientView .maternalWeightForm select,
+  #patientView input,
+  #patientView select,
+  #patientView textarea {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  #patientView button,
+  #patientView .btn {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  #patientView .patientOrdersDisclosure > summary {
+    font-size: 19px;
+    line-height: 1.45;
+  }
+  #patientView .patientOrdersIntro,
+  #patientView .patientOrdersMessage,
+  #patientView .patientOrderHead span,
+  #patientView .patientOrderMeta span,
+  #patientView .patientOrderHint {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  #patientView .patientOrderItem li {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  #patientView table {
+    font-size: 14px;
+  }
+}
