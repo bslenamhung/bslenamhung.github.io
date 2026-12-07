@@ -11,21 +11,7 @@ const disclosure = document.getElementById("patientOrdersDisclosure");
 const root = document.getElementById("patientOrdersCard");
 const list = document.getElementById("patientOrdersList");
 const message = document.getElementById("patientOrdersMessage");
-// Keep the shop card immediately above purchase history at the bottom of the patient view.
-const shopCard = document.querySelector("#patientView .shopPortalLink");
-const patientNav = document.querySelector("#patientView .patientQuickNav");
-const patientView = document.getElementById("patientView");
-const moveShopAndOrdersToBottom = () => {
-  if (!patientView || !disclosure) return;
-  if (patientNav?.parentNode) {
-    patientNav.parentNode.insertBefore(disclosure, patientNav);
-    if (shopCard) disclosure.parentNode.insertBefore(shopCard, disclosure);
-  } else {
-    if (shopCard) patientView.appendChild(shopCard);
-    patientView.appendChild(disclosure);
-  }
-};
-moveShopAndOrdersToBottom();
+// The shop card and purchase history are placed structurally at the bottom of #pregnancyTracking in index.html.
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[c]));
