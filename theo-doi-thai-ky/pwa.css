@@ -1,0 +1,12 @@
+.bshung-pwa-install{
+ position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));
+ z-index:9998;display:flex;align-items:center;gap:8px;
+ padding:11px 16px;border:1px solid #e7b8cc;border-radius:999px;
+ background:#b84e79;color:#fff;font:700 14px/1.2 "Be Vietnam Pro",system-ui,sans-serif;
+ box-shadow:0 8px 24px rgba(93,35,65,.22);cursor:pointer;
+}
+.bshung-pwa-install span:first-child{font-size:20px;line-height:1}
+.bshung-pwa-install:focus-visible{outline:3px solid #843651;outline-offset:3px}
+.bshung-pwa-install[hidden]{display:none!important}
+@media(max-width:520px){.bshung-pwa-install{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 14px;font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.bshung-pwa-install{transition:transform .15s ease,box-shadow .15s ease}.bshung-pwa-install:active{transform:scale(.97)}}
