@@ -11,11 +11,21 @@ const disclosure = document.getElementById("patientOrdersDisclosure");
 const root = document.getElementById("patientOrdersCard");
 const list = document.getElementById("patientOrdersList");
 const message = document.getElementById("patientOrdersMessage");
-// Keep purchase history at the bottom of the patient view, just before its clinic navigation/footer.
+// Keep the shop card immediately above purchase history at the bottom of the patient view.
+const shopCard = document.querySelector("#patientView .shopPortalLink");
 const patientNav = document.querySelector("#patientView .patientQuickNav");
 const patientView = document.getElementById("patientView");
-const moveOrdersToBottom = () => { if (disclosure && patientNav?.parentNode) patientNav.parentNode.insertBefore(disclosure, patientNav); else if (disclosure && patientView) patientView.appendChild(disclosure); };
-moveOrdersToBottom();
+const moveShopAndOrdersToBottom = () => {
+  if (!patientView || !disclosure) return;
+  if (patientNav?.parentNode) {
+    patientNav.parentNode.insertBefore(disclosure, patientNav);
+    if (shopCard) disclosure.parentNode.insertBefore(shopCard, disclosure);
+  } else {
+    if (shopCard) patientView.appendChild(shopCard);
+    patientView.appendChild(disclosure);
+  }
+};
+moveShopAndOrdersToBottom();
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[c]));
