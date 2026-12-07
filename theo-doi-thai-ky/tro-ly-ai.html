@@ -12,7 +12,7 @@ html,body{height:100%;min-height:100%;}body{display:flex;flex-direction:column;b
 @media(max-width:650px){header{padding:9px 12px}.chatMain{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.chatTop{gap:8px;margin-bottom:8px}.chatTitle h1{font-size:17px}.chatTitle p{font-size:10px}.backButton{padding:9px 10px;font-size:12px}.chatShell{grid-template-columns:1fr;grid-template-rows:minmax(105px,25%) minmax(0,1fr);gap:8px}.chatThreads{padding:8px}.threadsHeader{margin-bottom:6px}.chatThreadList{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:3px}.chatThreadList .qaThreadButton{flex:0 0 190px;max-width:190px}.conversationHead{padding:10px 12px}.conversationMessages{padding:10px}.chatComposer{padding:9px}.chatComposer textarea{min-height:64px}.chatFooter{font-size:9px}}
 @media(min-width:651px){.chatMain{height:calc(100dvh - 66px);max-height:1000px}.chatShell{min-height:420px}}
 </style>
-</head>
+<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#b84e79"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="BS HÙNG"><link rel="apple-touch-icon" href="./clinic-logo-bs-hung.jpg"><link rel="stylesheet" href="./pwa.css?v=20261207-pwa-v1"></head>
 <body>
 <header><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám BS Hùng"><div><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN BS HÙNG</strong><small>Trợ lý hỏi đáp thai kỳ</small></div></header>
 <main class="chatMain" id="chatApp" hidden>
@@ -29,4 +29,5 @@ html,body{height:100%;min-height:100%;}body{display:flex;flex-direction:column;b
 <section id="chatGate" class="chatGate" hidden><h1>Trợ lý AI BS Hùng</h1><p id="gateMessage">Đang kiểm tra tài khoản…</p><p><a href="index.html">Quay lại cổng theo dõi thai kỳ</a></p></section>
 <div class="chatFooter">Thông tin AI chỉ mang tính tham khảo, không thay thế khám trực tiếp. Khi có dấu hiệu cấp cứu, hãy đến cơ sở y tế ngay.</div>
 <script type="module" src="tro-ly-ai.js?v=20261011chatroutefix2"></script>
+<script src="./pwa.js?v=20261207-pwa-v1"></script>
 </body></html>
