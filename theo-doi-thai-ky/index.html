@@ -556,6 +556,8 @@ document.addEventListener("DOMContentLoaded",function(){
  const close=document.getElementById("closePregnancyArticle");
  const backdrop=document.getElementById("pregnancyArticleBackdrop");
  if(!modal||!frame||!close||!backdrop)return;
+ /* Đưa cửa sổ ra khỏi mọi vùng nội dung có thể tạo containing block cho position:fixed. */
+ document.documentElement.appendChild(modal);
  let previousFocus=null;
  function closeArticle(){
    modal.hidden=true;
