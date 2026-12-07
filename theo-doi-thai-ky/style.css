@@ -1879,3 +1879,15 @@ label:has(#editPatientUltrasoundAbnormalities){
     font-size: 24px;
   }
 }
+
+/* Admin patient access analytics */
+.patientAccessStatsCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 24px}
+.patientAccessStatCard{border:1px solid var(--line,#eadde5);border-radius:16px;background:#fff;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.patientAccessStatCard strong{font-size:clamp(22px,3vw,30px);color:var(--brand,#b64c7b);line-height:1.2}
+.patientAccessStatCard span{font-size:14px;line-height:1.45;color:var(--muted,#766c75)}
+.patientAccessRecentTitle{margin:20px 0 12px}
+.patientAccessRecentList{display:grid;gap:8px}
+.patientAccessRecentRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line,#eadde5);border-radius:12px;background:#fff}
+.patientAccessRecentRow strong{font-size:15px}
+.patientAccessRecentRow span{font-size:13px;color:var(--muted,#766c75);text-align:right}
+@media(max-width:640px){.patientAccessStatsCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.patientAccessStatCard{padding:13px}.patientAccessStatCard span{font-size:13px}.patientAccessRecentRow{align-items:flex-start;flex-direction:column;gap:4px}.patientAccessRecentRow span{text-align:left}}
