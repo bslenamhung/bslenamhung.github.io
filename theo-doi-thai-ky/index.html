@@ -223,11 +223,11 @@
   <div class="pregnancyScheduleList">
     <article class="pregnancyScheduleItem"><strong>6–8 tuần</strong><span>Xác định vị trí thai, số lượng thai, khả năng sống và tuổi thai.</span></article>
     <article class="pregnancyScheduleItem"><strong>9–10 tuần</strong><span>Kiểm tra tim thai; thực hiện các xét nghiệm ban đầu theo chỉ định như công thức máu, nhóm máu ABO/Rh, viêm gan B (HBsAg) và các xét nghiệm cần thiết khác.</span></article>
-    <a class="pregnancyScheduleItem" href="https://bslenamhung.github.io/bai-viet/sieu-am-sang-loc-quy-1.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;cursor:pointer" aria-label="Đọc bài viết Siêu âm sàng lọc quý I thai kỳ"><strong>11 tuần đến 13 tuần 6 ngày</strong><span>Khám và sàng lọc hình thái quý I, sàng lọc tiền sản giật, xét nghiệm NIPT theo lựa chọn.</span></a>
-    <a class="pregnancyScheduleItem" href="https://bslenamhung.github.io/bai-viet/sieu-am-sang-loc-quy-2.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;cursor:pointer" aria-label="Đọc bài viết Siêu âm sàng lọc quý II thai kỳ"><strong>18–22 tuần</strong><span>Siêu âm khảo sát hình thái thai nhi quý II từ đầu đến chân, sàng lọc bất thường tim thai, não thai và các bộ phận khác.</span></a>
-    <a class="pregnancyScheduleItem" href="https://bslenamhung.github.io/bai-viet/xet-nghiem-tieu-duong-thai-ky.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;cursor:pointer" aria-label="Đọc bài viết Xét nghiệm tiểu đường thai kỳ"><strong>24–28 tuần</strong><span>Khám thai, sàng lọc đái tháo đường thai kỳ.</span></a>
+    <a class="pregnancyScheduleItem" href="https://bslenamhung.github.io/bai-viet/sieu-am-sang-loc-quy-1.html" style="color:inherit;text-decoration:none;cursor:pointer" aria-label="Đọc bài viết Siêu âm sàng lọc quý I thai kỳ"><strong>11 tuần đến 13 tuần 6 ngày</strong><span>Khám và sàng lọc hình thái quý I, sàng lọc tiền sản giật, xét nghiệm NIPT theo lựa chọn.</span></a>
+    <a class="pregnancyScheduleItem" href="https://bslenamhung.github.io/bai-viet/sieu-am-sang-loc-quy-2.html" style="color:inherit;text-decoration:none;cursor:pointer" aria-label="Đọc bài viết Siêu âm sàng lọc quý II thai kỳ"><strong>18–22 tuần</strong><span>Siêu âm khảo sát hình thái thai nhi quý II từ đầu đến chân, sàng lọc bất thường tim thai, não thai và các bộ phận khác.</span></a>
+    <a class="pregnancyScheduleItem" href="https://bslenamhung.github.io/bai-viet/xet-nghiem-tieu-duong-thai-ky.html" style="color:inherit;text-decoration:none;cursor:pointer" aria-label="Đọc bài viết Xét nghiệm tiểu đường thai kỳ"><strong>24–28 tuần</strong><span>Khám thai, sàng lọc đái tháo đường thai kỳ.</span></a>
     <article class="pregnancyScheduleItem"><strong>29–33 tuần</strong><span>Sàng lọc hình thái thai nhi quý III, xét nghiệm nước tiểu.</span></article>
-    <a class="pregnancyScheduleItem" href="https://bslenamhung.github.io/bai-viet/xet-nghiem-gbs-thai-ky.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;cursor:pointer" aria-label="Đọc bài viết Xét nghiệm GBS thai kỳ"><strong>35–38 tuần</strong><span>Khám thai, đo sức khỏe thai nhi (CTG), sàng lọc liên cầu khuẩn nhóm B (GBS).</span></a>
+    <a class="pregnancyScheduleItem" href="https://bslenamhung.github.io/bai-viet/xet-nghiem-gbs-thai-ky.html" style="color:inherit;text-decoration:none;cursor:pointer" aria-label="Đọc bài viết Xét nghiệm GBS thai kỳ"><strong>35–38 tuần</strong><span>Khám thai, đo sức khỏe thai nhi (CTG), sàng lọc liên cầu khuẩn nhóm B (GBS).</span></a>
   </div>
   <div class="pregnancySafetyNote">Các mốc trên chỉ mang tính tham khảo, không thay thế lịch hẹn cá nhân hoặc đánh giá trực tiếp.</div>
 <section class="panel followUpPanel"><h2>Lịch hẹn tái khám</h2><p id="patientNextFollowUp" class="nextFollowUpValue">Chưa có lịch hẹn tái khám được cập nhật.</p><p class="muted">Ngày hẹn do phòng khám cập nhật sau mỗi lần khám.</p></section>
@@ -537,5 +537,53 @@ document.addEventListener("DOMContentLoaded",function(){
  if(pregnancyLink)pregnancyLink.addEventListener("click",function(e){e.preventDefault();panel.hidden=true;tracking.hidden=false;document.querySelectorAll(".patientAreaSwitchLink").forEach(a=>a.classList.toggle("active",a===pregnancyLink));});
  frame.addEventListener("load",function(){try{const doc=frame.contentDocument;if(!doc)return;const resize=()=>{const main=doc.querySelector("main");const contentBottom=main?Math.ceil(main.getBoundingClientRect().bottom+doc.defaultView.scrollY):0;const footer=doc.querySelector(".clinicFooter");const footerHeight=footer?Math.ceil(footer.getBoundingClientRect().height):0;/* Use content height plus footer height, not footer absolute bottom: mobile layouts can leave footer at viewport bottom and create a large blank iframe tail. */const contentHeight=contentBottom+footerHeight+8;frame.style.height=Math.max(220,contentHeight)+"px";};resize();if(frame._resizeObserver)frame._resizeObserver.disconnect();frame._resizeObserver=new ResizeObserver(resize);const main=doc.querySelector("main");if(main)frame._resizeObserver.observe(main);if(doc.body)frame._resizeObserver.observe(doc.body);}catch(e){}});
 });
-</script><script src="./pwa.js?v=20261207-pwa-v7"></script>
+</script>
+<div id="pregnancyArticleModal" class="pregnancyArticleModal" hidden aria-hidden="true">
+  <button type="button" class="pregnancyArticleBackdrop" id="pregnancyArticleBackdrop" aria-label="Đóng bài viết"></button>
+  <section class="pregnancyArticleDialog" role="dialog" aria-modal="true" aria-labelledby="pregnancyArticleTitle">
+    <div class="pregnancyArticleHeader">
+      <strong id="pregnancyArticleTitle">Bài viết hướng dẫn</strong>
+      <button type="button" id="closePregnancyArticle" class="pregnancyArticleClose" aria-label="Đóng cửa sổ">×</button>
+    </div>
+    <iframe id="pregnancyArticleFrame" title="Nội dung bài viết" src="about:blank" loading="lazy"></iframe>
+  </section>
+</div>
+<script>
+(function(){
+ const modal=document.getElementById("pregnancyArticleModal");
+ const frame=document.getElementById("pregnancyArticleFrame");
+ const title=document.getElementById("pregnancyArticleTitle");
+ const close=document.getElementById("closePregnancyArticle");
+ const backdrop=document.getElementById("pregnancyArticleBackdrop");
+ if(!modal||!frame||!close||!backdrop)return;
+ let previousFocus=null;
+ function closeArticle(){
+   modal.hidden=true;
+   modal.setAttribute("aria-hidden","true");
+   document.body.classList.remove("pregnancyArticleOpen");
+   frame.src="about:blank";
+   if(previousFocus&&previousFocus.focus)previousFocus.focus();
+ }
+ document.addEventListener("click",function(event){
+   const link=event.target.closest('a.pregnancyScheduleItem[href*="/bai-viet/"]');
+   if(!link)return;
+   event.preventDefault();
+   previousFocus=link;
+   const heading=link.querySelector("strong");
+   title.textContent=heading?heading.textContent:"Bài viết hướng dẫn";
+   frame.src=link.href;
+   modal.hidden=false;
+   modal.setAttribute("aria-hidden","false");
+   document.body.classList.add("pregnancyArticleOpen");
+   close.focus();
+ });
+ close.addEventListener("click",closeArticle);
+ backdrop.addEventListener("click",closeArticle);
+ document.addEventListener("keydown",function(event){
+   if(event.key==="Escape"&&!modal.hidden)closeArticle();
+ });
+})();
+</script>
+
+<script src="./pwa.js?v=20261207-pwa-v7"></script>
 </body></html>
