@@ -1891,3 +1891,11 @@ label:has(#editPatientUltrasoundAbnormalities){
 .patientAccessRecentRow strong{font-size:15px}
 .patientAccessRecentRow span{font-size:13px;color:var(--muted,#766c75);text-align:right}
 @media(max-width:640px){.patientAccessStatsCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.patientAccessStatCard{padding:13px}.patientAccessStatCard span{font-size:13px}.patientAccessRecentRow{align-items:flex-start;flex-direction:column;gap:4px}.patientAccessRecentRow span{text-align:left}}
+
+.patientAccessDailyChart{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:4px;align-items:end;min-height:170px;padding:14px 8px;border:1px solid var(--line,#eadde5);border-radius:14px;background:#fff;overflow-x:auto}
+.patientAccessDay{height:140px;min-width:8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.patientAccessDay strong{font-size:10px;color:var(--muted,#766c75);font-weight:600}
+.patientAccessBarTrack{height:92px;width:100%;max-width:14px;display:flex;align-items:flex-end;border-radius:6px;background:#f7edf2;overflow:hidden}
+.patientAccessBarFill{display:block;width:100%;min-height:2px;border-radius:6px 6px 0 0;background:var(--brand,#b64c7b)}
+.patientAccessDay small{font-size:9px;color:var(--muted,#766c75);white-space:nowrap}
+@media(max-width:640px){.patientAccessDailyChart{grid-template-columns:repeat(30,minmax(18px,1fr));gap:5px}.patientAccessDay{height:135px}.patientAccessDay small{font-size:10px}}
