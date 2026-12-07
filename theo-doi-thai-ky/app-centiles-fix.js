@@ -1333,16 +1333,17 @@ function showAdminView(view){
   pregnancy:$("pregnancyAdmin"),
   obstetric:$("adminDueDatePanel"),
   postpartum:$("postpartumAdminPanel"),
-  registration:$("registrationApprovalPanel")
+  registration:$("registrationApprovalPanel"),
+  stats:$("patientAccessStatsPanel")
  };
  // Also close secondary admin work areas so only the chosen dashboard section remains.
  ["recordEntryPanel","adminQaPanel","testUploadPanel"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
  Object.entries(panels).forEach(([key,panel])=>{
   if(panel)panel.hidden=(key!==view);
  });
- ["togglePregnancyAdmin","toggleObstetricTracking","togglePostpartumAdmin","toggleRegistrationApproval"].forEach((id,index)=>{
+ ["togglePregnancyAdmin","toggleObstetricTracking","togglePostpartumAdmin","toggleRegistrationApproval","togglePatientAccessStats"].forEach((id,index)=>{
   const button=$(id);if(!button)return;
-  const selected=["pregnancy","obstetric","postpartum","registration"][index]===view;
+  const selected=["pregnancy","obstetric","postpartum","registration","stats"][index]===view;
   button.classList.toggle("active",selected);
   button.setAttribute("aria-expanded",String(selected));
  });
@@ -1356,6 +1357,10 @@ $("togglePregnancyAdmin")?.addEventListener("click",()=>showAdminView("pregnancy
 $("toggleObstetricTracking")?.addEventListener("click",()=>{staleObstetricFilterIds=null;renderPatientOptions();showAdminView("obstetric");});
 $("togglePostpartumAdmin")?.addEventListener("click",()=>showAdminView("postpartum"));
 $("toggleRegistrationApproval")?.addEventListener("click",()=>showAdminView("registration"));
+$("togglePatientAccessStats")?.addEventListener("click",()=>{
+ showAdminView("stats");
+ loadPatientAccessStats();
+});
 // Pending patient registration review queue. Selecting a request prefills the existing
 // secure admin-created-account form; the request is approved only after account creation succeeds.
 function registrationDateInput(iso){if(!iso)return "";const parts=String(iso).split("-");return parts.length===3?parts[2]+"/"+parts[1]+"/"+parts[0]:"";}
@@ -1469,15 +1474,6 @@ async function loadPatientAccessStats(){
  }
 }
 (function setupPatientAccessStats(){
- const toggle=document.getElementById("togglePatientAccessStats");
- const panel=document.getElementById("patientAccessStatsPanel");
  const refresh=document.getElementById("refreshPatientAccessStats");
- if(!toggle||!panel)return;
- toggle.addEventListener("click",async()=>{
-  const opening=panel.hidden;
-  panel.hidden=!opening;
-  toggle.setAttribute("aria-expanded",String(opening));
-  if(opening)await loadPatientAccessStats();
- });
  refresh?.addEventListener("click",loadPatientAccessStats);
 })();
