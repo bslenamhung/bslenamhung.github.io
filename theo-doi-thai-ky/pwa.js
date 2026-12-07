@@ -52,7 +52,7 @@
         return;
       }
       if (isIOS) {
-        window.alert("CÀI ỨNG DỤNG BS HÙNG\n\n1. Mở trang này bằng Safari.\n2. Chạm nút Chia sẻ (hình vuông có mũi tên hướng lên).\n3. Chọn “Thêm vào Màn hình chính”.\n4. Chạm “Thêm” để hoàn tất.\n\nSau đó, biểu tượng BS HÙNG sẽ xuất hiện trên màn hình iPhone.");
+        window.alert("CÀI ỨNG DỤNG BS HÙNG\n\n1. Mở trang này bằng Safari.\n2. Chạm vào biểu tượng 3 gạch ngang, chọn nút “Chia sẻ”.\n3. Chọn “Thêm vào Màn hình chính”.\n4. Chạm “Thêm” để hoàn tất.\n\nSau đó, biểu tượng BS HÙNG sẽ xuất hiện trên màn hình iPhone.");
       } else {
         window.alert("Để cài ứng dụng BS HÙNG, hãy mở menu của trình duyệt (⋮ hoặc Chia sẻ), sau đó chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.");
       }
