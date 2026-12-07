@@ -1355,6 +1355,7 @@ function showAdminView(view){
  const active=panels[view];
  if(active)active.scrollIntoView({behavior:"smooth",block:"start"});
 }
+window.showAdminView = showAdminView;
 $("togglePregnancyAdmin")?.addEventListener("click",()=>showAdminView("pregnancy"));
 $("toggleObstetricTracking")?.addEventListener("click",()=>{staleObstetricFilterIds=null;renderPatientOptions();showAdminView("obstetric");});
 $("togglePostpartumAdmin")?.addEventListener("click",()=>showAdminView("postpartum"));
