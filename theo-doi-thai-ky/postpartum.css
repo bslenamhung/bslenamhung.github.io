@@ -75,3 +75,90 @@ footer.clinicFooter{display:flex;flex-direction:column;align-items:center;justif
 .postpartumFeatureArrow{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:11px;background:#f9e8ef;color:#a13d67;font-size:24px;font-weight:800;line-height:1}
 @media(max-width:420px){.postpartumFeatureGrid{gap:8px}.postpartumFeatureCard{min-height:126px;padding:12px 9px;gap:8px}.postpartumFeatureIcon{flex-basis:38px;width:38px;height:38px;font-size:23px}.postpartumFeatureText strong{font-size:14px}.postpartumFeatureText small{font-size:12px}.postpartumFeatureArrow{flex-basis:27px;width:27px;height:27px;font-size:21px}}
 \n/* Danh sách hồ sơ bệnh nhân tự khai sinh chờ bác sĩ xác nhận */\n.adminTabCount{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-left:5px;border-radius:999px;background:#fff;color:var(--d);font-size:12px;font-weight:850;font-variant-numeric:tabular-nums}\n#adminPendingBirth .scroll{overflow:auto}\n#adminPendingBirth table{min-width:620px}\n#adminPendingBirth td{vertical-align:middle}\n#adminPendingBirth .btn{white-space:nowrap}\n
+
+/* Larger, phone-friendly typography for the postpartum patient portal. */
+@media (max-width: 720px) {
+  #patientArea {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  #patientArea .postpartumCompactProfile h2,
+  #patientArea > section.panel > h2,
+  #patientArea .panel.inset > h2 {
+    font-size: 21px;
+    line-height: 1.4;
+  }
+  #patientArea .postpartumCompactProfile p,
+  #patientArea > section.panel > p,
+  #patientArea .panel.inset > p,
+  #patientArea .muted,
+  #patientArea .message,
+  #patientArea .growth-source,
+  #patientArea .officialVaccineSource p,
+  #patientArea .officialVaccineNote {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  #patientArea .postpartumAreaSwitch .patientAreaSwitchLink {
+    font-size: 16px;
+    line-height: 1.45;
+    min-height: 54px;
+  }
+  #patientArea .postpartumPatientIntro p {
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  #patientArea .postpartumFeatureText strong {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  #patientArea .postpartumFeatureText small {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  #patientArea .postpartumFeatureCard {
+    min-height: 142px;
+    padding: 15px 12px;
+  }
+  #patientArea label {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  #patientArea input,
+  #patientArea select,
+  #patientArea textarea,
+  #patientArea button,
+  #patientArea .btn {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  #patientArea table {
+    font-size: 14px;
+  }
+  #patientArea th,
+  #patientArea td {
+    line-height: 1.55;
+  }
+}
+@media (max-width: 420px) {
+  #patientArea .postpartumFeatureGrid {
+    gap: 9px;
+  }
+  #patientArea .postpartumFeatureCard {
+    min-height: 140px;
+    padding: 13px 10px;
+    gap: 9px;
+  }
+  #patientArea .postpartumFeatureText strong {
+    font-size: 16px;
+  }
+  #patientArea .postpartumFeatureText small {
+    font-size: 14px;
+  }
+  #patientArea .postpartumFeatureIcon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+}
