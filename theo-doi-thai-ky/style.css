@@ -1791,3 +1791,91 @@ label:has(#editPatientUltrasoundAbnormalities){
     font-size: 14px;
   }
 }
+
+
+/* Larger, phone-friendly typography for the postpartum patient portal. */
+@media (max-width: 720px) {
+  #patientArea {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  #patientArea .postpartumCompactProfile h2,
+  #patientArea > section.panel > h2,
+  #patientArea .panel.inset > h2 {
+    font-size: 21px;
+    line-height: 1.4;
+  }
+  #patientArea .postpartumCompactProfile p,
+  #patientArea > section.panel > p,
+  #patientArea .panel.inset > p,
+  #patientArea .muted,
+  #patientArea .message,
+  #patientArea .growth-source,
+  #patientArea .officialVaccineSource p,
+  #patientArea .officialVaccineNote {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  #patientArea .postpartumAreaSwitch .patientAreaSwitchLink {
+    font-size: 16px;
+    line-height: 1.45;
+    min-height: 54px;
+  }
+  #patientArea .postpartumPatientIntro p {
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  #patientArea .postpartumFeatureText strong {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  #patientArea .postpartumFeatureText small {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  #patientArea .postpartumFeatureCard {
+    min-height: 142px;
+    padding: 15px 12px;
+  }
+  #patientArea label {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  #patientArea input,
+  #patientArea select,
+  #patientArea textarea,
+  #patientArea button,
+  #patientArea .btn {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  #patientArea table {
+    font-size: 14px;
+  }
+  #patientArea th,
+  #patientArea td {
+    line-height: 1.55;
+  }
+}
+@media (max-width: 420px) {
+  #patientArea .postpartumFeatureGrid {
+    gap: 9px;
+  }
+  #patientArea .postpartumFeatureCard {
+    min-height: 140px;
+    padding: 13px 10px;
+    gap: 9px;
+  }
+  #patientArea .postpartumFeatureText strong {
+    font-size: 16px;
+  }
+  #patientArea .postpartumFeatureText small {
+    font-size: 14px;
+  }
+  #patientArea .postpartumFeatureIcon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+}
