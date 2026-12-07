@@ -1,0 +1,48 @@
+{
+  "name": "BS HÙNG – Theo dõi thai kỳ & Mẹ bé 24 tháng",
+  "short_name": "BS HÙNG",
+  "description": "Ứng dụng theo dõi thai kỳ, sau sinh và sức khỏe mẹ bé của Phòng khám chuyên khoa phụ sản BS Hùng.",
+  "lang": "vi",
+  "dir": "ltr",
+  "id": "/theo-doi-thai-ky/",
+  "start_url": "/theo-doi-thai-ky/?source=pwa",
+  "scope": "/theo-doi-thai-ky/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#fff9fc",
+  "theme_color": "#b84e79",
+  "categories": [
+    "health",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./icons/app-icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/app-icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Theo dõi sau sinh",
+      "short_name": "Sau sinh",
+      "url": "./postpartum.html"
+    },
+    {
+      "name": "Trợ lý hỏi đáp AI",
+      "short_name": "Trợ lý AI",
+      "url": "./tro-ly-ai.html"
+    }
+  ]
+}
