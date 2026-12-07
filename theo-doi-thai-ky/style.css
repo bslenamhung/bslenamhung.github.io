@@ -1899,3 +1899,7 @@ label:has(#editPatientUltrasoundAbnormalities){
 .patientAccessBarFill{display:block;width:100%;min-height:2px;border-radius:6px 6px 0 0;background:var(--brand,#b64c7b)}
 .patientAccessDay small{font-size:9px;color:var(--muted,#766c75);white-space:nowrap}
 @media(max-width:640px){.patientAccessDailyChart{grid-template-columns:repeat(30,minmax(18px,1fr));gap:5px}.patientAccessDay{height:135px}.patientAccessDay small{font-size:10px}}
+
+
+/* Admin exclusive navigation: the hidden attribute must win over every panel layout rule. */
+#adminView [hidden]{display:none!important}
