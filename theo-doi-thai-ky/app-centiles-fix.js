@@ -1418,6 +1418,7 @@ async function loadPatientAccessStats(){
  const status=document.getElementById("patientAccessStatsStatus");
  const cards=document.getElementById("patientAccessStatsCards");
  const recent=document.getElementById("patientAccessRecentList");
+ const daily=document.getElementById("patientAccessDailyChart");
  if(!status||!cards||!recent)return;
  status.textContent="Đang tải thống kê…";
  cards.replaceChildren();recent.replaceChildren();
@@ -1439,6 +1440,20 @@ async function loadPatientAccessStats(){
    const caption=document.createElement("span");caption.textContent=label;
    card.append(number,caption);cards.append(card);
   });
+  if(daily){
+   daily.replaceChildren();
+   const days=Array.isArray(stats.daily)?stats.daily:[];
+   const peak=Math.max(1,...days.map(day=>Number(day.logins)||0));
+   days.forEach(day=>{
+    const bar=document.createElement("div");bar.className="patientAccessDay";
+    const value=document.createElement("strong");value.textContent=String(Number(day.logins)||0);
+    const track=document.createElement("div");track.className="patientAccessBarTrack";
+    const fill=document.createElement("span");fill.className="patientAccessBarFill";fill.style.height=Math.max(3,((Number(day.logins)||0)/peak)*100)+"%";track.append(fill);
+    const label=document.createElement("small");label.textContent=new Date(day.date+"T12:00:00+07:00").toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"});
+    bar.title=label.textContent+": "+(Number(day.logins)||0)+" lượt, "+(Number(day.unique_patients)||0)+" bệnh nhân";
+    bar.append(value,track,label);daily.append(bar);
+   });
+  }
   const entries=Array.isArray(stats.recent)?stats.recent:[];
   if(!entries.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Chưa có lượt đăng nhập bệnh nhân được ghi nhận kể từ khi kích hoạt.";recent.append(empty);}
   entries.forEach(entry=>{
