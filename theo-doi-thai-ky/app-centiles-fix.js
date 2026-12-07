@@ -406,7 +406,7 @@ async function loadPregnancyRecords(){
  const body=$("patientRows");body.replaceChildren();
  [...records].sort((a,b)=>b.scan_date.localeCompare(a.scan_date)).forEach(r=>{
   const tr=document.createElement("tr");
-  [dateVi(r.scan_date),r.follow_up_date?dateVi(r.follow_up_date):"—",ga(r),r.efw_grams==null?"Chưa nhập EFW":fmt(r.efw_grams)+" g",r.note||"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
+  [dateVi(r.scan_date),r.efw_grams==null?"Chưa nhập cân nặng":fmt(r.efw_grams)+" g"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
   body.append(tr);
  });
  drawChart(records);
