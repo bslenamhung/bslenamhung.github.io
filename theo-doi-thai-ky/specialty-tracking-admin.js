@@ -54,11 +54,12 @@ function infoGrid(target,row,labels,fields){
 }
 function switchPanel(kind){
  const c=configs[kind];
- const panels=["pregnancyAdmin","adminDueDatePanel","postpartumAdminPanel","registrationApprovalPanel","infertilityAdminPanel","gynecologyAdminPanel","patientAccessStatsPanel"];
- panels.forEach(id=>{const el=$(id);if(el)el.hidden=id!==c.panel;});
- const nav=[["togglePregnancyAdmin","pregnancyAdmin"],["toggleObstetricTracking","adminDueDatePanel"],["togglePostpartumAdmin","postpartumAdminPanel"],["toggleRegistrationApproval","registrationApprovalPanel"],["toggleInfertilityAdmin","infertilityAdminPanel"],["toggleGynecologyAdmin","gynecologyAdminPanel"],["togglePatientAccessStats","patientAccessStatsPanel"]];
- nav.forEach(([id,panelId])=>{const button=$(id);if(button){const on=panelId===c.panel;button.classList.toggle("active",on);button.setAttribute("aria-expanded",String(on));}});
- $(c.panel).scrollIntoView({behavior:"smooth",block:"start"});
+ // Use the portal's single navigation controller so specialty and general admin
+ // sections always close one another, including the patient-access statistics panel.
+ if(typeof window.showAdminView==="function") window.showAdminView(kind);
+ else {
+  ["pregnancyAdmin","adminDueDatePanel","postpartumAdminPanel","registrationApprovalPanel","infertilityAdminPanel","gynecologyAdminPanel","patientAccessStatsPanel"].forEach(id=>{const el=$(id);if(el)el.hidden=id!==c.panel;});
+ }
 }
 async function refreshSpecialtyCounts(){
  if(!await isAdmin())return;
