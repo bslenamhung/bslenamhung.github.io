@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#b84e79"/>
+<circle cx="256" cy="243" r="184" fill="#fff9fc"/>
+<circle cx="256" cy="243" r="163" fill="none" stroke="#e9b5ca" stroke-width="8"/>
+<path d="M301 153c-35-27-85-11-99 33-14 45 19 93 54 119 35-24 73-73 60-119-5-16-16-27-29-33" fill="none" stroke="#b84e79" stroke-width="19" stroke-linecap="round"/>
+<circle cx="256" cy="204" r="27" fill="#e7a6c0"/>
+<path d="M203 332c11-48 41-72 72-72 34 0 64 29 72 72" fill="none" stroke="#b84e79" stroke-width="22" stroke-linecap="round"/>
+<path d="M204 277c-27 7-46 27-50 57m151-54c25 8 41 28 47 54" fill="none" stroke="#e7a6c0" stroke-width="16" stroke-linecap="round"/>
+<text x="256" y="442" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#843651">BS HÙNG</text>
+</svg>
