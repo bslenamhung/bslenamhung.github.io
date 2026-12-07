@@ -161,6 +161,12 @@ $("loginForm").addEventListener("submit", async e => {
     if(error)throw error;
     if(!data?.user)throw new Error("Supabase không trả về tài khoản sau đăng nhập.");
     user=data.user;
+    if(user.app_metadata?.role==="patient"){
+      try{
+        const {error:accessLogError}=await db.from("patient_access_events").insert({user_id:user.id});
+        if(accessLogError)console.warn("Không ghi nhận được lượt đăng nhập bệnh nhân:",accessLogError);
+      }catch(accessLogError){console.warn("Không ghi nhận được lượt đăng nhập bệnh nhân:",accessLogError);}
+    }
     await routeUser();
   }catch(error){
     console.error("Portal login failed",error);
@@ -1406,3 +1412,57 @@ async function loadRegistrationRequests(){
 }
 $("refreshRegistrationRequests")?.addEventListener("click",loadRegistrationRequests);
 
+
+
+async function loadPatientAccessStats(){
+ const status=document.getElementById("patientAccessStatsStatus");
+ const cards=document.getElementById("patientAccessStatsCards");
+ const recent=document.getElementById("patientAccessRecentList");
+ if(!status||!cards||!recent)return;
+ status.textContent="Đang tải thống kê…";
+ cards.replaceChildren();recent.replaceChildren();
+ try{
+  const {data,error}=await db.rpc("get_patient_access_stats");
+  if(error)throw error;
+  const stats=data||{};
+  const values=[
+   ["Tổng lượt đăng nhập",stats.total_logins||0],
+   ["Bệnh nhân đã từng đăng nhập",stats.unique_patients||0],
+   ["Lượt đăng nhập 7 ngày",stats.logins_7d||0],
+   ["Bệnh nhân 7 ngày",stats.unique_7d||0],
+   ["Lượt đăng nhập 30 ngày",stats.logins_30d||0],
+   ["Bệnh nhân 30 ngày",stats.unique_30d||0]
+  ];
+  values.forEach(([label,value])=>{
+   const card=document.createElement("article");card.className="patientAccessStatCard";
+   const number=document.createElement("strong");number.textContent=new Intl.NumberFormat("vi-VN").format(Number(value)||0);
+   const caption=document.createElement("span");caption.textContent=label;
+   card.append(number,caption);cards.append(card);
+  });
+  const entries=Array.isArray(stats.recent)?stats.recent:[];
+  if(!entries.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Chưa có lượt đăng nhập bệnh nhân được ghi nhận kể từ khi kích hoạt.";recent.append(empty);}
+  entries.forEach(entry=>{
+   const row=document.createElement("div");row.className="patientAccessRecentRow";
+   const name=document.createElement("strong");name.textContent=entry.display_name||entry.username||"Bệnh nhân";
+   const time=document.createElement("span");time.textContent=entry.created_at?new Date(entry.created_at).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"}):"—";
+   row.append(name,time);recent.append(row);
+  });
+  status.textContent="Đã cập nhật thống kê. Dữ liệu được tính từ thời điểm bật chức năng.";
+ }catch(error){
+  console.error("Patient access stats failed:",error);
+  status.textContent="Không tải được thống kê truy cập. Vui lòng thử lại hoặc kiểm tra quyền Supabase.";
+ }
+}
+(function setupPatientAccessStats(){
+ const toggle=document.getElementById("togglePatientAccessStats");
+ const panel=document.getElementById("patientAccessStatsPanel");
+ const refresh=document.getElementById("refreshPatientAccessStats");
+ if(!toggle||!panel)return;
+ toggle.addEventListener("click",async()=>{
+  const opening=panel.hidden;
+  panel.hidden=!opening;
+  toggle.setAttribute("aria-expanded",String(opening));
+  if(opening)await loadPatientAccessStats();
+ });
+ refresh?.addEventListener("click",loadPatientAccessStats);
+})();
