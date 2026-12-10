@@ -634,7 +634,59 @@ document.addEventListener("DOMContentLoaded",function(){
    if(changed){try{localStorage.setItem(storageKey,JSON.stringify(markedDays));}catch(e){}}
  }
  pruneOldDays();
- function saveDays(){pruneOldDays();try{localStorage.setItem(storageKey,JSON.stringify(markedDays));byId("menstrualSavedStatus").textContent="Đã lưu 12 tháng gần nhất trên thiết bị";}catch(e){byId("menstrualSavedStatus").textContent="Không thể lưu trên thiết bị";}}
+ let menstrualUserId=null, menstrualChannel=null, menstrualSyncBusy=false;
+ const menstrualClient=()=>window.__BSHUNG_SUPABASE_CLIENT__||null;
+ function persistMenstrualLocal(){pruneOldDays();try{localStorage.setItem(storageKey,JSON.stringify(markedDays));return true;}catch(e){return false;}}
+ async function syncMenstrualFromCloud(userId){
+   const client=menstrualClient();if(!client||!userId||menstrualSyncBusy)return;
+   menstrualSyncBusy=true;menstrualUserId=userId;
+   const cutoff=dateKey(new Date(now.getFullYear(),now.getMonth()-11,1));
+   try{
+     const {data,error}=await client.from("patient_menstrual_days").select("period_date").eq("patient_user_id",userId).gte("period_date",cutoff);
+     if(error)throw error;
+     const cloudDates=new Set((data||[]).map(row=>row.period_date));
+     const localDates=Object.keys(markedDays).filter(key=>markedDays[key]&&key>=cutoff);
+     const missing=localDates.filter(key=>!cloudDates.has(key));
+     if(missing.length){
+       const {error:insertError}=await client.from("patient_menstrual_days").insert(missing.map(period_date=>({patient_user_id:userId,period_date})));
+       if(insertError)throw insertError;
+     }
+     (data||[]).forEach(row=>{markedDays[row.period_date]=true;});
+     persistMenstrualLocal();renderCalendar();
+     byId("menstrualSavedStatus").textContent="Đã đồng bộ dữ liệu trên Supabase";
+     if(menstrualChannel)await client.removeChannel(menstrualChannel);
+     menstrualChannel=client.channel("menstrual-days-"+userId)
+       .on("postgres_changes",{event:"*",schema:"public",table:"patient_menstrual_days",filter:"patient_user_id=eq."+userId},payload=>{
+         const row=payload.new&&payload.new.period_date?payload.new:payload.old;
+         if(!row||!row.period_date)return;
+         if(payload.eventType==="DELETE")delete markedDays[row.period_date];else markedDays[row.period_date]=true;
+         persistMenstrualLocal();renderCalendar();
+       }).subscribe();
+   }catch(error){
+     console.error("Không đồng bộ được nhật ký kinh nguyệt:",error);
+     byId("menstrualSavedStatus").textContent="Chưa đồng bộ được; dữ liệu vẫn lưu trên thiết bị";
+   }finally{menstrualSyncBusy=false;}
+ }
+ async function saveDays(changedDate,wasMarked){
+   persistMenstrualLocal();
+   if(!menstrualUserId){byId("menstrualSavedStatus").textContent="Đã lưu trên thiết bị";return;}
+   const client=menstrualClient();if(!client)return;
+   try{
+     const result=wasMarked
+       ? await client.from("patient_menstrual_days").delete().eq("patient_user_id",menstrualUserId).eq("period_date",changedDate)
+       : await client.from("patient_menstrual_days").insert({patient_user_id:menstrualUserId,period_date:changedDate});
+     if(result.error)throw result.error;
+     byId("menstrualSavedStatus").textContent="Đã đồng bộ dữ liệu trên Supabase";
+   }catch(error){
+     console.error("Không lưu được ngày kinh lên Supabase:",error);
+     byId("menstrualSavedStatus").textContent="Chưa đồng bộ được; dữ liệu vẫn lưu trên thiết bị";
+   }
+ }
+ window.addEventListener("bs-hung-patient-authenticated",event=>{
+   const uid=event.detail&&event.detail.userId;
+   if(uid&&uid!==menstrualUserId)syncMenstrualFromCloud(uid);
+ });
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&menstrualUserId)syncMenstrualFromCloud(menstrualUserId);});
  function renderMonths(){
    scroller.innerHTML="";
    for(let offset=-11;offset<=0;offset++){
@@ -660,7 +712,7 @@ document.addEventListener("DOMContentLoaded",function(){
      const isFertile=!!(fertileStartKey&&fertileEndKey&&key>=fertileStartKey&&key<=fertileEndKey&&!markedDays[key]&&!isOvulation);
      const button=document.createElement("button");button.type="button";button.className="menstrualDay"+(markedDays[key]?" periodMarked":isOvulation?" ovulationDay":isFertile?" fertileDay":"")+(key===todayKey?" today":"");
      button.textContent=String(day);button.setAttribute("aria-pressed",String(!!markedDays[key]));button.setAttribute("aria-label",fmt(date)+(markedDays[key]?", đã đánh dấu ngày có kinh":isOvulation?", ngày rụng trứng ước tính":isFertile?", thuộc khoảng dễ thụ thai":", chưa đánh dấu"));
-     button.addEventListener("click",()=>{if(markedDays[key])delete markedDays[key];else markedDays[key]=true;saveDays();renderCalendar();renderSummary();});grid.appendChild(button);
+     button.addEventListener("click",()=>{const wasMarked=!!markedDays[key];if(wasMarked)delete markedDays[key];else markedDays[key]=true;saveDays(key,wasMarked);renderCalendar();renderSummary();});grid.appendChild(button);
    }
    renderSummary();
  }
