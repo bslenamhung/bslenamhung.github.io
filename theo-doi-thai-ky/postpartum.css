@@ -172,3 +172,9 @@ footer.clinicFooter{display:flex;flex-direction:column;align-items:center;justif
 .vaccineConfirmDate label{font-size:14px;font-weight:800;color:var(--d)}
 .vaccineConfirmDate input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}
 .vaccineConfirmDate .btn{justify-self:start}
+
+/* Cửa hàng Mẹ và Bé nằm riêng thành một hàng ngang dưới bốn mục chức năng */
+.postpartumShopWide{display:flex!important;grid-column:1/-1;width:100%;min-height:92px;align-items:center;justify-content:flex-start;padding:18px 22px}
+.postpartumShopWide .postpartumFeatureText strong{white-space:normal}
+.postpartumShopWide .postpartumFeatureText small{white-space:normal}
+@media(max-width:420px){.postpartumShopWide{min-height:82px;padding:14px 16px}}
