@@ -2078,3 +2078,6 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 #patientView .menstrualDay.periodMarked{background:#c34f7c!important;border-color:#c34f7c!important;color:#fff!important}
 #patientView .menstrualCalendarLegend{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:12px!important}
 #patientView .menstrualCalendarLegend span{display:inline-flex!important;align-items:center!important;gap:6px!important}
+
+/* Menstrual cycle estimates update automatically as inputs change. */
+#patientView #menstrualCycleForm button[type="submit"]{display:none!important}
