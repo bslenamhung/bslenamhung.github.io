@@ -671,13 +671,40 @@ document.addEventListener("DOMContentLoaded",function(){
    const keys=Object.keys(markedDays).filter(k=>markedDays[k]).sort(),prefix=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1),inMonth=keys.filter(k=>k.startsWith(prefix));
    byId("menstrualCalendarSummary").textContent=inMonth.length?"Tháng này đã đánh dấu "+inMonth.length+" ngày có kinh: "+inMonth.map(k=>Number(k.slice(-2))).join(", ")+".":"Tháng này chưa đánh dấu ngày hành kinh nào.";
  }
- form.addEventListener("submit",function(e){
-   e.preventDefault();const raw=byId("lastPeriodDate").value,cycle=Number(byId("averageCycleLength").value),duration=Number(byId("periodDuration").value);
-   if(!raw||!Number.isInteger(cycle)||cycle<21||cycle>45||!Number.isInteger(duration)||duration<1||duration>10)return;
-   const parts=raw.split("-").map(Number),start=new Date(parts[0],parts[1]-1,parts[2]),next=addDays(start,cycle),ovulation=addDays(next,-14);
-   byId("nextPeriodEstimate").textContent=fmt(next);byId("ovulationEstimate").textContent=fmt(ovulation);
+ function readCycleInputs(){
+   const raw=byId("lastPeriodDate").value;
+   const cycle=Number(byId("averageCycleLength").value);
+   const duration=Number(byId("periodDuration").value);
+   if(!raw||!Number.isInteger(cycle)||cycle<21||cycle>45||!Number.isInteger(duration)||duration<1||duration>10){
+     byId("menstrualCycleResult").hidden=true;
+     return null;
+   }
+   const parts=raw.split("-").map(Number);
+   const start=new Date(parts[0],parts[1]-1,parts[2]);
+   if(Number.isNaN(start.getTime()))return null;
+   return {start,cycle,duration};
+ }
+ function calculateCycle(){
+   const values=readCycleInputs();
+   if(!values)return;
+   const {start,cycle,duration}=values;
+   const next=addDays(start,cycle),ovulation=addDays(next,-14);
+   byId("nextPeriodEstimate").textContent=fmt(next);
+   byId("ovulationEstimate").textContent=fmt(ovulation);
    byId("fertileWindowEstimate").textContent=fmt(addDays(ovulation,-5))+" – "+fmt(addDays(ovulation,1));
-   byId("periodEndEstimate").textContent=fmt(addDays(start,duration-1));byId("menstrualCycleResult").hidden=false;
+   byId("periodEndEstimate").textContent=fmt(addDays(start,duration-1));
+   byId("menstrualCycleResult").hidden=false;
+ }
+ // Tự cập nhật kết quả ngay khi bệnh nhân nhập hoặc thay đổi số liệu.
+ ["input","change"].forEach(eventName=>{
+   form.addEventListener(eventName,calculateCycle);
+ });
+ form.addEventListener("submit",function(e){
+   e.preventDefault();
+   const values=readCycleInputs();
+   if(!values)return;
+   calculateCycle();
+   const {start,duration}=values;
    for(let n=0;n<duration;n++)markedDays[dateKey(addDays(start,n))]=true;
    saveDays();shownMonth=new Date(start.getFullYear(),start.getMonth(),1);renderMonths();renderCalendar();
  });
