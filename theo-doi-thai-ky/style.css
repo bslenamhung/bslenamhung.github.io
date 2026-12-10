@@ -2130,3 +2130,41 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 #patientView .menstrualDay.today.periodMarked:after{
   background:#fff;
 }
+
+
+/* High-visibility today marker: override calendar state colors without replacing their fill. */
+#patientView .menstrualCalendarGrid button.menstrualDay.today,
+#patientView .menstrualDay.today,
+#patientView button.menstrualDay.today{
+  border:3px solid #075fbd!important;
+  outline:3px solid #075fbd!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 0 3px rgba(7,95,189,.22),0 0 0 6px rgba(7,95,189,.12)!important;
+  color:#174f91!important;
+  position:relative!important;
+  z-index:5!important;
+  font-weight:900!important;
+}
+#patientView .menstrualCalendarGrid button.menstrualDay.today::before,
+#patientView .menstrualDay.today::before,
+#patientView button.menstrualDay.today::before{
+  content:"HÔM NAY"!important;
+  display:block!important;
+  position:absolute!important;
+  top:2px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  padding:2px 5px!important;
+  border-radius:4px!important;
+  background:#075fbd!important;
+  color:#fff!important;
+  font-size:8px!important;
+  line-height:1.2!important;
+  font-weight:900!important;
+  letter-spacing:.2px!important;
+  white-space:nowrap!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#patientView .menstrualCalendarGrid button.menstrualDay.today,
+#patientView button.menstrualDay.today{padding-top:13px!important}
