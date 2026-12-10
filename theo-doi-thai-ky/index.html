@@ -625,19 +625,19 @@ document.addEventListener("DOMContentLoaded",function(){
  const now=new Date();let shownMonth=new Date(now.getFullYear(),now.getMonth(),1);
  const todayKey=dateKey(now);
  let fertileStartKey=null,fertileEndKey=null,ovulationKey=null;
- // Giữ tháng hiện tại và 5 tháng liền trước; tự dọn dữ liệu cũ hơn 6 tháng.
+ // Giữ tháng hiện tại và 11 tháng liền trước; tự dọn dữ liệu cũ hơn 12 tháng.
  function pruneOldDays(){
-   const firstRetainedMonth=new Date(now.getFullYear(),now.getMonth()-5,1);
+   const firstRetainedMonth=new Date(now.getFullYear(),now.getMonth()-11,1);
    const cutoff=dateKey(firstRetainedMonth);
    let changed=false;
    Object.keys(markedDays).forEach(key=>{if(key<cutoff){delete markedDays[key];changed=true;}});
    if(changed){try{localStorage.setItem(storageKey,JSON.stringify(markedDays));}catch(e){}}
  }
  pruneOldDays();
- function saveDays(){pruneOldDays();try{localStorage.setItem(storageKey,JSON.stringify(markedDays));byId("menstrualSavedStatus").textContent="Đã lưu 6 tháng gần nhất trên thiết bị";}catch(e){byId("menstrualSavedStatus").textContent="Không thể lưu trên thiết bị";}}
+ function saveDays(){pruneOldDays();try{localStorage.setItem(storageKey,JSON.stringify(markedDays));byId("menstrualSavedStatus").textContent="Đã lưu 12 tháng gần nhất trên thiết bị";}catch(e){byId("menstrualSavedStatus").textContent="Không thể lưu trên thiết bị";}}
  function renderMonths(){
    scroller.innerHTML="";
-   for(let offset=-5;offset<=0;offset++){
+   for(let offset=-11;offset<=0;offset++){
      const date=new Date(now.getFullYear(),now.getMonth()+offset,1);
      const key=date.getFullYear()+"-"+pad(date.getMonth()+1);
      const activeKey=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1);
