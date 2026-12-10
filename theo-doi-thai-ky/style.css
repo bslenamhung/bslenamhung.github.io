@@ -2086,3 +2086,7 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 /* Calendar marker for the estimated fertile window. */
 #patientView .menstrualDay.fertileDay{background:#fff3c4!important;border-color:#e8cf78!important;color:#70551b!important;}
 #patientView .menstrualCalendarLegend i.legendFertile{background:#fff3c4!important;border:1px solid #e8cf78!important;}
+
+/* Estimated ovulation day: deeper golden yellow than the fertile window. */
+#patientView .menstrualDay.ovulationDay{background:#f2c94c!important;border:2px solid #d9a817!important;color:#513b05!important;font-weight:850!important;box-shadow:0 0 0 2px rgba(242,201,76,.18)!important;}
+#patientView .menstrualCalendarLegend i.legendOvulation{background:#f2c94c!important;border:1px solid #d9a817!important;}
