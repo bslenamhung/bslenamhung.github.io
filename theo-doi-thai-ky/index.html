@@ -272,7 +272,6 @@
       <article><small>Kỳ kinh tiếp theo dự kiến</small><strong id="nextPeriodEstimate">—</strong></article>
       <article><small>Ngày rụng trứng ước tính</small><strong id="ovulationEstimate">—</strong></article>
       <article><small>Khoảng dễ thụ thai ước tính</small><strong id="fertileWindowEstimate">—</strong></article>
-      <article><small>Kỳ kinh dự kiến kết thúc</small><strong id="periodEndEstimate">—</strong></article>
     </div>
     <p id="menstrualCycleStatus" class="menstrualCalendarSummary">Đánh dấu ngày hành kinh trên lịch để hệ thống tự tính.</p>
   </div>
@@ -685,13 +684,13 @@ document.addEventListener("DOMContentLoaded",function(){
    const durations=episodes.map(e=>e.length);
    const avgDuration=durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):null;
    if(intervals.length<2){
-     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate","periodEndEstimate"].forEach(id=>setEstimate(id,""));
+     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
      byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 3 kỳ kinh (đánh dấu ngày bắt đầu của từng kỳ) để đánh giá độ đều và tự tính dự đoán.";
      return;
    }
    const min=Math.min(...intervals),max=Math.max(...intervals);
    if(min<21||max>45||max-min>7){
-     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate","periodEndEstimate"].forEach(id=>setEstimate(id,""));
+     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
      byId("menstrualCycleStatus").textContent="Chu kỳ có dấu hiệu không đều hoặc dao động nhiều; hệ thống để trống các dự đoán để tránh đưa ra kết quả thiếu tin cậy.";
      return;
    }
@@ -703,7 +702,6 @@ document.addEventListener("DOMContentLoaded",function(){
    setEstimate("nextPeriodEstimate",fmt(next));
    setEstimate("ovulationEstimate",fmt(ovulation));
    setEstimate("fertileWindowEstimate",fmt(addDays(ovulation,-5))+" – "+fmt(addDays(ovulation,1)));
-   setEstimate("periodEndEstimate",fmt(addDays(next,(avgDuration||5)-1)));
    byId("menstrualCycleStatus").textContent="Dự đoán được tính tự động từ "+intervals.length+" khoảng chu kỳ đã ghi nhận.";
  }
  renderMonths();renderCalendar();
