@@ -185,3 +185,9 @@ footer.clinicFooter{display:flex;flex-direction:column;align-items:center;justif
 .contraceptionMethodNumber{display:inline-flex;flex:0 0 38px;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:#fbeaf1;color:var(--d);font-size:18px;font-weight:850}
 .contraceptionMethod strong{color:var(--d);font-size:17px;line-height:1.45}
 @media(max-width:420px){.contraceptionMethod{min-height:64px;padding:12px}.contraceptionMethod strong{font-size:16px}}
+
+.contraceptionMethod{align-items:flex-start}
+.contraceptionMethodContent{min-width:0;display:grid;gap:5px}
+.contraceptionMethodContent strong{display:block}
+.contraceptionMethodContent p{margin:0;color:var(--muted);font-size:13px;line-height:1.55;font-weight:400}
+@media(min-width:600px){.contraceptionMethodContent p{font-size:14px}}
