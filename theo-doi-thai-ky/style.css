@@ -2040,3 +2040,27 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
  #patientView .patientNewAreaPanel{padding:16px 13px}
  #patientView .menstrualCycleForm,#patientView .menstrualCycleResultGrid,#patientView .gynecologyTopicGrid{grid-template-columns:1fr}
 }
+
+/* Lịch kinh nguyệt theo tháng, chạm ngày để ghi nhận */
+#patientView .menstrualCalendar{margin:20px 0;padding:17px;border:1px solid #ead8e2;border-radius:18px;background:#fffafd}
+#patientView .menstrualCalendarHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#patientView .menstrualCalendarHeading h3{margin:3px 0 0;color:var(--ink);font-size:21px}
+#patientView .menstrualSavedStatus{font-size:11px;color:#25836d;font-weight:700}
+#patientView .menstrualCalendarHint{margin:9px 0 14px;color:var(--muted);font-size:13px;line-height:1.55}
+#patientView .menstrualMonthScroller{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 2px 12px;scrollbar-width:thin;scroll-snap-type:x proximity}
+#patientView .menstrualMonthChip{flex:0 0 auto;scroll-snap-align:center;border:1px solid #ead9e2;border-radius:999px;background:#fff;color:#765d6b;padding:9px 14px;font:inherit;font-size:13px;font-weight:750;white-space:nowrap}
+#patientView .menstrualMonthChip.active{border-color:#b84e79;background:#b84e79;color:#fff}
+#patientView .menstrualCalendarMonthTitle{margin:6px 0 12px;text-align:center;color:#843651;font-size:17px;font-weight:800;text-transform:capitalize}
+#patientView .menstrualCalendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#patientView .menstrualWeekday{display:grid;place-items:center;padding:5px 0;color:#897986;font-size:12px;font-weight:800}
+#patientView .menstrualDayBlank{min-height:42px}
+#patientView .menstrualDay{position:relative;display:grid;place-items:center;min-width:0;min-height:42px;border:1px solid #f0e4ea;border-radius:12px;background:#fff;color:#382d36;font:inherit;font-size:14px;font-weight:650}
+#patientView .menstrualDay.today{border:2px solid #4387c9;color:#286cae}
+#patientView .menstrualDay.periodMarked{border-color:#c34f7c;background:#c34f7c;color:#fff;font-weight:850;box-shadow:0 2px 7px rgba(195,79,124,.18)}
+#patientView .menstrualDay.periodMarked:after{content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#fff}
+#patientView .menstrualCalendarLegend{display:flex;flex-wrap:wrap;gap:15px;margin:14px 0 8px;color:var(--muted);font-size:12px}
+#patientView .menstrualCalendarLegend span{display:inline-flex;align-items:center;gap:6px}
+#patientView .menstrualCalendarLegend i{display:inline-block;width:12px;height:12px;border-radius:4px;background:#c34f7c}
+#patientView .menstrualCalendarLegend i.legendToday{border:2px solid #4387c9;background:#fff}
+#patientView .menstrualCalendarSummary{padding:11px 12px;border-radius:12px;background:#f8edf2;color:#843651;font-size:13px;font-weight:700;line-height:1.5}
+@media(max-width:520px){#patientView .menstrualCalendar{padding:13px 10px}#patientView .menstrualCalendarGrid{gap:5px}#patientView .menstrualDay,#patientView .menstrualDayBlank{min-height:39px}#patientView .menstrualDay{border-radius:10px;font-size:13px}}
