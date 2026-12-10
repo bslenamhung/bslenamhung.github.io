@@ -178,3 +178,10 @@ footer.clinicFooter{display:flex;flex-direction:column;align-items:center;justif
 .postpartumShopWide .postpartumFeatureText strong{white-space:normal}
 .postpartumShopWide .postpartumFeatureText small{white-space:normal}
 @media(max-width:420px){.postpartumShopWide{min-height:82px;padding:14px 16px}}
+
+/* Danh sách các biện pháp tránh thai sau sinh */
+.contraceptionMethodList{display:grid;gap:12px;margin-top:18px}
+.contraceptionMethod{display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.contraceptionMethodNumber{display:inline-flex;flex:0 0 38px;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:#fbeaf1;color:var(--d);font-size:18px;font-weight:850}
+.contraceptionMethod strong{color:var(--d);font-size:17px;line-height:1.45}
+@media(max-width:420px){.contraceptionMethod{min-height:64px;padding:12px}.contraceptionMethod strong{font-size:16px}}
