@@ -684,19 +684,19 @@ document.addEventListener("DOMContentLoaded",function(){
    for(let i=1;i<starts.length;i++)intervals.push(Math.round((starts[i]-starts[i-1])/86400000));
    const durations=episodes.map(e=>e.length);
    const avgDuration=durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):null;
-   setEstimate("periodDurationEstimate",avgDuration?avgDuration+" ngày":"");
    if(intervals.length<2){
-     ["averageCycleEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate","periodEndEstimate"].forEach(id=>setEstimate(id,""));
+     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate","periodEndEstimate"].forEach(id=>setEstimate(id,""));
      byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 3 kỳ kinh (đánh dấu ngày bắt đầu của từng kỳ) để đánh giá độ đều và tự tính dự đoán.";
      return;
    }
    const min=Math.min(...intervals),max=Math.max(...intervals);
    if(min<21||max>45||max-min>7){
-     ["averageCycleEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate","periodEndEstimate"].forEach(id=>setEstimate(id,""));
+     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate","periodEndEstimate"].forEach(id=>setEstimate(id,""));
      byId("menstrualCycleStatus").textContent="Chu kỳ có dấu hiệu không đều hoặc dao động nhiều; hệ thống để trống các dự đoán để tránh đưa ra kết quả thiếu tin cậy.";
      return;
    }
    const avgCycle=Math.round(intervals.reduce((a,b)=>a+b,0)/intervals.length);
+   setEstimate("periodDurationEstimate",avgDuration?avgDuration+" ngày":"");
    const lastStart=starts[starts.length-1];
    const next=addDays(lastStart,avgCycle),ovulation=addDays(next,-14);
    setEstimate("averageCycleEstimate",avgCycle+" ngày");
