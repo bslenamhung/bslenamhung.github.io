@@ -648,7 +648,7 @@ document.addEventListener("DOMContentLoaded",function(){
      const key=date.getFullYear()+"-"+pad(date.getMonth()+1);
      const activeKey=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1);
      const button=document.createElement("button");button.type="button";button.className="menstrualMonthChip"+(key===activeKey?" active":"");
-     button.textContent=new Intl.DateTimeFormat("vi-VN",{month:"short",year:"2-digit"}).format(date);button.setAttribute("aria-pressed",String(key===activeKey));
+     button.textContent="Tháng "+(date.getMonth()+1)+"/"+date.getFullYear();button.setAttribute("aria-pressed",String(key===activeKey));
      button.addEventListener("click",()=>{shownMonth=date;renderCalendar();renderMonths();});scroller.appendChild(button);
    }
    const active=scroller.querySelector(".active");if(active)active.scrollIntoView({block:"nearest",inline:"center"});
