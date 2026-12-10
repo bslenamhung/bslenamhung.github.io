@@ -181,17 +181,19 @@ footer.clinicFooter{display:flex;flex-direction:column;align-items:center;justif
 
 /* Danh sách các biện pháp tránh thai sau sinh */
 .contraceptionMethodList{display:grid;gap:12px;margin-top:18px}
-.contraceptionMethod{display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.contraceptionMethod{display:flex;align-items:flex-start;gap:14px;min-height:0;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:#fffafc}
 .contraceptionMethodNumber{display:inline-flex;flex:0 0 38px;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:#fbeaf1;color:var(--d);font-size:18px;font-weight:850}
-.contraceptionMethod strong{color:var(--d);font-size:17px;line-height:1.45}
+.contraceptionMethod strong{color:var(--d);font-size:18px;line-height:1.45}
 @media(max-width:420px){.contraceptionMethod{min-height:64px;padding:12px}.contraceptionMethod strong{font-size:16px}}
 
 .contraceptionMethod{align-items:flex-start}
 .contraceptionMethodContent{min-width:0;display:grid;gap:5px}
 .contraceptionMethodContent strong{display:block}
-.contraceptionMethodContent p{margin:0;color:var(--muted);font-size:13px;line-height:1.55;font-weight:400}
+.contraceptionMethodContent p{margin:0;color:var(--muted);font-size:15px;line-height:1.65;font-weight:400}
 @media(min-width:600px){.contraceptionMethodContent p{font-size:14px}}
 
 .contraceptionArticleLink{display:inline-block;color:var(--d);text-decoration:none}
 .contraceptionArticleLink:hover,.contraceptionArticleLink:focus{text-decoration:underline;text-underline-offset:3px}
 .contraceptionArticleLink strong{cursor:pointer}
+.contraceptionReadMore{display:inline-block;margin-top:7px;color:#b34e79;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.contraceptionReadMore:hover,.contraceptionReadMore:focus{color:var(--d)}
