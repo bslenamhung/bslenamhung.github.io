@@ -215,3 +215,30 @@ a.contraceptionScheduleItem:hover,a.contraceptionScheduleItem:focus-visible{bord
 .pregnancyArticleClose{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;border-radius:50%;background:#f6eaf0;color:#843651;font-size:27px;line-height:1;cursor:pointer}
 .pregnancyArticleDialog iframe{display:block;flex:1 1 auto;width:100%;height:100%;min-height:0;border:0;background:#fff}
 @media(max-width:600px){.pregnancyArticleModal{padding:0}.pregnancyArticleDialog{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.pregnancyArticleHeader{padding-top:max(10px,env(safe-area-inset-top))}.pregnancyArticleClose{flex:0 0 38px}}
+
+/* Đồng bộ màu và kiểu chữ liên kết Tránh thai sau sinh với thẻ Lịch khám thai */
+a.contraceptionScheduleItem:link,
+a.contraceptionScheduleItem:visited,
+a.contraceptionScheduleItem:hover,
+a.contraceptionScheduleItem:active{
+  color:inherit!important;
+  text-decoration:none!important;
+}
+a.contraceptionScheduleItem .contraceptionMethodContent,
+a.contraceptionScheduleItem .contraceptionMethodContent strong,
+a.contraceptionScheduleItem .contraceptionMethodContent>span:not(.pregnancyReadMore){
+  color:inherit;
+  text-decoration:none!important;
+}
+a.contraceptionScheduleItem .contraceptionMethodContent>span:not(.pregnancyReadMore){
+  color:var(--muted);
+}
+a.contraceptionScheduleItem .pregnancyReadMore{
+  color:#b34e79!important;
+  text-decoration:underline!important;
+  text-underline-offset:3px;
+}
+a.contraceptionScheduleItem:hover .pregnancyReadMore,
+a.contraceptionScheduleItem:focus-visible .pregnancyReadMore{
+  color:var(--d)!important;
+}
