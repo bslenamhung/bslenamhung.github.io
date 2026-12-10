@@ -260,7 +260,7 @@
     <div class="menstrualMonthScroller" id="menstrualMonthScroller" aria-label="Chọn tháng"></div>
     <div class="menstrualCalendarMonthTitle" id="menstrualCalendarMonthTitle"></div>
     <div class="menstrualCalendarGrid" id="menstrualCalendarGrid" aria-label="Các ngày trong tháng"></div>
-    <div class="menstrualCalendarLegend"><span><i class="legendPeriod"></i> Ngày có kinh</span><span><i class="legendToday"></i> Hôm nay</span></div>
+    <div class="menstrualCalendarLegend"><span><i class="legendPeriod"></i> Ngày có kinh</span><span><i class="legendFertile"></i> Khoảng dễ thụ thai</span><span><i class="legendToday"></i> Hôm nay</span></div>
     <div class="menstrualCalendarSummary" id="menstrualCalendarSummary" aria-live="polite">Chưa đánh dấu ngày hành kinh nào.</div>
   </section>
   <div class="patientNewAreaHeading menstrualAutoHeading"><span class="eyebrow">DỰ ĐOÁN TỪ NHẬT KÝ</span><h2>Tính chu kỳ kinh</h2><p class="muted">Các thông số được tự động tính từ những ngày hành kinh đã đánh dấu trên lịch. Nếu dữ liệu chưa đủ hoặc chu kỳ không đều, kết quả dự đoán sẽ để trống.</p></div>
@@ -271,7 +271,7 @@
       <article><small>Số ngày hành kinh trung bình</small><strong id="periodDurationEstimate">—</strong></article>
       <article><small>Kỳ kinh tiếp theo dự kiến</small><strong id="nextPeriodEstimate">—</strong></article>
       <article><small>Ngày rụng trứng ước tính</small><strong id="ovulationEstimate">—</strong></article>
-      <article class="fertileWindowEstimateCard"><small>Khoảng dễ thụ thai ước tính</small><strong id="fertileWindowEstimate">—</strong></article>
+      <article><small>Khoảng dễ thụ thai ước tính</small><strong id="fertileWindowEstimate">—</strong></article>
     </div>
     <p id="menstrualCycleStatus" class="menstrualCalendarSummary">Đánh dấu ngày hành kinh trên lịch để hệ thống tự tính.</p>
   </div>
@@ -624,6 +624,7 @@ document.addEventListener("DOMContentLoaded",function(){
  let markedDays={};try{markedDays=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};}catch(e){markedDays={};}
  const now=new Date();let shownMonth=new Date(now.getFullYear(),now.getMonth(),1);
  const todayKey=dateKey(now);
+ let fertileStartKey=null,fertileEndKey=null;
  // Giữ tháng hiện tại và 5 tháng liền trước; tự dọn dữ liệu cũ hơn 6 tháng.
  function pruneOldDays(){
    const firstRetainedMonth=new Date(now.getFullYear(),now.getMonth()-5,1);
@@ -647,6 +648,7 @@ document.addEventListener("DOMContentLoaded",function(){
    const active=scroller.querySelector(".active");if(active)active.scrollIntoView({block:"nearest",inline:"center"});
  }
  function renderCalendar(){
+   calculateCycleFromCalendar();
    byId("menstrualCalendarMonthTitle").textContent=monthLabel(shownMonth);grid.innerHTML="";
    ["T2","T3","T4","T5","T6","T7","CN"].forEach(day=>{const el=document.createElement("span");el.className="menstrualWeekday";el.textContent=day;grid.appendChild(el);});
    const first=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),1),offset=(first.getDay()+6)%7;
@@ -654,12 +656,12 @@ document.addEventListener("DOMContentLoaded",function(){
    const count=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,0).getDate();
    for(let day=1;day<=count;day++){
      const date=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),day),key=dateKey(date);
-     const button=document.createElement("button");button.type="button";button.className="menstrualDay"+(markedDays[key]?" periodMarked":"")+(key===todayKey?" today":"");
-     button.textContent=String(day);button.setAttribute("aria-pressed",String(!!markedDays[key]));button.setAttribute("aria-label",fmt(date)+(markedDays[key]?", đã đánh dấu ngày có kinh":", chưa đánh dấu"));
+     const isFertile=!!(fertileStartKey&&fertileEndKey&&key>=fertileStartKey&&key<=fertileEndKey&&!markedDays[key]);
+     const button=document.createElement("button");button.type="button";button.className="menstrualDay"+(markedDays[key]?" periodMarked":isFertile?" fertileDay":"")+(key===todayKey?" today":"");
+     button.textContent=String(day);button.setAttribute("aria-pressed",String(!!markedDays[key]));button.setAttribute("aria-label",fmt(date)+(markedDays[key]?", đã đánh dấu ngày có kinh":isFertile?", thuộc khoảng dễ thụ thai":", chưa đánh dấu"));
      button.addEventListener("click",()=>{if(markedDays[key])delete markedDays[key];else markedDays[key]=true;saveDays();renderCalendar();renderSummary();});grid.appendChild(button);
    }
    renderSummary();
-   calculateCycleFromCalendar();
  }
  function renderSummary(){
    const keys=Object.keys(markedDays).filter(k=>markedDays[k]).sort(),prefix=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1),inMonth=keys.filter(k=>k.startsWith(prefix));
@@ -667,6 +669,7 @@ document.addEventListener("DOMContentLoaded",function(){
  }
  function setEstimate(id,value){byId(id).textContent=value||"—";}
  function calculateCycleFromCalendar(){
+   fertileStartKey=null;fertileEndKey=null;
    const marked=Object.keys(markedDays).filter(k=>markedDays[k]&&k<=todayKey).sort();
    const episodes=[];
    marked.forEach(key=>{
@@ -702,6 +705,7 @@ document.addEventListener("DOMContentLoaded",function(){
    setEstimate("nextPeriodEstimate",fmt(next));
    setEstimate("ovulationEstimate",fmt(ovulation));
    setEstimate("fertileWindowEstimate",fmt(addDays(ovulation,-5))+" – "+fmt(addDays(ovulation,1)));
+   fertileStartKey=dateKey(addDays(ovulation,-5));fertileEndKey=dateKey(addDays(ovulation,1));
    byId("menstrualCycleStatus").textContent="Dự đoán được tính tự động từ "+intervals.length+" khoảng chu kỳ đã ghi nhận. Với 2 kỳ kinh, hệ thống dùng khoảng cách giữa hai ngày bắt đầu; khi có thêm dữ liệu, hệ thống tiếp tục cập nhật trung bình.";
  }
  renderMonths();renderCalendar();
