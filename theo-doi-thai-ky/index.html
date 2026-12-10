@@ -280,7 +280,6 @@
     <div class="menstrualCalendarSummary" id="menstrualCalendarSummary" aria-live="polite">Chưa đánh dấu ngày hành kinh nào.</div>
   </section>
   <p class="pregnancySafetyNote">Lưu ý: Đây chỉ là dự đoán theo độ dài chu kỳ trung bình, không xác định chính xác ngày rụng trứng và không phải biện pháp tránh thai. Chu kỳ không đều, đang cho con bú, sau sinh hoặc có bệnh lý nội tiết có thể làm kết quả sai lệch. Nếu trễ kinh hoặc nghi ngờ mang thai, hãy thử thai và trao đổi với bác sĩ.</p>
-  <button type="button" class="secondary patientAreaBackButton" data-return-area="home">← Quay lại các mục</button>
 </section>
 <section id="gynecologyPanel" class="panel patientNewAreaPanel" hidden>
   <div class="patientNewAreaHeading"><span class="eyebrow">SỨC KHỎE PHỤ KHOA</span><h2>Bệnh lý phụ khoa</h2><p class="muted">Thông tin tổng quan về các nhóm bệnh phụ khoa thường gặp và những dấu hiệu cần được thăm khám.</p></div>
@@ -296,7 +295,6 @@
   </div>
   <div class="gynecologyNotice"><strong>Khi nào cần khám sớm?</strong><p>Ra máu âm đạo bất thường, đau bụng dưới dữ dội, sốt kèm khí hư bất thường, choáng/ngất hoặc ra máu nhiều cần được đánh giá y tế kịp thời.</p></div>
   <div class="gynecologyContact"><strong>Bạn muốn được tư vấn hoặc đặt lịch khám?</strong><p>Liên hệ Phòng khám chuyên khoa Phụ sản BS Hùng để được hỗ trợ thăm khám.</p><a class="primary gynecologyContactLink" href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Thông tin phòng khám ↗</a></div>
-  <button type="button" class="secondary patientAreaBackButton" data-return-area="home">← Quay lại các mục</button>
 </section>
 <section id="postpartumInlinePanel" class="panel" hidden style="padding:0;overflow:hidden"><iframe id="postpartumInlineFrame" title="Theo dõi sau sinh" src="about:blank" loading="lazy" style="display:block;width:100%;height:420px;border:0;background:transparent"></iframe></section>
 </section>
@@ -611,7 +609,6 @@ document.addEventListener("DOMContentLoaded",function(){
    const key=a.id==="openPostpartumInline"?"postpartum":a.id==="openMenstrualCycle"?"menstrual":a.id==="openGynecologyPanel"?"gynecology":"pregnancy";
    showArea(key);
  }));
- document.querySelectorAll(".patientAreaBackButton").forEach(b=>b.addEventListener("click",()=>showArea("pregnancy")));
  frame.addEventListener("load",function(){try{const doc=frame.contentDocument;if(!doc)return;const resize=()=>{const main=doc.querySelector("main");const contentBottom=main?Math.ceil(main.getBoundingClientRect().bottom+doc.defaultView.scrollY):0;const footer=doc.querySelector(".clinicFooter");const footerHeight=footer?Math.ceil(footer.getBoundingClientRect().height):0;const contentHeight=contentBottom+footerHeight+8;frame.style.height=Math.max(220,contentHeight)+"px";};resize();if(frame._resizeObserver)frame._resizeObserver.disconnect();frame._resizeObserver=new ResizeObserver(resize);const main=doc.querySelector("main");if(main)frame._resizeObserver.observe(main);if(doc.body)frame._resizeObserver.observe(doc.body);}catch(e){}});
  showArea("pregnancy",false);
 });
