@@ -683,13 +683,13 @@ document.addEventListener("DOMContentLoaded",function(){
    for(let i=1;i<starts.length;i++)intervals.push(Math.round((starts[i]-starts[i-1])/86400000));
    const durations=episodes.map(e=>e.length);
    const avgDuration=durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):null;
-   if(intervals.length<2){
+   if(intervals.length<1){
      ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
-     byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 3 kỳ kinh (đánh dấu ngày bắt đầu của từng kỳ) để đánh giá độ đều và tự tính dự đoán.";
+     byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 2 kỳ kinh (đánh dấu ngày bắt đầu của mỗi kỳ) để tính khoảng cách giữa hai chu kỳ.";
      return;
    }
    const min=Math.min(...intervals),max=Math.max(...intervals);
-   if(min<21||max>45||max-min>7){
+   if(min<21||max>45||(intervals.length>1&&max-min>7)){
      ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
      byId("menstrualCycleStatus").textContent="Chu kỳ có dấu hiệu không đều hoặc dao động nhiều; hệ thống để trống các dự đoán để tránh đưa ra kết quả thiếu tin cậy.";
      return;
@@ -702,7 +702,7 @@ document.addEventListener("DOMContentLoaded",function(){
    setEstimate("nextPeriodEstimate",fmt(next));
    setEstimate("ovulationEstimate",fmt(ovulation));
    setEstimate("fertileWindowEstimate",fmt(addDays(ovulation,-5))+" – "+fmt(addDays(ovulation,1)));
-   byId("menstrualCycleStatus").textContent="Dự đoán được tính tự động từ "+intervals.length+" khoảng chu kỳ đã ghi nhận.";
+   byId("menstrualCycleStatus").textContent="Dự đoán được tính tự động từ "+intervals.length+" khoảng chu kỳ đã ghi nhận. Với 2 kỳ kinh, hệ thống dùng khoảng cách giữa hai ngày bắt đầu; khi có thêm dữ liệu, hệ thống tiếp tục cập nhật trung bình.";
  }
  renderMonths();renderCalendar();
 });
