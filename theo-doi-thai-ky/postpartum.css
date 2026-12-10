@@ -205,3 +205,13 @@ a.contraceptionScheduleItem:hover,a.contraceptionScheduleItem:focus-visible{bord
 .contraceptionScheduleItem .contraceptionMethodContent>span:not(.pregnancyReadMore){display:block;margin:0;color:var(--muted);font-size:15px;line-height:1.65;font-weight:400}
 .contraceptionScheduleItem .pregnancyReadMore{display:block;margin-top:8px;color:#b34e79;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 @media(min-width:600px){.contraceptionScheduleItem .contraceptionMethodContent>span:not(.pregnancyReadMore){font-size:14px}}
+
+/* Trình đọc bài viết dạng cửa sổ phủ trang, đồng bộ với mục Lịch khám thai */
+.pregnancyArticleModal[hidden]{display:none!important}
+.pregnancyArticleModal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:14px}
+.pregnancyArticleBackdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(24,16,22,.62);cursor:pointer}
+.pregnancyArticleDialog{position:relative;z-index:1;display:flex;flex-direction:column;width:min(960px,100%);height:min(92dvh,900px);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.28)}
+.pregnancyArticleHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;padding:11px 14px 11px 18px;border-bottom:1px solid #eadfe5;color:#843651;font-size:15px}
+.pregnancyArticleClose{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;border-radius:50%;background:#f6eaf0;color:#843651;font-size:27px;line-height:1;cursor:pointer}
+.pregnancyArticleDialog iframe{display:block;flex:1 1 auto;width:100%;height:100%;min-height:0;border:0;background:#fff}
+@media(max-width:600px){.pregnancyArticleModal{padding:0}.pregnancyArticleDialog{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.pregnancyArticleHeader{padding-top:max(10px,env(safe-area-inset-top))}.pregnancyArticleClose{flex:0 0 38px}}
