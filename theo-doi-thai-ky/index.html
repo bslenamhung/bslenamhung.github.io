@@ -270,6 +270,15 @@
       <article><small>Kỳ kinh dự kiến kết thúc</small><strong id="periodEndEstimate">—</strong></article>
     </div>
   </div>
+  <section class="menstrualCalendar" aria-labelledby="menstrualCalendarTitle">
+    <div class="menstrualCalendarHeading"><div><span class="eyebrow">NHẬT KÝ CHU KỲ</span><h3 id="menstrualCalendarTitle">Lịch kinh nguyệt</h3></div><span class="menstrualSavedStatus" id="menstrualSavedStatus" aria-live="polite">Đã lưu trên thiết bị</span></div>
+    <p class="menstrualCalendarHint">Chọn tháng bên dưới, sau đó chạm vào từng ngày có kinh để đánh dấu. Chạm lại ngày đã chọn để bỏ đánh dấu.</p>
+    <div class="menstrualMonthScroller" id="menstrualMonthScroller" aria-label="Chọn tháng"></div>
+    <div class="menstrualCalendarMonthTitle" id="menstrualCalendarMonthTitle"></div>
+    <div class="menstrualCalendarGrid" id="menstrualCalendarGrid" aria-label="Các ngày trong tháng"></div>
+    <div class="menstrualCalendarLegend"><span><i class="legendPeriod"></i> Ngày có kinh</span><span><i class="legendToday"></i> Hôm nay</span></div>
+    <div class="menstrualCalendarSummary" id="menstrualCalendarSummary" aria-live="polite">Chưa đánh dấu ngày hành kinh nào.</div>
+  </section>
   <p class="pregnancySafetyNote">Lưu ý: Đây chỉ là dự đoán theo độ dài chu kỳ trung bình, không xác định chính xác ngày rụng trứng và không phải biện pháp tránh thai. Chu kỳ không đều, đang cho con bú, sau sinh hoặc có bệnh lý nội tiết có thể làm kết quả sai lệch. Nếu trễ kinh hoặc nghi ngờ mang thai, hãy thử thai và trao đổi với bác sĩ.</p>
   <button type="button" class="secondary patientAreaBackButton" data-return-area="home">← Quay lại các mục</button>
 </section>
@@ -612,24 +621,58 @@ document.addEventListener("DOMContentLoaded",function(){
  const byId=id=>document.getElementById(id);
  const fmt=date=>new Intl.DateTimeFormat("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"}).format(date);
  const addDays=(date,days)=>{const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()+days);return d;};
+ const pad=n=>String(n).padStart(2,"0");
+ const dateKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+ const monthLabel=d=>new Intl.DateTimeFormat("vi-VN",{month:"long",year:"numeric"}).format(d);
+ const scroller=byId("menstrualMonthScroller"),grid=byId("menstrualCalendarGrid");
+ if(!scroller||!grid)return;
+ const username=(byId("patientProfileUsername")?.textContent||"").trim().toLowerCase();
+ const storageKey="bsHungMenstrualDays:"+((username&&username!=="—")?username:"patient");
+ let markedDays={};try{markedDays=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};}catch(e){markedDays={};}
+ const now=new Date();let shownMonth=new Date(now.getFullYear(),now.getMonth(),1);
+ const todayKey=dateKey(now);
+ function saveDays(){try{localStorage.setItem(storageKey,JSON.stringify(markedDays));byId("menstrualSavedStatus").textContent="Đã lưu trên thiết bị";}catch(e){byId("menstrualSavedStatus").textContent="Không thể lưu trên thiết bị";}}
+ function renderMonths(){
+   scroller.innerHTML="";
+   for(let offset=-6;offset<=6;offset++){
+     const date=new Date(now.getFullYear(),now.getMonth()+offset,1);
+     const key=date.getFullYear()+"-"+pad(date.getMonth()+1);
+     const activeKey=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1);
+     const button=document.createElement("button");button.type="button";button.className="menstrualMonthChip"+(key===activeKey?" active":"");
+     button.textContent=new Intl.DateTimeFormat("vi-VN",{month:"short",year:"2-digit"}).format(date);button.setAttribute("aria-pressed",String(key===activeKey));
+     button.addEventListener("click",()=>{shownMonth=date;renderCalendar();renderMonths();});scroller.appendChild(button);
+   }
+   const active=scroller.querySelector(".active");if(active)active.scrollIntoView({block:"nearest",inline:"center"});
+ }
+ function renderCalendar(){
+   byId("menstrualCalendarMonthTitle").textContent=monthLabel(shownMonth);grid.innerHTML="";
+   ["T2","T3","T4","T5","T6","T7","CN"].forEach(day=>{const el=document.createElement("span");el.className="menstrualWeekday";el.textContent=day;grid.appendChild(el);});
+   const first=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),1),offset=(first.getDay()+6)%7;
+   for(let i=0;i<offset;i++){const blank=document.createElement("span");blank.className="menstrualDayBlank";grid.appendChild(blank);}
+   const count=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,0).getDate();
+   for(let day=1;day<=count;day++){
+     const date=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),day),key=dateKey(date);
+     const button=document.createElement("button");button.type="button";button.className="menstrualDay"+(markedDays[key]?" periodMarked":"")+(key===todayKey?" today":"");
+     button.textContent=String(day);button.setAttribute("aria-pressed",String(!!markedDays[key]));button.setAttribute("aria-label",fmt(date)+(markedDays[key]?", đã đánh dấu ngày có kinh":", chưa đánh dấu"));
+     button.addEventListener("click",()=>{if(markedDays[key])delete markedDays[key];else markedDays[key]=true;saveDays();renderCalendar();renderSummary();});grid.appendChild(button);
+   }
+   renderSummary();
+ }
+ function renderSummary(){
+   const keys=Object.keys(markedDays).filter(k=>markedDays[k]).sort(),prefix=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1),inMonth=keys.filter(k=>k.startsWith(prefix));
+   byId("menstrualCalendarSummary").textContent=inMonth.length?"Tháng này đã đánh dấu "+inMonth.length+" ngày có kinh: "+inMonth.map(k=>Number(k.slice(-2))).join(", ")+".":"Tháng này chưa đánh dấu ngày hành kinh nào.";
+ }
  form.addEventListener("submit",function(e){
-   e.preventDefault();
-   const raw=byId("lastPeriodDate").value;
-   const cycle=Number(byId("averageCycleLength").value);
-   const duration=Number(byId("periodDuration").value);
+   e.preventDefault();const raw=byId("lastPeriodDate").value,cycle=Number(byId("averageCycleLength").value),duration=Number(byId("periodDuration").value);
    if(!raw||!Number.isInteger(cycle)||cycle<21||cycle>45||!Number.isInteger(duration)||duration<1||duration>10)return;
-   const [y,m,d]=raw.split("-").map(Number);
-   const start=new Date(y,m-1,d);
-   const next=addDays(start,cycle);
-   const ovulation=addDays(next,-14);
-   const fertileStart=addDays(ovulation,-5);
-   const fertileEnd=addDays(ovulation,1);
-   byId("nextPeriodEstimate").textContent=fmt(next);
-   byId("ovulationEstimate").textContent=fmt(ovulation);
-   byId("fertileWindowEstimate").textContent=fmt(fertileStart)+" – "+fmt(fertileEnd);
-   byId("periodEndEstimate").textContent=fmt(addDays(start,duration-1));
-   byId("menstrualCycleResult").hidden=false;
+   const parts=raw.split("-").map(Number),start=new Date(parts[0],parts[1]-1,parts[2]),next=addDays(start,cycle),ovulation=addDays(next,-14);
+   byId("nextPeriodEstimate").textContent=fmt(next);byId("ovulationEstimate").textContent=fmt(ovulation);
+   byId("fertileWindowEstimate").textContent=fmt(addDays(ovulation,-5))+" – "+fmt(addDays(ovulation,1));
+   byId("periodEndEstimate").textContent=fmt(addDays(start,duration-1));byId("menstrualCycleResult").hidden=false;
+   for(let n=0;n<duration;n++)markedDays[dateKey(addDays(start,n))]=true;
+   saveDays();shownMonth=new Date(start.getFullYear(),start.getMonth(),1);renderMonths();renderCalendar();
  });
+ renderMonths();renderCalendar();
 });
 
 </script>
