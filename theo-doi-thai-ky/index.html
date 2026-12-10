@@ -664,7 +664,6 @@ document.addEventListener("DOMContentLoaded",function(){
      button.addEventListener("click",()=>{if(markedDays[key])delete markedDays[key];else markedDays[key]=true;saveDays();renderCalendar();renderSummary();});grid.appendChild(button);
    }
    renderSummary();
-   calculateCycleFromCalendar();
  }
  function renderSummary(){
    const keys=Object.keys(markedDays).filter(k=>markedDays[k]).sort(),prefix=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1),inMonth=keys.filter(k=>k.startsWith(prefix));
