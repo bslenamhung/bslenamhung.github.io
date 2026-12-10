@@ -2098,3 +2098,35 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 #patientView .menstrualCalendarLegend i.legendOvulation{background:#f2c94c;border:2px solid #d9a817}
 #patientView .menstrualDay.fertileDay{background:#fff3c4!important;border:1px solid #e8cf78!important;color:#70551b!important}
 #patientView .menstrualDay.ovulationDay{background:#f2c94c!important;border:2px solid #d9a817!important;color:#513b05!important;font-weight:850!important}
+
+
+/* Today's date marker must remain visible on every calendar color. */
+#patientView .menstrualDay.today{
+  outline:3px solid #2878c8!important;
+  outline-offset:2px!important;
+  border:2px solid #2878c8!important;
+  position:relative;
+  z-index:1;
+}
+#patientView .menstrualDay.today::before{
+  content:"Hôm nay";
+  position:absolute;
+  top:3px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:1px 4px;
+  border-radius:5px;
+  background:#2878c8;
+  color:#fff;
+  font-size:8px;
+  line-height:1.25;
+  font-weight:800;
+  white-space:nowrap;
+  letter-spacing:0;
+}
+#patientView .menstrualDay.today{
+  padding-top:9px;
+}
+#patientView .menstrualDay.today.periodMarked:after{
+  background:#fff;
+}
