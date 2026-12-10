@@ -620,7 +620,8 @@ document.addEventListener("DOMContentLoaded",function(){
  const scroller=byId("menstrualMonthScroller"),grid=byId("menstrualCalendarGrid");
  if(!scroller||!grid)return;
  const username=(byId("patientProfileUsername")?.textContent||"").trim().toLowerCase();
- const storageKey="bsHungMenstrualDays:"+((username&&username!=="—")?username:"patient");
+ let storageKey="bsHungMenstrualDays:"+((username&&username!=="—")?username:"patient");
+ const legacyStorageKey=storageKey;
  let markedDays={};try{markedDays=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};}catch(e){markedDays={};}
  const now=new Date();let shownMonth=new Date(now.getFullYear(),now.getMonth(),1);
  const todayKey=dateKey(now);
@@ -652,7 +653,9 @@ document.addEventListener("DOMContentLoaded",function(){
        if(insertError)throw insertError;
      }
      (data||[]).forEach(row=>{markedDays[row.period_date]=true;});
-     persistMenstrualLocal();renderCalendar();
+     persistMenstrualLocal();
+     if(legacyStorageKey!==storageKey){try{localStorage.removeItem(legacyStorageKey);}catch(_){}}
+     renderCalendar();
      byId("menstrualSavedStatus").textContent="Đã đồng bộ dữ liệu trên Supabase";
      if(menstrualChannel)await client.removeChannel(menstrualChannel);
      menstrualChannel=client.channel("menstrual-days-"+userId)
@@ -684,7 +687,15 @@ document.addEventListener("DOMContentLoaded",function(){
  }
  window.addEventListener("bs-hung-patient-authenticated",event=>{
    const uid=event.detail&&event.detail.userId;
-   if(uid&&uid!==menstrualUserId)syncMenstrualFromCloud(uid);
+   if(!uid||uid===menstrualUserId)return;
+   const accountKey="bsHungMenstrualDays:user:"+uid;
+   try{
+     const accountDays=JSON.parse(localStorage.getItem(accountKey)||"null");
+     if(accountDays&&typeof accountDays==="object"){markedDays=accountDays;}
+     else{const legacyDays=JSON.parse(localStorage.getItem(legacyStorageKey)||"{}")||{};markedDays=legacyDays;}
+     storageKey=accountKey;
+   }catch(storageError){console.warn("Không đọc được nhật ký cũ trên thiết bị:",storageError);storageKey=accountKey;}
+   syncMenstrualFromCloud(uid);
  });
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&menstrualUserId)syncMenstrualFromCloud(menstrualUserId);});
  function renderMonths(){
