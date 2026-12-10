@@ -162,3 +162,8 @@ footer.clinicFooter{display:flex;flex-direction:column;align-items:center;justif
     font-size: 24px;
   }
 }
+
+/* Nhóm lịch tiêm chủng theo giai đoạn tuổi, trong mỗi nhóm theo thứ tự ngày dự kiến */
+.vaccineAgeGroup{margin:16px 0 22px}
+.vaccineAgeHeading{margin:0 0 10px;padding:10px 14px;border-left:4px solid var(--p);border-radius:9px;background:#fff1f6;color:var(--d);font-size:16px;font-weight:800}
+.vaccineAgeGroup .officialVaccineRow{margin:8px 0}
