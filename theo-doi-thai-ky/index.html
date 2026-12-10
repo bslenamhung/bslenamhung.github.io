@@ -171,7 +171,12 @@
  
 
  <div class="head"><div><span class="eyebrow">HỒ SƠ CÁ NHÂN</span><h1>Xin chào, <span id="patientName"></span></h1></div><button class="secondary logout" onclick="event.stopImmediatePropagation();try{localStorage.removeItem('sb-ckwhjyzomppsdplnkdeq-auth-token');localStorage.removeItem('sb-ckwhjyzomppsdplnkdeq-auth-token-code-verifier')}catch(e){}window.location.replace('index.html?refresh=logoutdirect20261011')">Đăng xuất</button></div>
- <nav class="patientAreaSwitch" aria-label="Khu vực theo dõi"><a class="patientAreaSwitchLink active" href="#pregnancyTracking">Theo dõi thai kỳ</a><a class="patientAreaSwitchLink" id="openPostpartumInline" href="#postpartumInlinePanel">Theo dõi sau sinh</a></nav>
+ <nav class="patientAreaSwitch patientAreaSwitchFour" aria-label="Các khu vực theo dõi">
+  <a class="patientAreaSwitchLink active" href="#pregnancyTracking"><span class="areaSwitchIcon" aria-hidden="true">♡</span><span>Theo dõi thai kỳ</span></a>
+  <a class="patientAreaSwitchLink" id="openPostpartumInline" href="#postpartumInlinePanel"><span class="areaSwitchIcon" aria-hidden="true">♥</span><span>Theo dõi sau sinh</span></a>
+  <a class="patientAreaSwitchLink" id="openMenstrualCycle" href="#menstrualCyclePanel"><span class="areaSwitchIcon" aria-hidden="true">▦</span><span>Tính chu kỳ kinh</span></a>
+  <a class="patientAreaSwitchLink" id="openGynecologyPanel" href="#gynecologyPanel"><span class="areaSwitchIcon" aria-hidden="true">✚</span><span>Bệnh lý phụ khoa</span></a>
+ </nav>
  <div id="pregnancyTracking">
  <details id="patientProfileDisclosure" class="panel patientProfileDisclosure"><summary><span class="profileDisclosureTitle">Thông tin hồ sơ của tôi</span><span class="profileDisclosureGestation">Tuổi thai hôm nay: <strong id="patientProfileGestationCompact">Chưa cập nhật</strong></span><span class="profileDisclosureHint">Bấm để xem chi tiết hồ sơ</span></summary><section class="patientProfileDetails"><h2>Chi tiết hồ sơ của tôi</h2><div class="profileGrid"><div><small>Họ và tên</small><strong id="patientProfileName">—</strong></div><div><small>Ngày sinh</small><strong id="patientProfileDob">Chưa cập nhật</strong></div><div><small>Tên đăng nhập</small><strong id="patientProfileUsername">—</strong></div><div><small>Số điện thoại</small><strong id="patientProfilePhone">Chưa cập nhật</strong></div><div><small>Địa chỉ</small><strong id="patientProfileAddress">Chưa cập nhật</strong></div><div><small>PARA</small><strong id="patientProfilePara">Chưa cập nhật</strong></div><div><small>Nhóm máu</small><strong id="patientProfileBloodGroup">Chưa cập nhật</strong></div><div><small>Tiền sử bệnh</small><strong id="patientProfileHistory">Chưa cập nhật</strong></div><div><small>Cân nặng trước mang thai</small><strong id="patientProfilePreWeight">Chưa cập nhật</strong></div><div><small>Chiều cao</small><strong id="patientProfileHeight">Chưa cập nhật</strong></div><div><small>BMI trước mang thai</small><strong id="patientProfileBMI">Chưa đủ dữ liệu</strong></div><div><small>Chú ý thai kỳ lần này</small><strong id="patientProfileUltrasoundAbnormalities">Chưa cập nhật</strong></div><div><small>Ngày dự sinh</small><strong id="patientProfileDueDate">Chưa cập nhật</strong></div><div><small>Tuổi thai hôm nay</small><strong id="patientProfileGestation">Chưa cập nhật</strong></div></div><p class="note">Nếu thông tin chưa đúng, vui lòng liên hệ phòng khám để được cập nhật.</p></section></details>
 
@@ -248,7 +253,43 @@
 <details id="patientOrdersDisclosure" class="patientOrdersDisclosure"><summary><span>Đơn đã mua</span><span class="patientOrdersChevron" aria-hidden="true">⌄</span></summary><section id="patientOrdersCard" class="patientOrdersCard"><p class="patientOrdersIntro">Xem lại các đơn hàng đã đặt và chọn mua lại khi cần.</p><p id="patientOrdersMessage" class="patientOrdersMessage" role="status">Nhấn mở để tải lịch sử đơn hàng…</p><div id="patientOrdersList" class="patientOrderList"></div></section></details>
 <nav class="patientQuickNav" aria-label="Liên kết phòng khám"><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">⌂</span> Trang web phòng khám BS Hùng <span aria-hidden="true">↗</span></a></nav>
  </div>
- <section id="postpartumInlinePanel" class="panel" hidden style="padding:0;overflow:hidden"><iframe id="postpartumInlineFrame" title="Theo dõi sau sinh" src="about:blank" loading="lazy" style="display:block;width:100%;height:420px;border:0;background:transparent"></iframe></section>
+ <section id="menstrualCyclePanel" class="panel patientNewAreaPanel" hidden>
+  <div class="patientNewAreaHeading"><span class="eyebrow">SỨC KHỎE SINH SẢN</span><h2>Tính chu kỳ kinh</h2><p class="muted">Ước tính ngày dự kiến có kinh tiếp theo, ngày rụng trứng và khoảng thời gian dễ thụ thai dựa trên chu kỳ bạn cung cấp.</p></div>
+  <form id="menstrualCycleForm" class="menstrualCycleForm">
+    <label>Ngày bắt đầu kỳ kinh gần nhất<input id="lastPeriodDate" type="date" required></label>
+    <label>Độ dài chu kỳ trung bình (ngày)<input id="averageCycleLength" type="number" min="21" max="45" value="28" required></label>
+    <label>Số ngày hành kinh<input id="periodDuration" type="number" min="1" max="10" value="5" required></label>
+    <button type="submit" class="primary">Tính chu kỳ</button>
+  </form>
+  <div id="menstrualCycleResult" class="menstrualCycleResult" hidden aria-live="polite">
+    <h3>Kết quả ước tính</h3>
+    <div class="menstrualCycleResultGrid">
+      <article><small>Kỳ kinh tiếp theo dự kiến</small><strong id="nextPeriodEstimate">—</strong></article>
+      <article><small>Ngày rụng trứng ước tính</small><strong id="ovulationEstimate">—</strong></article>
+      <article><small>Khoảng dễ thụ thai ước tính</small><strong id="fertileWindowEstimate">—</strong></article>
+      <article><small>Kỳ kinh dự kiến kết thúc</small><strong id="periodEndEstimate">—</strong></article>
+    </div>
+  </div>
+  <p class="pregnancySafetyNote">Lưu ý: Đây chỉ là dự đoán theo độ dài chu kỳ trung bình, không xác định chính xác ngày rụng trứng và không phải biện pháp tránh thai. Chu kỳ không đều, đang cho con bú, sau sinh hoặc có bệnh lý nội tiết có thể làm kết quả sai lệch. Nếu trễ kinh hoặc nghi ngờ mang thai, hãy thử thai và trao đổi với bác sĩ.</p>
+  <button type="button" class="secondary patientAreaBackButton" data-return-area="home">← Quay lại các mục</button>
+</section>
+<section id="gynecologyPanel" class="panel patientNewAreaPanel" hidden>
+  <div class="patientNewAreaHeading"><span class="eyebrow">SỨC KHỎE PHỤ KHOA</span><h2>Bệnh lý phụ khoa</h2><p class="muted">Thông tin tổng quan về các nhóm bệnh phụ khoa thường gặp và những dấu hiệu cần được thăm khám.</p></div>
+  <div class="gynecologyTopicGrid">
+    <article><span>01</span><div><strong>Rối loạn kinh nguyệt</strong><p>Kinh không đều, rong kinh, vô kinh, đau bụng kinh.</p></div></article>
+    <article><span>02</span><div><strong>Viêm nhiễm phụ khoa</strong><p>Viêm âm đạo, viêm cổ tử cung và các tình trạng khí hư bất thường.</p></div></article>
+    <article><span>03</span><div><strong>U xơ tử cung – polyp</strong><p>Các khối u lành tính ở tử cung và bất thường nội mạc tử cung.</p></div></article>
+    <article><span>04</span><div><strong>U nang buồng trứng</strong><p>Theo dõi khối u buồng trứng và các dấu hiệu đau bụng vùng chậu.</p></div></article>
+    <article><span>05</span><div><strong>Lạc nội mạc tử cung</strong><p>Đau bụng kinh, đau vùng chậu kéo dài và vấn đề sinh sản.</p></div></article>
+    <article><span>06</span><div><strong>Sa sinh dục – són tiểu</strong><p>Các vấn đề sàn chậu, cảm giác nặng tức hoặc khối sa vùng âm đạo.</p></div></article>
+    <article><span>07</span><div><strong>Tiền mãn kinh – mãn kinh</strong><p>Rối loạn kinh nguyệt, bốc hỏa và thay đổi sức khỏe sinh dục.</p></div></article>
+    <article><span>08</span><div><strong>Sàng lọc ung thư phụ khoa</strong><p>Cổ tử cung, nội mạc tử cung và buồng trứng theo chỉ định.</p></div></article>
+  </div>
+  <div class="gynecologyNotice"><strong>Khi nào cần khám sớm?</strong><p>Ra máu âm đạo bất thường, đau bụng dưới dữ dội, sốt kèm khí hư bất thường, choáng/ngất hoặc ra máu nhiều cần được đánh giá y tế kịp thời.</p></div>
+  <div class="gynecologyContact"><strong>Bạn muốn được tư vấn hoặc đặt lịch khám?</strong><p>Liên hệ Phòng khám chuyên khoa Phụ sản BS Hùng để được hỗ trợ thăm khám.</p><a class="primary gynecologyContactLink" href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Thông tin phòng khám ↗</a></div>
+  <button type="button" class="secondary patientAreaBackButton" data-return-area="home">← Quay lại các mục</button>
+</section>
+<section id="postpartumInlinePanel" class="panel" hidden style="padding:0;overflow:hidden"><iframe id="postpartumInlineFrame" title="Theo dõi sau sinh" src="about:blank" loading="lazy" style="display:block;width:100%;height:420px;border:0;background:transparent"></iframe></section>
 </section>
  <a id="floatingPatientQaButton" class="floatingPatientQaButton" hidden aria-label="Mở trợ lý hỏi đáp AI" href="https://bslenamhung.github.io/theo-doi-thai-ky/tro-ly-ai.html?refresh=20261011chatroutefix">
   <span class="floatingQaIcon" aria-hidden="true"><img src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="" decoding="async" loading="eager"></span><span>Trợ lý hỏi đáp AI</span>
@@ -530,13 +571,67 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 </script><script>
 document.addEventListener("DOMContentLoaded",function(){
- const link=document.getElementById("openPostpartumInline"),panel=document.getElementById("postpartumInlinePanel"),frame=document.getElementById("postpartumInlineFrame"),tracking=document.getElementById("pregnancyTracking");
- if(!link||!panel||!frame||!tracking)return;
- link.addEventListener("click",function(e){e.preventDefault();tracking.hidden=true;panel.hidden=false;document.querySelectorAll(".patientAreaSwitchLink").forEach(a=>a.classList.toggle("active",a===link));if(frame.getAttribute("src")==="about:blank")frame.src="postpartum.html?embed=patient&v=20261210-fullscreen-article-viewer";panel.scrollIntoView({behavior:"smooth",block:"start"});});
- const pregnancyLink=document.querySelector('.patientAreaSwitchLink[href="#pregnancyTracking"]');
- if(pregnancyLink)pregnancyLink.addEventListener("click",function(e){e.preventDefault();panel.hidden=true;tracking.hidden=false;document.querySelectorAll(".patientAreaSwitchLink").forEach(a=>a.classList.toggle("active",a===pregnancyLink));});
- frame.addEventListener("load",function(){try{const doc=frame.contentDocument;if(!doc)return;const resize=()=>{const main=doc.querySelector("main");const contentBottom=main?Math.ceil(main.getBoundingClientRect().bottom+doc.defaultView.scrollY):0;const footer=doc.querySelector(".clinicFooter");const footerHeight=footer?Math.ceil(footer.getBoundingClientRect().height):0;/* Use content height plus footer height, not footer absolute bottom: mobile layouts can leave footer at viewport bottom and create a large blank iframe tail. */const contentHeight=contentBottom+footerHeight+8;frame.style.height=Math.max(220,contentHeight)+"px";};resize();if(frame._resizeObserver)frame._resizeObserver.disconnect();frame._resizeObserver=new ResizeObserver(resize);const main=doc.querySelector("main");if(main)frame._resizeObserver.observe(main);if(doc.body)frame._resizeObserver.observe(doc.body);}catch(e){}});
+ const nav=document.querySelector("#patientView .patientAreaSwitchFour");
+ const tracking=document.getElementById("pregnancyTracking");
+ const postpartum=document.getElementById("postpartumInlinePanel");
+ const frame=document.getElementById("postpartumInlineFrame");
+ const menstrual=document.getElementById("menstrualCyclePanel");
+ const gynecology=document.getElementById("gynecologyPanel");
+ if(!nav||!tracking||!postpartum||!frame||!menstrual||!gynecology)return;
+ const links=[...nav.querySelectorAll(".patientAreaSwitchLink")];
+ function showArea(key,scroll=true){
+   tracking.hidden=key!=="pregnancy";
+   postpartum.hidden=key!=="postpartum";
+   menstrual.hidden=key!=="menstrual";
+   gynecology.hidden=key!=="gynecology";
+   links.forEach(a=>a.classList.toggle("active",
+     (key==="pregnancy"&&a.getAttribute("href")==="#pregnancyTracking")||
+     (key==="postpartum"&&a.id==="openPostpartumInline")||
+     (key==="menstrual"&&a.id==="openMenstrualCycle")||
+     (key==="gynecology"&&a.id==="openGynecologyPanel")));
+   if(key==="postpartum"&&frame.getAttribute("src")==="about:blank"){
+     frame.src="postpartum.html?embed=patient&v=20261210-fullscreen-article-viewer";
+   }
+   if(scroll){
+     const target=key==="pregnancy"?tracking:key==="postpartum"?postpartum:key==="menstrual"?menstrual:gynecology;
+     target.scrollIntoView({behavior:"smooth",block:"start"});
+   }
+ }
+ links.forEach(a=>a.addEventListener("click",function(e){
+   e.preventDefault();e.stopImmediatePropagation();
+   const key=a.id==="openPostpartumInline"?"postpartum":a.id==="openMenstrualCycle"?"menstrual":a.id==="openGynecologyPanel"?"gynecology":"pregnancy";
+   showArea(key);
+ }));
+ document.querySelectorAll(".patientAreaBackButton").forEach(b=>b.addEventListener("click",()=>showArea("pregnancy")));
+ frame.addEventListener("load",function(){try{const doc=frame.contentDocument;if(!doc)return;const resize=()=>{const main=doc.querySelector("main");const contentBottom=main?Math.ceil(main.getBoundingClientRect().bottom+doc.defaultView.scrollY):0;const footer=doc.querySelector(".clinicFooter");const footerHeight=footer?Math.ceil(footer.getBoundingClientRect().height):0;const contentHeight=contentBottom+footerHeight+8;frame.style.height=Math.max(220,contentHeight)+"px";};resize();if(frame._resizeObserver)frame._resizeObserver.disconnect();frame._resizeObserver=new ResizeObserver(resize);const main=doc.querySelector("main");if(main)frame._resizeObserver.observe(main);if(doc.body)frame._resizeObserver.observe(doc.body);}catch(e){}});
+ showArea("pregnancy",false);
 });
+document.addEventListener("DOMContentLoaded",function(){
+ const form=document.getElementById("menstrualCycleForm");
+ if(!form)return;
+ const byId=id=>document.getElementById(id);
+ const fmt=date=>new Intl.DateTimeFormat("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"}).format(date);
+ const addDays=(date,days)=>{const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()+days);return d;};
+ form.addEventListener("submit",function(e){
+   e.preventDefault();
+   const raw=byId("lastPeriodDate").value;
+   const cycle=Number(byId("averageCycleLength").value);
+   const duration=Number(byId("periodDuration").value);
+   if(!raw||!Number.isInteger(cycle)||cycle<21||cycle>45||!Number.isInteger(duration)||duration<1||duration>10)return;
+   const [y,m,d]=raw.split("-").map(Number);
+   const start=new Date(y,m-1,d);
+   const next=addDays(start,cycle);
+   const ovulation=addDays(next,-14);
+   const fertileStart=addDays(ovulation,-5);
+   const fertileEnd=addDays(ovulation,1);
+   byId("nextPeriodEstimate").textContent=fmt(next);
+   byId("ovulationEstimate").textContent=fmt(ovulation);
+   byId("fertileWindowEstimate").textContent=fmt(fertileStart)+" – "+fmt(fertileEnd);
+   byId("periodEndEstimate").textContent=fmt(addDays(start,duration-1));
+   byId("menstrualCycleResult").hidden=false;
+ });
+});
+
 </script>
 <div id="pregnancyArticleModal" class="pregnancyArticleModal" hidden aria-hidden="true">
   <button type="button" class="pregnancyArticleBackdrop" id="pregnancyArticleBackdrop" aria-label="Đóng bài viết"></button>
