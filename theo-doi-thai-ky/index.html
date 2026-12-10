@@ -559,6 +559,15 @@ document.addEventListener("DOMContentLoaded",function(){
  /* Đưa cửa sổ ra khỏi mọi vùng nội dung có thể tạo containing block cho position:fixed. */
  document.documentElement.appendChild(modal);
  let previousFocus=null;
+ function openArticle(url,heading,focusTarget){
+   previousFocus=focusTarget||null;
+   title.textContent=heading||"Bài viết hướng dẫn";
+   frame.src=url;
+   modal.hidden=false;
+   modal.setAttribute("aria-hidden","false");
+   document.body.classList.add("pregnancyArticleOpen");
+   close.focus();
+ }
  function closeArticle(){
    modal.hidden=true;
    modal.setAttribute("aria-hidden","true");
@@ -570,14 +579,19 @@ document.addEventListener("DOMContentLoaded",function(){
    const link=event.target.closest('a.pregnancyScheduleItem[href*="/bai-viet/"]');
    if(!link)return;
    event.preventDefault();
-   previousFocus=link;
    const heading=link.querySelector("strong");
-   title.textContent=heading?heading.textContent:"Bài viết hướng dẫn";
-   frame.src=link.href;
-   modal.hidden=false;
-   modal.setAttribute("aria-hidden","false");
-   document.body.classList.add("pregnancyArticleOpen");
-   close.focus();
+   openArticle(link.href,heading?heading.textContent:"Bài viết hướng dẫn",link);
+ });
+ /* Mục Tránh thai sau sinh nằm trong iframe; mở bài viết tại cửa sổ cấp trang để phủ đúng màn hình điện thoại. */
+ window.addEventListener("message",function(event){
+   const postpartumFrame=document.getElementById("postpartumInlineFrame");
+   if(event.origin!==window.location.origin||!postpartumFrame||event.source!==postpartumFrame.contentWindow)return;
+   const data=event.data;
+   if(!data||data.type!=="openPostpartumArticle"||typeof data.url!=="string")return;
+   let url;
+   try{url=new URL(data.url,window.location.href);}catch(e){return;}
+   if(url.origin!==window.location.origin||!url.pathname.startsWith("/bai-viet/"))return;
+   openArticle(url.href,typeof data.title==="string"?data.title:"Bài viết hướng dẫn",null);
  });
  close.addEventListener("click",closeArticle);
  backdrop.addEventListener("click",closeArticle);
