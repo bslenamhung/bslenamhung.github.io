@@ -206,6 +206,7 @@ async function routeUser() {
     }else{
       view("patientView");
       await Promise.all([loadPatient(),loadPatientQaThreads(false)]);
+      window.dispatchEvent(new CustomEvent("bs-hung-patient-authenticated",{detail:{userId:user.id}}));
     }
   }catch(err){
     console.error("Portal post-login data loading failed",err);
