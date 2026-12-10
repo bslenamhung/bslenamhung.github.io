@@ -197,3 +197,11 @@ footer.clinicFooter{display:flex;flex-direction:column;align-items:center;justif
 .contraceptionArticleLink strong{cursor:pointer}
 .contraceptionReadMore{display:inline-block;margin-top:7px;color:#b34e79;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .contraceptionReadMore:hover,.contraceptionReadMore:focus{color:var(--d)}
+
+/* Các thẻ biện pháp tránh thai hoạt động giống thẻ lịch khám thai: bấm toàn bộ thẻ để mở bài viết */
+a.contraceptionScheduleItem{display:flex;color:inherit;text-decoration:none;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease}
+a.contraceptionScheduleItem:hover,a.contraceptionScheduleItem:focus-visible{border-color:#c45b85;box-shadow:0 0 0 2px rgba(195,78,121,.12);outline:none}
+.contraceptionScheduleItem .contraceptionMethodContent{flex:1}
+.contraceptionScheduleItem .contraceptionMethodContent>span:not(.pregnancyReadMore){display:block;margin:0;color:var(--muted);font-size:15px;line-height:1.65;font-weight:400}
+.contraceptionScheduleItem .pregnancyReadMore{display:block;margin-top:8px;color:#b34e79;font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:600px){.contraceptionScheduleItem .contraceptionMethodContent>span:not(.pregnancyReadMore){font-size:14px}}
