@@ -7,7 +7,7 @@
 <link rel="icon" type="image/jpeg" href="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo">
 <link rel="shortcut icon" type="image/jpeg" href="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo">
 <link rel="apple-touch-icon" href="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://ckwhjyzomppsdplnkdeq.supabase.co"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="style.css?v=20261210-menstrual-calendar-v2"><link rel="stylesheet" href="postpartum-nav.css?v=20261012-mobile-two-tabs-v2"><link rel="stylesheet" href="patient-orders.css?v=20261016-collapsible-v1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://ckwhjyzomppsdplnkdeq.supabase.co"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="style.css?v=20261210-menstrual-auto-input-v1"><link rel="stylesheet" href="postpartum-nav.css?v=20261012-mobile-two-tabs-v2"><link rel="stylesheet" href="patient-orders.css?v=20261016-collapsible-v1">
 <style>
 .postpartumAdminEmbed{--p:#b84e79;--d:#843651;--ink:#302630;--muted:#756a75;--line:#eadfe5;color:var(--ink);width:100%;min-width:0}
 .postpartumAdminEmbed .adminPatientCountCard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 18px;margin:18px 0 24px;padding:18px 22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#fff,#fff5f9)}
@@ -263,18 +263,22 @@
     <div class="menstrualCalendarLegend"><span><i class="legendPeriod"></i> Ngày có kinh</span><span><i class="legendToday"></i> Hôm nay</span></div>
     <div class="menstrualCalendarSummary" id="menstrualCalendarSummary" aria-live="polite">Chưa đánh dấu ngày hành kinh nào.</div>
   </section>
-  <div class="patientNewAreaHeading menstrualAutoHeading"><span class="eyebrow">DỰ ĐOÁN TỪ NHẬT KÝ</span><h2>Tính chu kỳ kinh</h2><p class="muted">Các thông số được tự động tính từ những ngày hành kinh đã đánh dấu trên lịch. Nếu dữ liệu chưa đủ hoặc chu kỳ không đều, kết quả dự đoán sẽ để trống.</p></div>
+  <div class="patientNewAreaHeading menstrualAutoHeading"><span class="eyebrow">TÍNH CHU KỲ KINH</span><h2>Thông tin chu kỳ</h2><p class="muted">Nhập ngày bắt đầu kỳ kinh gần nhất, độ dài chu kỳ trung bình và số ngày hành kinh. Kết quả sẽ tự động cập nhật, không cần bấm nút.</p></div>
+  <form id="menstrualCycleForm" class="menstrualCycleForm" onsubmit="return false">
+    <label>Ngày bắt đầu kỳ kinh gần nhất<input id="lastPeriodDate" type="date"></label>
+    <label>Độ dài chu kỳ trung bình (ngày)<input id="averageCycleLength" type="number" min="21" max="45" value="28" inputmode="numeric"></label>
+    <label>Số ngày hành kinh<input id="periodDuration" type="number" min="1" max="10" value="5" inputmode="numeric"></label>
+    <label class="menstrualIrregularChoice"><input id="irregularCycle" type="checkbox"> Chu kỳ kinh không đều</label>
+  </form>
   <div id="menstrualCycleResult" class="menstrualCycleResult" aria-live="polite">
     <h3>Kết quả ước tính</h3>
     <div class="menstrualCycleResultGrid">
-      <article><small>Độ dài chu kỳ trung bình</small><strong id="averageCycleEstimate">—</strong></article>
-      <article><small>Số ngày hành kinh trung bình</small><strong id="periodDurationEstimate">—</strong></article>
       <article><small>Kỳ kinh tiếp theo dự kiến</small><strong id="nextPeriodEstimate">—</strong></article>
       <article><small>Ngày rụng trứng ước tính</small><strong id="ovulationEstimate">—</strong></article>
-      <article><small>Khoảng dễ thụ thai ước tính</small><strong id="fertileWindowEstimate">—</strong></article>
-      <article><small>Kỳ kinh dự kiến kết thúc</small><strong id="periodEndEstimate">—</strong></article>
+      <article><small>Khoảng thời gian dễ thụ thai</small><strong id="fertileWindowEstimate">—</strong></article>
+      <article><small>Ngày dự kiến kết thúc kỳ kinh</small><strong id="periodEndEstimate">—</strong></article>
     </div>
-    <p id="menstrualCycleStatus" class="menstrualCalendarSummary">Đánh dấu ngày hành kinh trên lịch để hệ thống tự tính.</p>
+    <p id="menstrualCycleStatus" class="menstrualCalendarSummary">Nhập thông tin chu kỳ để tự động xem kết quả.</p>
   </div>
   <p class="pregnancySafetyNote">Lưu ý: Đây chỉ là dự đoán dựa trên nhật ký đã ghi nhận, không xác định chính xác ngày rụng trứng và không phải biện pháp tránh thai. Nếu chu kỳ không đều, đang cho con bú, sau sinh hoặc có bệnh lý nội tiết, hệ thống sẽ không đưa ra dự đoán khi dữ liệu không đủ tin cậy. Nếu trễ kinh hoặc nghi ngờ mang thai, hãy thử thai và trao đổi với bác sĩ.</p>
 </section>
@@ -667,45 +671,38 @@ document.addEventListener("DOMContentLoaded",function(){
    byId("menstrualCalendarSummary").textContent=inMonth.length?"Tháng này đã đánh dấu "+inMonth.length+" ngày có kinh: "+inMonth.map(k=>Number(k.slice(-2))).join(", ")+".":"Tháng này chưa đánh dấu ngày hành kinh nào.";
  }
  function setEstimate(id,value){byId(id).textContent=value||"—";}
- function calculateCycleFromCalendar(){
-   const marked=Object.keys(markedDays).filter(k=>markedDays[k]&&k<=todayKey).sort();
-   const episodes=[];
-   marked.forEach(key=>{
-     const prev=episodes[episodes.length-1];
-     const d=new Date(key+"T00:00:00");
-     if(!prev){episodes.push({start:key,end:key,length:1});return;}
-     const prevDate=new Date(prev.end+"T00:00:00");
-     const gap=Math.round((d-prevDate)/86400000);
-     if(gap===1){prev.end=key;prev.length++;}
-     else episodes.push({start:key,end:key,length:1});
-   });
-   const starts=episodes.map(e=>new Date(e.start+"T00:00:00"));
-   const intervals=[];
-   for(let i=1;i<starts.length;i++)intervals.push(Math.round((starts[i]-starts[i-1])/86400000));
-   const durations=episodes.map(e=>e.length);
-   const avgDuration=durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):null;
-   if(intervals.length<2){
-     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate","periodEndEstimate"].forEach(id=>setEstimate(id,""));
-     byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 3 kỳ kinh (đánh dấu ngày bắt đầu của từng kỳ) để đánh giá độ đều và tự tính dự đoán.";
+ function calculateCycleFromInputs(){
+   const raw=byId("lastPeriodDate").value;
+   const cycle=Number(byId("averageCycleLength").value);
+   const duration=Number(byId("periodDuration").value);
+   const irregular=byId("irregularCycle").checked;
+   const ids=["nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate","periodEndEstimate"];
+   if(irregular){
+     ids.forEach(id=>setEstimate(id,""));
+     byId("menstrualCycleStatus").textContent="Chu kỳ không đều: các kết quả dự đoán được để trống.";
      return;
    }
-   const min=Math.min(...intervals),max=Math.max(...intervals);
-   if(min<21||max>45||max-min>7){
-     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate","periodEndEstimate"].forEach(id=>setEstimate(id,""));
-     byId("menstrualCycleStatus").textContent="Chu kỳ có dấu hiệu không đều hoặc dao động nhiều; hệ thống để trống các dự đoán để tránh đưa ra kết quả thiếu tin cậy.";
+   if(!raw||!Number.isInteger(cycle)||cycle<21||cycle>45||!Number.isInteger(duration)||duration<1||duration>10){
+     ids.forEach(id=>setEstimate(id,""));
+     byId("menstrualCycleStatus").textContent="Vui lòng nhập ngày bắt đầu kỳ kinh, chu kỳ trung bình từ 21–45 ngày và số ngày hành kinh từ 1–10 ngày.";
      return;
    }
-   const avgCycle=Math.round(intervals.reduce((a,b)=>a+b,0)/intervals.length);
-   setEstimate("periodDurationEstimate",avgDuration?avgDuration+" ngày":"");
-   const lastStart=starts[starts.length-1];
-   const next=addDays(lastStart,avgCycle),ovulation=addDays(next,-14);
-   setEstimate("averageCycleEstimate",avgCycle+" ngày");
+   const parts=raw.split("-").map(Number);
+   const start=new Date(parts[0],parts[1]-1,parts[2]);
+   if(Number.isNaN(start.getTime())){ids.forEach(id=>setEstimate(id,""));return;}
+   const next=addDays(start,cycle);
+   const ovulation=addDays(next,-14);
    setEstimate("nextPeriodEstimate",fmt(next));
    setEstimate("ovulationEstimate",fmt(ovulation));
    setEstimate("fertileWindowEstimate",fmt(addDays(ovulation,-5))+" – "+fmt(addDays(ovulation,1)));
-   setEstimate("periodEndEstimate",fmt(addDays(next,(avgDuration||5)-1)));
-   byId("menstrualCycleStatus").textContent="Dự đoán được tính tự động từ "+intervals.length+" khoảng chu kỳ đã ghi nhận.";
+   setEstimate("periodEndEstimate",fmt(addDays(start,duration-1)));
+   byId("menstrualCycleStatus").textContent="Đã tự động tính từ thông tin chu kỳ bạn nhập.";
  }
+ ["lastPeriodDate","averageCycleLength","periodDuration","irregularCycle"].forEach(id=>{
+   byId(id).addEventListener("input",calculateCycleFromInputs);
+   byId(id).addEventListener("change",calculateCycleFromInputs);
+ });
+ calculateCycleFromInputs();
  renderMonths();renderCalendar();
 });
 
