@@ -61,43 +61,20 @@
 <section id="vaccineReminderPanel" class="vaccineSubPanel" hidden><h3>Nhắc lịch tiêm chủng</h3><p class="muted">Các lịch hẹn sắp tới và lịch đã quá ngày sẽ hiển thị tại đây.</p><div id="vaccineReminderList"></div><p class="muted">Đây là nhắc lịch trong cổng thông tin; chưa gửi thông báo khi bạn đóng trang.</p></section>
 <p class="muted vaccineDisclaimer">Lịch ghi nhận không thay thế sổ tiêm chủng hoặc tư vấn của nhân viên y tế. Nếu chưa chắc bé đã tiêm mũi nào, hãy kiểm tra sổ tiêm trước khi ghi nhận.</p></section>
 <section id="contraceptionArea" class="panel" hidden><h2>Tránh thai sau sinh</h2><p class="muted">Các biện pháp tránh thai sau sinh</p><div class="contraceptionMethodList"><article class="contraceptionMethod"><span class="contraceptionMethodNumber">1</span><div class="contraceptionMethodContent"><strong>Bú vô kinh</strong><p>Biện pháp này chỉ có hiệu quả khi mẹ chưa có kinh trở lại, bé dưới 6 tháng tuổi và được bú mẹ hoàn toàn hoặc gần hoàn toàn cả ngày lẫn đêm. Nếu thiếu một trong các điều kiện trên, mẹ nên sử dụng biện pháp tránh thai khác.</p></div></article><a class="contraceptionMethod contraceptionScheduleItem" href="https://bslenamhung.github.io/bai-viet/dat-vong-tranh-thai.html" aria-label="Đọc bài viết Dụng cụ tử cung tránh thai"><span class="contraceptionMethodNumber">2</span><span class="contraceptionMethodContent"><strong>Dụng cụ tử cung (IUD)</strong><span>Vòng tránh thai có thể là loại chứa đồng (TCu) hoặc nội tiết (Mirena). Vòng Mirena có thể giúp giảm lượng máu kinh và giảm đau bụng kinh; cả hai loại đều cho hiệu quả tránh thai lâu dài và có thể lấy ra khi muốn mang thai.</span><span class="pregnancyReadMore">Đọc thêm…</span></span></a><a class="contraceptionMethod contraceptionScheduleItem" href="https://bslenamhung.github.io/bai-viet/tiem-thuoc-tranh-thai.html" aria-label="Đọc bài viết Tiêm thuốc tránh thai"><span class="contraceptionMethodNumber">3</span><span class="contraceptionMethodContent"><strong>Tiêm thuốc tránh thai</strong><span>Thuốc tiêm chứa progestin giúp tránh thai trong khoảng 3 tháng mỗi lần tiêm. Mẹ cần được tư vấn thời điểm bắt đầu, lịch tiêm nhắc lại và khả năng thay đổi kinh nguyệt.</span><span class="pregnancyReadMore">Đọc thêm…</span></span></a><a class="contraceptionMethod contraceptionScheduleItem" href="https://bslenamhung.github.io/bai-viet/cay-que-tranh-thai.html" aria-label="Đọc bài viết Cấy que tránh thai"><span class="contraceptionMethodNumber">4</span><span class="contraceptionMethodContent"><strong>Cấy que tránh thai</strong><span>Que nhỏ chứa progestin (que Implanon) được đặt dưới da cánh tay, có tác dụng tránh thai kéo dài nhiều năm tùy loại. Thủ thuật đặt và tháo que cần do nhân viên y tế được đào tạo thực hiện.</span><span class="pregnancyReadMore">Đọc thêm…</span></span></a><article class="contraceptionMethod"><span class="contraceptionMethodNumber">5</span><div class="contraceptionMethodContent"><strong>Thuốc uống tránh thai</strong><p>Có loại chỉ chứa progestin và loại phối hợp estrogen–progestin, với thời điểm sử dụng khác nhau sau sinh. Bác sĩ sẽ lựa chọn loại phù hợp dựa trên việc cho con bú, thời gian sau sinh và nguy cơ huyết khối của mẹ.</p></div></article></div></section>
-<div id="contraceptionArticleModal" class="pregnancyArticleModal" hidden aria-hidden="true">
-  <button type="button" class="pregnancyArticleBackdrop" id="contraceptionArticleBackdrop" aria-label="Đóng bài viết"></button>
-  <section class="pregnancyArticleDialog" role="dialog" aria-modal="true" aria-labelledby="contraceptionArticleTitle">
-    <div class="pregnancyArticleHeader"><strong id="contraceptionArticleTitle">Bài viết hướng dẫn</strong><button type="button" id="closeContraceptionArticle" class="pregnancyArticleClose" aria-label="Đóng cửa sổ">×</button></div>
-    <iframe id="contraceptionArticleFrame" title="Nội dung bài viết" src="about:blank" loading="lazy"></iframe>
-  </section>
-</div>
 <script>
 (function(){
- const modal=document.getElementById("contraceptionArticleModal");
- const frame=document.getElementById("contraceptionArticleFrame");
- const title=document.getElementById("contraceptionArticleTitle");
- const close=document.getElementById("closeContraceptionArticle");
- const backdrop=document.getElementById("contraceptionArticleBackdrop");
- if(!modal||!frame||!close||!backdrop)return;
- document.documentElement.appendChild(modal);
- let previousFocus=null;
- function closeArticle(){
-   modal.hidden=true;modal.setAttribute("aria-hidden","true");
-   document.body.classList.remove("pregnancyArticleOpen");
-   frame.src="about:blank";
-   if(previousFocus&&previousFocus.focus)previousFocus.focus();
- }
  document.addEventListener("click",function(event){
    const link=event.target.closest('a.contraceptionScheduleItem[href*="/bai-viet/"]');
    if(!link)return;
-   event.preventDefault();previousFocus=link;
+   event.preventDefault();
    const heading=link.querySelector("strong");
-   title.textContent=heading?heading.textContent:"Bài viết hướng dẫn";
-   frame.src=link.href;
-   modal.hidden=false;modal.setAttribute("aria-hidden","false");
-   document.body.classList.add("pregnancyArticleOpen");
-   close.focus();
+   const message={type:"openPostpartumArticle",url:link.href,title:heading?heading.textContent:"Bài viết hướng dẫn"};
+   if(window.parent&&window.parent!==window){
+     window.parent.postMessage(message,window.location.origin);
+   }else{
+     window.location.href=link.href;
+   }
  });
- close.addEventListener("click",closeArticle);
- backdrop.addEventListener("click",closeArticle);
- document.addEventListener("keydown",function(event){if(event.key==="Escape"&&!modal.hidden)closeArticle();});
 })();
 </script>
 <section id="motherArea" class="panel" hidden><h2>Theo dõi sức khỏe mẹ</h2><p>Ghi lại triệu chứng hoặc vấn đề sức khỏe sau sinh để phòng khám theo dõi.</p><form id="maternalSymptomsForm" class="formgrid"><label style="grid-column:1/-1">Triệu chứng / vấn đề sức khỏe<textarea id="maternalSymptomsInput" rows="5" maxlength="5000" required placeholder="Ví dụ: đau vết mổ, sốt, ra huyết, đau đầu, tâm trạng hoặc vấn đề sức khỏe khác…"></textarea></label><button class="btn" type="submit">Lưu triệu chứng</button></form><p id="maternalSymptomsStatus" class="message" role="status" aria-live="polite"></p><h3>Lịch sử triệu chứng đã gửi</h3><div id="patientMaternalSymptomsHistory"><p class="muted">Đang tải…</p></div><p class="muted">Thông tin này sẽ được gửi đến khu vực quản trị sau sinh của phòng khám. Nếu có dấu hiệu cấp cứu hoặc triệu chứng nặng, hãy đến cơ sở y tế ngay, không chờ phản hồi trên cổng thông tin.</p></section>
