@@ -2081,3 +2081,7 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 
 /* Menstrual cycle estimates update automatically as inputs change. */
 #patientView #menstrualCycleForm button[type="submit"]{display:none!important}
+
+/* Highlight the estimated fertile window in a soft pale yellow. */
+.fertileWindowEstimateCard{background:#fff8df!important;border-color:#f0dfaa!important;border-radius:14px;padding:14px;}
+.fertileWindowEstimateCard small,.fertileWindowEstimateCard strong{color:#795d22!important;}
