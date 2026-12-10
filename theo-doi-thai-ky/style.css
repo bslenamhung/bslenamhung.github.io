@@ -1966,3 +1966,77 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
  text-decoration:underline;
  text-underline-offset:3px;
 }
+
+/* Bốn khu vực chính trong hồ sơ bệnh nhân */
+#patientView .patientAreaSwitchFour{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;
+ margin:18px 0 24px!important;
+ padding:0!important;
+ border:0!important;
+ background:transparent!important;
+}
+#patientView .patientAreaSwitchFour .patientAreaSwitchLink{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:10px!important;
+ min-width:0!important;
+ min-height:78px!important;
+ padding:13px 14px!important;
+ border:1px solid var(--line)!important;
+ border-radius:17px!important;
+ background:#fff!important;
+ color:var(--ink)!important;
+ font-size:clamp(14px,3.8vw,17px)!important;
+ font-weight:800!important;
+ line-height:1.4!important;
+ text-align:left!important;
+ text-decoration:none!important;
+ box-shadow:0 3px 12px rgba(91,48,68,.035);
+}
+#patientView .patientAreaSwitchFour .patientAreaSwitchLink.active{
+ border-color:#d98aaa!important;
+ background:#fff7fa!important;
+ box-shadow:0 0 0 2px rgba(184,78,121,.13),0 4px 14px rgba(91,48,68,.05)!important;
+ color:var(--d)!important;
+}
+#patientView .patientAreaSwitchFour .areaSwitchIcon{
+ display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;
+ border-radius:14px;background:#f9e8ef;color:#a13d65;font-size:25px;font-weight:700;
+}
+#patientView .patientAreaSwitchFour a:nth-child(2) .areaSwitchIcon{background:#e6f4ef;color:#238b7a}
+#patientView .patientAreaSwitchFour a:nth-child(3) .areaSwitchIcon{background:#f0e9fc;color:#8056b5}
+#patientView .patientAreaSwitchFour a:nth-child(4) .areaSwitchIcon{background:#e8f0ff;color:#3975bf}
+#patientView .patientAreaSwitchFour .patientAreaSwitchLink.active .areaSwitchIcon{background:#f8e2eb}
+#patientView .patientNewAreaPanel{margin:18px 0 24px;padding:22px}
+#patientView .patientNewAreaHeading h2{margin:3px 0 7px;color:var(--ink);font-size:clamp(23px,5vw,30px)}
+#patientView .patientNewAreaHeading p{margin:0 0 18px}
+#patientView .menstrualCycleForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+#patientView .menstrualCycleForm label{display:grid;gap:6px;color:var(--ink);font-weight:700}
+#patientView .menstrualCycleForm input{width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit}
+#patientView .menstrualCycleForm button{grid-column:1/-1;min-height:48px}
+#patientView .menstrualCycleResult{margin:18px 0;padding:17px;border:1px solid #ead8e2;border-radius:16px;background:#fff9fc}
+#patientView .menstrualCycleResult h3{margin:0 0 12px;color:var(--d)}
+#patientView .menstrualCycleResultGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#patientView .menstrualCycleResultGrid article{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid #f0e1e8;border-radius:12px;background:#fff}
+#patientView .menstrualCycleResultGrid small{color:var(--muted);font-size:13px}
+#patientView .menstrualCycleResultGrid strong{color:var(--d);font-size:16px;overflow-wrap:anywhere}
+#patientView .gynecologyTopicGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+#patientView .gynecologyTopicGrid article{display:flex;gap:11px;align-items:flex-start;min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+#patientView .gynecologyTopicGrid article>span{display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:#f1eafb;color:#7952a5;font-weight:800}
+#patientView .gynecologyTopicGrid strong{display:block;color:var(--d);line-height:1.4}
+#patientView .gynecologyTopicGrid p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.55}
+#patientView .gynecologyNotice,#patientView .gynecologyContact{margin:16px 0;padding:16px;border:1px solid #eadfe5;border-radius:14px;background:#fff8fb}
+#patientView .gynecologyNotice strong,#patientView .gynecologyContact strong{color:var(--d)}
+#patientView .gynecologyNotice p,#patientView .gynecologyContact p{margin:6px 0 0;color:var(--muted)}
+#patientView .gynecologyContactLink{display:inline-flex;margin-top:12px;align-items:center;justify-content:center;padding:11px 16px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800}
+#patientView .patientAreaBackButton{margin-top:8px}
+@media(max-width:520px){
+ #patientView .patientAreaSwitchFour{gap:9px!important}
+ #patientView .patientAreaSwitchFour .patientAreaSwitchLink{min-height:82px!important;padding:11px 9px!important;gap:8px!important;font-size:14px!important}
+ #patientView .patientAreaSwitchFour .areaSwitchIcon{flex-basis:38px;width:38px;height:38px;font-size:22px}
+ #patientView .patientNewAreaPanel{padding:16px 13px}
+ #patientView .menstrualCycleForm,#patientView .menstrualCycleResultGrid,#patientView .gynecologyTopicGrid{grid-template-columns:1fr}
+}
