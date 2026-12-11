@@ -913,21 +913,6 @@ function formatDateInput(el){
  }
 }
 function isoToDateVi(iso){return iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(0,4):"";}
-// Fallback delegated handler: works even when a hidden specialty form is
-// initialized before its individual date-control listeners.
-document.addEventListener("input",event=>{
- const el=event.target;
- if(el instanceof HTMLInputElement&&["infertilityDateOfBirth","infertilityVisitDate","infertilityFollowUpDate","infertilityTestDate"].includes(el.id)){
-  formatDateInput(el);
- }
-},true);
-document.addEventListener("blur",event=>{
- const el=event.target;
- if(el instanceof HTMLInputElement&&["infertilityDateOfBirth","infertilityVisitDate","infertilityFollowUpDate","infertilityTestDate"].includes(el.id)){
-  const digits=(el.value.match(/[0-9]/g)||[]).join("").slice(0,8);
-  if(digits.length===8)el.value=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
- }
-},true);
 function initDateCalendar(inputId){
  const input=$(inputId),popup=$("calendar-"+inputId);
  let shown=new Date();
@@ -991,14 +976,7 @@ function initDateCalendar(inputId){
   }
  });
  input.addEventListener("blur",()=>{
-  if(inputId==="infertilityDateOfBirth"){
-   const digits=(input.value.match(/[0-9]/g)||[]).join("");
-   if(digits.length===8){
-    const formatted=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
-    input.value=formatted;
-    if(!dueDateIso(formatted))toast("Ngày sinh không hợp lệ. Vui lòng kiểm tra ngày/tháng/năm.");
-   }else if(digits.length>0){toast("Vui lòng nhập đủ 8 chữ số theo thứ tự ngày, tháng, năm.");}
-  }
+  if(inputId==="infertilityDateOfBirth"&&input.value&&!dueDateIso(input.value))toast("Ngày sinh không hợp lệ. Vui lòng kiểm tra dd/mm/yyyy.");
   if((inputId==="registrationDateOfBirth"||inputId==="registrationDueDate")&&input.value&&!dueDateIso(input.value)){
    input.value="";
    toast(inputId==="registrationDateOfBirth"?"Ngày sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.":"Ngày dự sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");
