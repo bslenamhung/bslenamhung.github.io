@@ -2200,3 +2200,18 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
   color:#934563!important;
   font-weight:800!important;
 }
+
+
+/* Màu riêng, dễ phân biệt cho đúng ngày đầu kỳ kinh kế tiếp */
+#patientView .menstrualCalendarLegend i.legendPredictedPeriod{
+  background:#fbd6e4!important;
+  border:2px solid #df8eae!important;
+  box-shadow:inset 0 0 0 2px #fff0f5!important;
+}
+#patientView .menstrualCalendarGrid button.menstrualDay.predictedPeriodDay{
+  background-color:#fbd6e4!important;
+  border:2px solid #df8eae!important;
+  color:#873d5c!important;
+  font-weight:900!important;
+  box-shadow:inset 0 0 0 2px #fff0f5!important;
+}
