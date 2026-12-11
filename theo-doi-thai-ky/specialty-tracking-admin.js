@@ -36,7 +36,7 @@ const isAdmin = async () => {
 const dateText = v => v ? new Date(v+"T12:00:00").toLocaleDateString("vi-VN") : "—";
 function upperName(value){return String(value??"").toLocaleUpperCase("vi-VN");}
 function isoDateToVi(value){
- const m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(value||""));
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));
  return m?m[3]+"/"+m[2]+"/"+m[1]:(value||"");
 }
 function viDateToIso(value){
@@ -202,9 +202,9 @@ async function openRecord(kind,id){
  const convertButton=$("infertilityConvertPregnancy");if(convertButton)convertButton.hidden=kind!=="infertility"||!row.patient_user_id;
  if(kind==="infertility"){const select=$("infertilityPatientSelect");if(select)select.value=row.id;const profile=$("infertilityPatientProfile");if(profile){profile.replaceChildren();const title=document.createElement("strong");title.textContent=row.patient_name||row.username||"Chưa có họ tên";const meta=document.createElement("p");meta.textContent=(row.username?"Tên đăng nhập: "+row.username+" · ":"")+row.record_code+" · "+(row.phone||"Chưa có số điện thoại")+" · "+(row.status||"Đang theo dõi");profile.append(title,meta);}}
  infoGrid($(c.info),row,c.labels,c.fields);
- $(c.visitForm).reset();$(c.visitForm).elements.visit_date.value=today;
+ $(c.visitForm).reset();$(c.visitForm).elements.visit_date.value=isoDateToVi(today);
  await loadVisits(kind,id);
- if(kind==="infertility"){const date=$("infertilityTestDate");if(date)date.value=today;await loadInfertilityTests();}
+ if(kind==="infertility"){const date=$("infertilityTestDate");if(date)date.value=isoDateToVi(today);await loadInfertilityTests();}
  $(c.detail).scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function loadVisits(kind,id){
@@ -225,7 +225,7 @@ async function loadVisits(kind,id){
 async function saveRecord(kind,event){
  event.preventDefault();const c=configs[kind],s=state[kind],form=$(c.form),status=$(c.status);
  if(!await isAdmin()){status.textContent="Phiên quản trị không hợp lệ. Vui lòng đăng nhập lại.";return;}
- const dobField=form.elements.namedItem("date_of_birth");const rawDob=dobField?.value.trim()||"";if(kind==="infertility"&&rawDob.length>0&&(rawDob.length!==10||!viDateToIso(rawDob))){dobField?.setCustomValidity("Ngày sinh chưa đầy đủ hoặc không hợp lệ. Vui lòng nhập đủ dd/mm/yyyy.");status.textContent="Ngày sinh chưa đầy đủ hoặc không hợp lệ. Vui lòng nhập đủ dd/mm/yyyy.";dobField?.reportValidity();dobField?.focus();return;}if(kind==="infertility")dobField?.setCustomValidity("");const values=getFormValues(form,c.fields);values.patient_name=upperName(values.patient_name);if("partner_name" in values)values.partner_name=upperName(values.partner_name);if(!values.patient_name){status.textContent="Vui lòng nhập họ tên bệnh nhân.";return;}
+ const dobField=form.elements.namedItem("date_of_birth");const rawDob=dobField?.value.trim()||"";if(kind==="infertility"&&rawDob&&(rawDob.length!==10||!viDateToIso(rawDob))){status.textContent="Ngày sinh không hợp lệ. Vui lòng nhập đủ dd/mm/yyyy.";dobField?.focus();return;}const values=getFormValues(form,c.fields);values.patient_name=upperName(values.patient_name);if("partner_name" in values)values.partner_name=upperName(values.partner_name);if(!values.patient_name){status.textContent="Vui lòng nhập họ tên bệnh nhân.";return;}
  const {data:auth}=await db.auth.getUser();const payload={...values,updated_at:new Date().toISOString()};
  let query,createdUsername="",createdUserId="";
  const linkingExistingInfertility=kind==="infertility"&&!!s.editingId&&!s.selected?.patient_user_id;
@@ -396,8 +396,10 @@ async function saveVisit(kind,event){
  event.preventDefault();const c=configs[kind],s=state[kind],form=$(c.visitForm),status=$(c.visitStatus);
  if(!s.selected){status.textContent="Hãy chọn hồ sơ bệnh nhân trước.";return;}
  if(!await isAdmin()){status.textContent="Phiên quản trị không hợp lệ.";return;}
- const {data:auth}=await db.auth.getUser();const values=getFormValues(form,c.visitFields);
- if(!values.visit_date){status.textContent="Vui lòng nhập ngày khám.";return;}
+ const {data:auth}=await db.auth.getUser();const rawVisit=form.elements.namedItem("visit_date")?.value.trim()||"",rawFollow=form.elements.namedItem("follow_up_date")?.value.trim()||"";
+ if(!viDateToIso(rawVisit)){status.textContent="Vui lòng nhập ngày khám hợp lệ theo dd/mm/yyyy.";return;}
+ if(rawFollow&&!viDateToIso(rawFollow)){status.textContent="Ngày tái khám không hợp lệ. Vui lòng nhập dd/mm/yyyy.";return;}
+ const values=getFormValues(form,c.visitFields);
  const {error}=await db.from(c.visits).insert({...values,record_id:s.selected.id,created_by:auth.user.id});
  if(error){status.textContent="Không lưu được lần khám ("+error.code+").";console.error(error);return;}
  status.textContent="Đã lưu lần khám.";form.reset();form.elements.visit_date.value=isoDateToVi(today);await loadVisits(kind,s.selected.id);
@@ -411,8 +413,8 @@ function init(kind){
   detailHead.append(back);
  }
  if(kind==="infertility"){
-  const dob=$(c.form).elements.namedItem("date_of_birth");
-  if(dob){const clearDobValidity=()=>dob.setCustomValidity("");dob.addEventListener("input",clearDobValidity);dob.addEventListener("change",clearDobValidity);dob.addEventListener("blur",()=>{const value=dob.value.trim();const complete=value.length===10;if(complete&&!viDateToIso(value))dob.setCustomValidity("Ngày sinh không hợp lệ. Vui lòng kiểm tra ngày/tháng/năm.");else clearDobValidity();});}
+  // Date input formatting and calendar are handled only by the shared
+  // pregnancy date component in app-centiles-fix.js. Avoid duplicate validation.
   const height=$(c.form).elements.namedItem("height_cm"),weight=$(c.form).elements.namedItem("current_weight_kg"),preview=$("infertilityBmiPreview");
   const updateBmi=()=>{
    const h=Number(height?.value),w=Number(weight?.value);
