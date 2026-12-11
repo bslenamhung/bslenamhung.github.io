@@ -413,7 +413,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
    <div class="perp-layout"><section class="perp-card"><div class="perp-monthbar"><button id="perpPrev">‹</button><strong id="perpMonthTitle"></strong><button id="perpNext">›</button></div><div class="perp-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div><div id="perpDays" class="perp-days"></div><p class="perp-legend"><span class="perp-legend-good">● Hoàng đạo</span>　<span class="perp-legend-bad">● Hắc đạo</span>　<span style="color:#23985b">● Hợp tuổi</span>　<span style="color:#c58a20">● Xung/hại tuổi</span>　<span>Viền hồng: ngày đang chọn</span></p></section>
    <section class="perp-card"><div id="perpDateHeading" class="perp-date-heading"></div><div id="perpCanChi" class="perp-canchi"></div><section id="perpPersonalAge" class="perp-personal-age" aria-live="polite"><h3>✦ Đối chiếu theo ngày sinh của bạn</h3><p id="perpPersonalText">Đang lấy ngày sinh từ hồ sơ bệnh nhân…</p>
 <div class="perp-parent-dates">
- <label class="perp-parent-field">Ngày sinh mẹ<span class="dateControl"><input id="perpMotherDob" type="text" inputmode="numeric" placeholder="Không bắt buộc — dd/mm/yyyy" autocomplete="off" maxlength="10" aria-label="Ngày sinh mẹ"><button type="button" class="calendarToggle" data-calendar="perpMotherDob" aria-label="Chọn ngày sinh mẹ">▦</button></span></label><span id="calendar-perpMotherDob" class="dateCalendar" hidden></span>
+ <label class="perp-parent-field">Ngày sinh mẹ<span class="dateControl"><input id="perpMotherDob" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" autocomplete="off" maxlength="10" aria-label="Ngày sinh mẹ"><button type="button" class="calendarToggle" data-calendar="perpMotherDob" aria-label="Chọn ngày sinh mẹ">▦</button></span></label><span id="calendar-perpMotherDob" class="dateCalendar" hidden></span>
  <label class="perp-parent-field">Ngày sinh bố<span class="dateControl"><input id="perpFatherDob" type="text" inputmode="numeric" placeholder="Không bắt buộc — dd/mm/yyyy" autocomplete="off" maxlength="10" aria-label="Ngày sinh bố"><button type="button" class="calendarToggle" data-calendar="perpFatherDob" aria-label="Chọn ngày sinh bố">▦</button></span></label><span id="calendar-perpFatherDob" class="dateCalendar" hidden></span>
  <div class="perp-parent-actions"><button type="button" id="perpSaveParentDates" hidden>Lưu ngày sinh</button><button type="button" id="perpCancelParentDates" hidden>Hủy</button><small id="perpParentDateStatus" role="status"></small></div>
  <small>Ngày sinh mẹ được lấy từ hồ sơ; có thể điều chỉnh tại đây. Ngày sinh bố được lưu riêng trong hồ sơ thai kỳ.</small>
@@ -663,7 +663,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
  });
 })();
-</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-calendar-full-bleed-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
+</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-parent-date-mask-v2"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
@@ -1088,7 +1088,20 @@ document.addEventListener("DOMContentLoaded",function(){
    const initialMother=window.bsHungParentBirthDates?.motherDateOfBirth||window.bsHungPatientProfile?.dateOfBirth||"";
    const initialFather=window.bsHungParentBirthDates?.fatherDateOfBirth||"";
    motherInput.value=isoToVi(initialMother);fatherInput.value=isoToVi(initialFather);
-   [motherInput,fatherInput].forEach(input=>input.addEventListener("input",()=>{saveDates.hidden=false;cancelDates.hidden=false;dateStatus.textContent="";}));
+   [motherInput,fatherInput].forEach(input=>{
+    input.addEventListener("input",()=>{
+     const digits=input.value.replace(/\\D/g,"").slice(0,8);
+     input.value=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
+     saveDates.hidden=false;cancelDates.hidden=false;dateStatus.textContent="";
+    });
+    input.addEventListener("blur",()=>{
+     if(!input.value.trim())return;
+     const m=/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/.exec(input.value);
+     if(!m){dateStatus.textContent="Vui lòng nhập ngày theo định dạng dd/mm/yyyy.";return;}
+     const d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));
+     if(d.getUTCFullYear()!==+m[3]||d.getUTCMonth()!==+m[2]-1||d.getUTCDate()!==+m[1])dateStatus.textContent="Ngày sinh không hợp lệ. Vui lòng kiểm tra lại.";
+    });
+   });
    saveDates.onclick=async()=>{const client=window.__BSHUNG_SUPABASE_CLIENT__,uid=window.bsHungPatientProfile?.userId;if(!client||!uid){dateStatus.textContent="Chưa xác định được tài khoản. Vui lòng đăng nhập lại.";return;}const toIso=value=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());if(!m)return null;const d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));return d.getUTCFullYear()===+m[3]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[1]?m[3]+"-"+m[2]+"-"+m[1]:null;};const today=new Date();today.setHours(23,59,59,999);const future=iso=>iso&&new Date(iso+"T00:00:00")>today;const motherIso=motherInput.value.trim()?toIso(motherInput.value):null,fatherIso=fatherInput.value.trim()?toIso(fatherInput.value):null;if(motherInput.value.trim()&&!motherIso){dateStatus.textContent="Ngày sinh mẹ chưa đúng định dạng dd/mm/yyyy.";return;}if(fatherInput.value.trim()&&!fatherIso){dateStatus.textContent="Ngày sinh bố chưa đúng định dạng dd/mm/yyyy.";return;}if(future(motherIso)){dateStatus.textContent="Ngày sinh mẹ không thể ở tương lai.";return;}if(future(fatherIso)){dateStatus.textContent="Ngày sinh bố không thể ở tương lai.";return;}saveDates.disabled=true;dateStatus.textContent="Đang lưu…";const payload={user_id:uid,mother_date_of_birth:motherIso,father_date_of_birth:fatherIso,updated_at:new Date().toISOString()};const {error}=await client.from("patient_parent_birth_dates").upsert(payload,{onConflict:"user_id"});saveDates.disabled=false;if(error){console.error("Lưu ngày sinh bố mẹ thất bại:",error);dateStatus.textContent="Chưa lưu được. Vui lòng thử lại.";return;}window.bsHungParentBirthDates={motherDateOfBirth:payload.mother_date_of_birth,fatherDateOfBirth:payload.father_date_of_birth};window.bsHungPatientProfile.dateOfBirth=payload.mother_date_of_birth;saveDates.hidden=true;cancelDates.hidden=true;dateStatus.textContent="Đã lưu ngày sinh bố mẹ.";render();};
    cancelDates.onclick=()=>{motherInput.value=isoToVi(window.bsHungParentBirthDates?.motherDateOfBirth||window.bsHungPatientProfile?.dateOfBirth||"");fatherInput.value=isoToVi(window.bsHungParentBirthDates?.fatherDateOfBirth||"");saveDates.hidden=true;cancelDates.hidden=true;dateStatus.textContent="";};
    render();
