@@ -676,7 +676,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
  });
 })();
-</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-nav-handler-isolation-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
+</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-digital-click-first-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
@@ -1088,6 +1088,13 @@ document.addEventListener("DOMContentLoaded",function(){
  const digitalPanel=document.getElementById("patientDigitalPanel");
  if(digitalPanel){
   const titles={calendar:["Lịch vạn niên","Lịch âm dương, ngày tốt xấu, giờ hoàng đạo, can chi và tiết khí."],tuvi:["Tử vi – Bát tự","Lập lá số theo ngày giờ sinh, luận giải 12 cung, đại vận và lưu niên."],fengshui:["Phong thủy","Tra cứu ngũ hành, cung phi, hướng nhà, màu sắc và bố trí không gian."],iching:["Kinh Dịch","Tra cứu 64 quẻ, Mai Hoa Dịch Số và nội dung diễn giải theo hệ thống truyền thống."],wellness:["Đông y – Dưỡng sinh","Kiến thức dưỡng sinh theo tiết khí, mùa, dược liệu và chăm sóc sức khỏe."],library:["Thư viện tri thức","Tra cứu thuật ngữ, bài viết và kiến thức lịch pháp, tử vi, phong thủy, Đông y."]};
+  digitalPanel.addEventListener("click",e=>{
+   const tile=e.target.closest("[data-digital]");
+   if(tile){const key=tile.dataset.digital;const item=titles[key];if(key!=="birthref"&&!item)return;const patientView=document.getElementById("patientView");if(patientView)patientView.classList.toggle("perp-calendar-open",key==="calendar");digitalPanel.querySelector("#digitalDetailTitle").textContent=item?.[0]||"";digitalPanel.querySelector("#digitalDetailDescription").textContent=item?.[1]||"";digitalPanel.querySelector("#digitalGenericDetail").hidden=key==="calendar"||key==="birthref";digitalPanel.querySelector("#perpetualCalendar").hidden=key!=="calendar";const birthBox=digitalPanel.querySelector("#digitalBirthRef");if(birthBox){birthBox.hidden=key!=="birthref";if(key==="birthref"){const dob=window.bsHungPatientProfile?.dateOfBirth||"";const dateEl=birthBox.querySelector("#digitalBirthDate");const noteEl=birthBox.querySelector("#digitalBirthRefNote");if(dob){const p=dob.slice(0,10).split("-");dateEl.textContent=p.length===3?p[2]+"/"+p[1]+"/"+p[0]:dob;noteEl.textContent="Ngày sinh lấy từ hồ sơ cá nhân của tài khoản đang đăng nhập.";}else{dateEl.textContent="Chưa có ngày sinh trong hồ sơ";noteEl.textContent="Vui lòng vào mục Cá nhân, cập nhật ngày sinh dương lịch rồi quay lại đây.";}}}digitalPanel.querySelector("#digitalCategoryDetail").hidden=false;digitalPanel.querySelector("#digitalGrid").hidden=true;digitalPanel.querySelector("#digitalCategoryDetail").scrollIntoView({behavior:"smooth",block:"start"});}
+   if(e.target.closest("#digitalBackBtn")){digitalPanel.querySelector("#digitalCategoryDetail").hidden=true;digitalPanel.querySelector("#digitalGrid").hidden=false;}
+   if(e.target.closest("#digitalBirthGoCalendar")){digitalPanel.querySelector('[data-digital="calendar"]').click();}
+
+  });
   const cal=digitalPanel.querySelector("#perpetualCalendar");
   if(cal&&!cal.dataset.ready){
    cal.dataset.ready="1";const $=id=>cal.querySelector("#"+id)||digitalPanel.querySelector("#"+id),can=["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"],chi=["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];let view=new Date(),pick=new Date();view.setDate(1);
@@ -1164,13 +1171,7 @@ document.addEventListener("DOMContentLoaded",function(){
    cancelDates.onclick=()=>{motherInput.value=isoToVi(window.bsHungParentBirthDates?.motherDateOfBirth||window.bsHungPatientProfile?.dateOfBirth||"");fatherInput.value=isoToVi(window.bsHungParentBirthDates?.fatherDateOfBirth||"");saveDates.hidden=true;cancelDates.hidden=true;dateStatus.textContent="";$("perpBirthSuggestions").hidden=true;};
    render();
   }
-  digitalPanel.addEventListener("click",e=>{
-   const tile=e.target.closest("[data-digital]");
-   if(tile){const key=tile.dataset.digital;const item=titles[key];if(key!=="birthref"&&!item)return;const patientView=document.getElementById("patientView");if(patientView)patientView.classList.toggle("perp-calendar-open",key==="calendar");digitalPanel.querySelector("#digitalDetailTitle").textContent=item?.[0]||"";digitalPanel.querySelector("#digitalDetailDescription").textContent=item?.[1]||"";digitalPanel.querySelector("#digitalGenericDetail").hidden=key==="calendar"||key==="birthref";digitalPanel.querySelector("#perpetualCalendar").hidden=key!=="calendar";const birthBox=digitalPanel.querySelector("#digitalBirthRef");if(birthBox){birthBox.hidden=key!=="birthref";if(key==="birthref"){const dob=window.bsHungPatientProfile?.dateOfBirth||"";const dateEl=birthBox.querySelector("#digitalBirthDate");const noteEl=birthBox.querySelector("#digitalBirthRefNote");if(dob){const p=dob.slice(0,10).split("-");dateEl.textContent=p.length===3?p[2]+"/"+p[1]+"/"+p[0]:dob;noteEl.textContent="Ngày sinh lấy từ hồ sơ cá nhân của tài khoản đang đăng nhập.";}else{dateEl.textContent="Chưa có ngày sinh trong hồ sơ";noteEl.textContent="Vui lòng vào mục Cá nhân, cập nhật ngày sinh dương lịch rồi quay lại đây.";}}}digitalPanel.querySelector("#digitalCategoryDetail").hidden=false;digitalPanel.querySelector("#digitalGrid").hidden=true;digitalPanel.querySelector("#digitalCategoryDetail").scrollIntoView({behavior:"smooth",block:"start"});}
-   if(e.target.closest("#digitalBackBtn")){digitalPanel.querySelector("#digitalCategoryDetail").hidden=true;digitalPanel.querySelector("#digitalGrid").hidden=false;}
-   if(e.target.closest("#digitalBirthGoCalendar")){digitalPanel.querySelector('[data-digital="calendar"]').click();}
 
-  });
  }
 
  const observer=new MutationObserver(()=>{nav.style.display=visible()?"grid":"none";if(!visible())closeAi();});
