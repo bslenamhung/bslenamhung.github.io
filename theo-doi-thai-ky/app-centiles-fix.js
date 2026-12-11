@@ -913,6 +913,21 @@ function formatDateInput(el){
  }
 }
 function isoToDateVi(iso){return iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(0,4):"";}
+// Fallback delegated handler: works even when a hidden specialty form is
+// initialized before its individual date-control listeners.
+document.addEventListener("input",event=>{
+ const el=event.target;
+ if(el instanceof HTMLInputElement&&["infertilityDateOfBirth","infertilityVisitDate","infertilityFollowUpDate","infertilityTestDate"].includes(el.id)){
+  formatDateInput(el);
+ }
+},true);
+document.addEventListener("blur",event=>{
+ const el=event.target;
+ if(el instanceof HTMLInputElement&&["infertilityDateOfBirth","infertilityVisitDate","infertilityFollowUpDate","infertilityTestDate"].includes(el.id)){
+  const digits=(el.value.match(/[0-9]/g)||[]).join("").slice(0,8);
+  if(digits.length===8)el.value=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
+ }
+},true);
 function initDateCalendar(inputId){
  const input=$(inputId),popup=$("calendar-"+inputId);
  let shown=new Date();
