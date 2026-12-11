@@ -148,8 +148,14 @@ async function saveRecord(kind,event){
   if(createdUsername){try{const {data:orphan}=await db.from("profiles").select("user_id").eq("username",createdUsername).single();if(orphan?.user_id)await db.functions.invoke("admin-delete-patient",{body:{patient_user_id:orphan.user_id}});}catch(cleanupError){console.error("Không thu hồi được tài khoản sau lỗi tạo hồ sơ chuyên khoa",cleanupError);}}
   status.textContent="Không lưu được hồ sơ ("+error.code+"). "+(createdUsername?"Đã thử thu hồi tài khoản vừa tạo; vui lòng kiểm tra danh sách tài khoản. ":"")+"Vui lòng kiểm tra quyền quản trị.";console.error(error);return;
  }
+ let bodyMetricsWarning="";
+ if(kind==="infertility"&&data?.patient_user_id&&(values.height_cm!==null&&values.height_cm!==undefined&&values.height_cm!==""||values.current_weight_kg!==null&&values.current_weight_kg!==undefined&&values.current_weight_kg!=="")){
+  const height=values.height_cm===""?null:Number(values.height_cm),weight=values.current_weight_kg===""?null:Number(values.current_weight_kg);
+  const {error:metricsError}=await db.from("patient_body_metrics").upsert({user_id:data.patient_user_id,height_cm:height,current_weight_kg:weight,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(metricsError){console.error("Không đồng bộ được thể trạng từ hồ sơ vô sinh sang tài khoản bệnh nhân:",metricsError);bodyMetricsWarning=" Tuy nhiên, chưa đồng bộ được chiều cao/cân nặng sang trang bệnh nhân: "+metricsError.message;}
+ }
  s.editingId=null;form.reset();form.hidden=true;const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=false;$(c.title).textContent=kind==="infertility"?"Tạo hồ sơ vô sinh mới":"Tạo hồ sơ phụ khoa mới";
- status.textContent="Đã lưu hồ sơ "+data.record_code+"."+(createdUsername?" Tên đăng nhập: "+createdUsername+". Mật khẩu đã thiết lập theo thông tin vừa nhập.":"");
+ status.textContent="Đã lưu hồ sơ "+data.record_code+"."+(createdUsername?" Tên đăng nhập: "+createdUsername+". Mật khẩu đã thiết lập theo thông tin vừa nhập.":"")+bodyMetricsWarning;
  await loadRows(kind);await openRecord(kind,data.id);
 }
 
