@@ -2,7 +2,7 @@
  * Chỉ cache vỏ ứng dụng và tài nguyên tĩnh cùng nguồn.
  * Không cache API, hồ sơ bệnh nhân, phiên đăng nhập hoặc dữ liệu Supabase.
  */
-const CACHE_NAME = "bs-hung-pwa-shell-v136";
+const CACHE_NAME = "bs-hung-pwa-shell-v137";
 const APP_BASE = new URL("./", self.registration.scope);
 const SHELL_FILES = [
   "./",
