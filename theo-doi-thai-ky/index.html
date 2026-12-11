@@ -1032,6 +1032,10 @@ document.addEventListener("DOMContentLoaded",function(){
    window.scrollTo({top:0,behavior:"smooth"});return;
   }
   if(target==="weeklySchedule"){
+   const view=document.getElementById("patientView");
+   if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode");
+   ["patientDigitalPanel","patientKnowledgePanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
+   const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;
    if(typeof window.showPatientArea==="function")window.showPatientArea("pregnancy",false);
    const card=document.querySelector("#pregnancyTracking .pregnancyFeatureCard.visits");
    if(card&&card.getAttribute("aria-expanded")!=="true")card.click();
