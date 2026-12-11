@@ -961,12 +961,6 @@ function initDateCalendar(inputId){
   // On iOS numeric keyboards, do not insert separators while the user is
   // entering an infertility DOB: Safari can reposition the caret and truncate
   // the year. Keep digits during typing; format only after blur.
-  if(inputId==="infertilityDateOfBirth"){
-   if(input.value.includes("/")) return;
-   const digits=(input.value.match(/[0-9]/g)||[]).join("").slice(0,8);
-   if(input.value!==digits){input.value=digits;try{input.setSelectionRange(digits.length,digits.length);}catch(_){}}
-   return;
-  }
   formatDateInput(input);
   if(inputId==="registrationDateOfBirth"||inputId==="registrationDueDate"||inputId==="infertilityVisitDate"){
    if(input.value.length===10&&!dueDateIso(input.value)){
@@ -1002,7 +996,7 @@ function initDateCalendar(inputId){
 }
 window.initBsHungDateCalendar=initDateCalendar;
 document.addEventListener("click",e=>{if(!e.target.closest(".dateControl")&&!e.target.closest(".dateCalendar"))document.querySelectorAll(".dateCalendar").forEach(el=>el.hidden=true);});
-["newPatientDob","editPatientDob","registrationDateOfBirth","registrationDueDate","newPatientDueDate","newPatientBirthDate","infertilityDateOfBirth","infertilityVisitDate"].forEach(initDateCalendar);
+["newPatientDob","editPatientDob","registrationDateOfBirth","registrationDueDate","newPatientDueDate","newPatientBirthDate","infertilityDateOfBirth","infertilityVisitDate","infertilityFollowUpDate","infertilityTestDate"].forEach(initDateCalendar);
 const registrationDueInput=$("registrationDueDate");
 if(registrationDueInput){
  const formatRegistrationDue=()=>formatDateInput(registrationDueInput);
