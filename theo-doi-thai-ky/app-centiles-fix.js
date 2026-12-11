@@ -206,6 +206,15 @@ async function routeUser() {
     }else{
       view("patientView");
       await Promise.all([loadPatient(),loadPatientQaThreads(false)]);
+      // Keep the installed PWA URL/scope unchanged; render the new patient app inside this route.
+      const patientAppFrame=document.getElementById("patientAppFrame");
+      if(patientAppFrame){
+        document.body.classList.add("patient-app-mode");
+        patientAppFrame.addEventListener("error",()=>{
+          document.body.classList.remove("patient-app-mode");
+          console.error("Không tải được ứng dụng bệnh nhân mới; giữ nguyên cổng bệnh nhân hiện tại.");
+        },{once:true});
+      }
       window.dispatchEvent(new CustomEvent("bs-hung-patient-authenticated",{detail:{userId:user.id}}));
     }
   }catch(err){
