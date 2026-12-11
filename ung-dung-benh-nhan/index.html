@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8fb">
+<meta name="description" content="Ứng dụng bệnh nhân Phòng khám chuyên khoa Phụ sản BS Hùng – bản xem trước giao diện.">
+<title>Ứng dụng bệnh nhân | Phòng khám BS Hùng</title>
+<link rel="icon" href="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg">
+<link rel="apple-touch-icon" href="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#b94f7d;--pink-dark:#883653;--pink-soft:#fff0f6;--ink:#302832;--muted:#796f79;--line:#eee3e9;--bg:#fff9fc;--green:#267d62;--blue:#477db5;--shadow:0 8px 26px rgba(90,50,70,.07)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff7fb 0,#fff 420px);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,sans-serif;padding-bottom:100px}button{font:inherit;cursor:pointer}.app{max-width:760px;margin:auto;min-height:100vh}.top{padding:18px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px}.brand img{width:48px;height:48px;object-fit:cover;border-radius:16px;border:1px solid #f2dbe5}.brand strong{display:block;font-size:19px;letter-spacing:.5px;color:var(--pink)}.brand small{color:var(--muted);font-size:11px}.top-actions{display:flex;gap:8px}.round{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:18px}.preview{margin:0 18px 14px;padding:9px 12px;border-radius:12px;background:#fff3d9;color:#76571b;font-size:11px;font-weight:700;text-align:center;border:1px solid #f3dfaa}.content{padding:0 18px}.welcome{padding:22px;border-radius:24px;background:linear-gradient(120deg,#fceaf2,#f8effb 65%,#eef7f5);border:1px solid #f0dfe8;box-shadow:var(--shadow);position:relative;overflow:hidden}.welcome:after{content:'♡';position:absolute;right:15px;top:0;font-size:100px;color:#fff8;line-height:1}.eyebrow{font-size:11px;letter-spacing:1.3px;color:var(--pink);font-weight:800}.welcome h1{font-size:25px;margin:7px 0 5px;line-height:1.3}.welcome p{margin:0;color:#756875;font-size:13px;line-height:1.7;max-width:85%}.profile{margin-top:16px;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:17px;background:#fff}.avatar{width:42px;height:42px;border-radius:14px;background:var(--pink-soft);display:grid;place-items:center;font-size:21px}.profile b{font-size:13px}.profile small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.section-head{display:flex;align-items:end;justify-content:space-between;margin:24px 2px 12px}.section-head h2{font-size:17px;margin:0}.section-head span{font-size:11px;color:var(--muted)}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile{min-height:142px;border:1px solid var(--line);border-radius:20px;padding:15px;text-align:left;background:#fff;box-shadow:0 4px 15px #50304008;transition:.18s}.tile:active{transform:scale(.985)}.tile .ico{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;font-size:23px;margin-bottom:11px}.tile b{display:block;font-size:14px;margin-bottom:5px}.tile small{display:block;color:var(--muted);font-size:11px;line-height:1.55}.t1 .ico{background:#fceaf2}.t2 .ico{background:#eaf6f0}.t3 .ico{background:#f1eafb}.t4 .ico{background:#eaf2fc}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.quick button{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 5px;font-size:11px;font-weight:700;color:#5f5260}.quick i{display:block;font-style:normal;font-size:21px;margin-bottom:6px}.notice{margin:18px 0;padding:15px;border-radius:17px;background:#f0f7f4;border:1px solid #dceee5;color:#376c58;font-size:12px;line-height:1.65}.page{display:none}.page.active{display:block}.back{border:0;background:none;color:var(--pink-dark);font-weight:700;padding:8px 0;margin:4px 0 12px}.panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:17px;margin:12px 0;box-shadow:0 4px 18px #50304006}.panel h3{font-size:16px;margin:0 0 8px}.panel p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}.empty{padding:20px;text-align:center;background:#fff8fb;border-radius:15px;color:var(--muted);font-size:12px;line-height:1.7}.rowline{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #f3edf0;font-size:12px}.rowline:last-child{border:0}.tag{font-size:10px;padding:5px 9px;border-radius:20px;background:#f5edf1;color:var(--pink-dark);font-weight:700}.bottom{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.nav button{border:0;background:transparent;border-radius:13px;padding:7px 2px;color:#897e88;font-size:10px;font-weight:600}.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{background:#fff0f6;color:var(--pink-dark)}.nav button.active span{filter:saturate(1.2)}.pill{display:inline-block;border-radius:30px;background:#fff;padding:6px 10px;font-size:10px;color:var(--green);font-weight:700;border:1px solid #dceee5}
+@media(min-width:620px){.content{padding:0 24px}.top{padding:22px 24px 14px}.tiles{gap:14px}.tile{min-height:155px;padding:19px}.welcome{padding:28px}.welcome h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><img src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg" alt="Logo BS Hùng"><div><strong>BS HÙNG</strong><small>Chăm sóc sức khỏe mẹ và bé</small></div></div>
+ <div class="top-actions"><button class="round" aria-label="Thông báo" onclick="toast('Thông báo sẽ được kết nối ở giai đoạn tiếp theo.')">♧</button><button class="round" aria-label="Tài khoản" onclick="showPage('profile')">☻</button></div>
+</header>
+<div class="preview">BẢN XEM TRƯỚC GIAO DIỆN · DỮ LIỆU MINH HỌA · CHƯA KẾT NỐI HỒ SƠ THẬT</div>
+<main class="content">
+<section id="home" class="page active">
+ <div class="welcome"><div class="eyebrow">ĐỒNG HÀNH CÙNG BẠN</div><h1>Chăm sóc mẹ và bé<br>trọn hành trình 💗</h1><p>Theo dõi sức khỏe, quản lý lịch khám và cập nhật kiến thức đáng tin cậy từ Phòng khám BS Hùng.</p></div>
+ <div class="profile"><div class="avatar">👩</div><div style="flex:1"><b>Xin chào, bạn!</b><small>Đăng nhập để xem hồ sơ và dữ liệu cá nhân</small></div><span class="pill">Bệnh nhân</span></div>
+ <div class="section-head"><h2>Chăm sóc sức khỏe</h2><span>Các tiện ích chính</span></div>
+ <div class="tiles">
+  <button class="tile t1" onclick="showPage('pregnancy')"><div class="ico">🤰</div><b>Theo dõi thai kỳ</b><small>Tuổi thai, cân nặng thai nhi, lịch khám và xét nghiệm</small></button>
+  <button class="tile t2" onclick="showPage('postpartum')"><div class="ico">👶</div><b>Theo dõi sau sinh</b><small>Sức khỏe mẹ, cân nặng và chiều cao của bé</small></button>
+  <button class="tile t3" onclick="showPage('cycle')"><div class="ico">🌸</div><b>Chu kỳ kinh nguyệt</b><small>Nhật ký kinh, ngày dự kiến và cửa sổ thụ thai</small></button>
+  <button class="tile t4" onclick="showPage('appointments')"><div class="ico">📅</div><b>Lịch khám và nhắc hẹn</b><small>Các mốc khám thai, tiêm chủng và lịch tái khám</small></button>
+ </div>
+ <div class="section-head"><h2>Tiện ích dành cho bạn</h2><span>Khám phá</span></div>
+ <div class="quick">
+  <button onclick="showPage('knowledge')"><i>📚</i>Kiến thức</button>
+  <button onclick="showPage('assistant')"><i>🤖</i>Trợ lý AI</button>
+  <button onclick="showPage('profile')"><i>👤</i>Hồ sơ</button>
+ </div>
+ <div class="notice"><b>💚 Lưu ý</b><br>Thông tin trong bản xem trước chỉ minh họa giao diện. Khi kết nối hệ thống, mỗi bệnh nhân chỉ xem được hồ sơ của chính mình theo phân quyền bảo mật.</div>
+</section>
+<section id="pregnancy" class="page"><button class="back" onclick="showPage('home')">← Trang chủ</button><div class="eyebrow">SỨC KHỎE MẸ VÀ THAI NHI</div><h2>Theo dõi thai kỳ</h2><div class="panel"><h3>Hành trình thai kỳ của bạn</h3><p>Đăng nhập để xem tuổi thai hôm nay, biểu đồ cân nặng thai nhi, cân nặng mẹ và các mốc khám quan trọng.</p></div><div class="panel"><div class="rowline"><b>Biểu đồ tăng trưởng thai nhi</b><span>📈</span></div><div class="rowline"><b>Theo dõi cân nặng mẹ</b><span>⚖️</span></div><div class="rowline"><b>Lịch tiêm chủng thai kỳ</b><span>💉</span></div><div class="rowline"><b>Các mốc khám thai</b><span>🗓️</span></div><div class="rowline"><b>Kết quả xét nghiệm và siêu âm</b><span>🧾</span></div></div></section>
+<section id="postpartum" class="page"><button class="back" onclick="showPage('home')">← Trang chủ</button><div class="eyebrow">ĐỒNG HÀNH SAU SINH</div><h2>Theo dõi sau sinh</h2><div class="panel"><h3>Mẹ khỏe – Bé phát triển</h3><p>Theo dõi sức khỏe mẹ sau sinh, cân nặng, chiều dài và biểu đồ tăng trưởng của bé theo thời gian.</p></div><div class="panel"><div class="rowline"><b>Theo dõi sức khỏe mẹ</b><span>💗</span></div><div class="rowline"><b>Theo dõi tăng trưởng của bé</b><span>📊</span></div><div class="rowline"><b>Lịch tiêm chủng của bé</b><span>💉</span></div><div class="rowline"><b>Các mốc phát triển</b><span>🧸</span></div></div></section>
+<section id="cycle" class="page"><button class="back" onclick="showPage('home')">← Trang chủ</button><div class="eyebrow">NHẬT KÝ SỨC KHỎE SINH SẢN</div><h2>Chu kỳ kinh nguyệt</h2><div class="panel"><h3>Lịch kinh nguyệt</h3><p>Đánh dấu ngày hành kinh để theo dõi chu kỳ và xem dự đoán ngày kinh tiếp theo, ngày rụng trứng và khoảng dễ thụ thai khi đủ dữ liệu.</p></div><div class="empty">Lịch cá nhân sẽ hiển thị sau khi đăng nhập và đồng bộ dữ liệu.</div></section>
+<section id="appointments" class="page"><button class="back" onclick="showPage('home')">← Trang chủ</button><div class="eyebrow">LỊCH TRÌNH CHĂM SÓC</div><h2>Lịch khám và nhắc hẹn</h2><div class="panel"><h3>Lịch hẹn sắp tới</h3><p>Nhắc lịch tái khám, các mốc khám thai, xét nghiệm và tiêm chủng theo hồ sơ cá nhân.</p></div><div class="empty">Chưa có lịch hẹn trong bản xem trước.</div></section>
+<section id="knowledge" class="page"><button class="back" onclick="showPage('home')">← Trang chủ</button><div class="eyebrow">THƯ VIỆN SỨC KHỎE</div><h2>Kiến thức mẹ và bé</h2><div class="panel"><h3>Kiến thức từ Phòng khám BS Hùng</h3><p>Các bài viết về sản khoa, phụ khoa, thai kỳ, sau sinh, dinh dưỡng và chăm sóc trẻ nhỏ sẽ được lấy từ thư viện website hiện tại.</p></div><div class="empty">Nội dung bài viết sẽ được kết nối ở giai đoạn tiếp theo.</div></section>
+<section id="assistant" class="page"><button class="back" onclick="showPage('home')">← Trang chủ</button><div class="eyebrow">HỖ TRỢ THÔNG TIN</div><h2>Trợ lý AI</h2><div class="panel"><h3>Xin chào! Tôi có thể hỗ trợ gì?</h3><p>Trợ lý sẽ ưu tiên nội dung chuyên môn từ website và tài liệu của phòng khám. Khi có dấu hiệu bất thường, bạn cần liên hệ bác sĩ hoặc đến cơ sở y tế phù hợp.</p></div><div class="empty">Khung trò chuyện và lịch sử riêng sẽ được kết nối ở giai đoạn tiếp theo.</div></section>
+<section id="profile" class="page"><button class="back" onclick="showPage('home')">← Trang chủ</button><div class="eyebrow">TÀI KHOẢN CỦA BẠN</div><h2>Hồ sơ cá nhân</h2><div class="panel"><h3>Thông tin bệnh nhân</h3><p>Đăng nhập bằng tài khoản hiện tại để xem và cập nhật thông tin cá nhân, hồ sơ thai kỳ, sau sinh và lịch sử khám.</p></div><div class="empty">Chưa đăng nhập · Không hiển thị dữ liệu bệnh nhân trong bản xem trước.</div></section>
+</main>
+<nav class="bottom"><div class="nav">
+ <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Trang chủ</button>
+ <button data-page="knowledge" onclick="showPage('knowledge')"><span>📚</span>Kiến thức</button>
+ <button data-page="assistant" onclick="showPage('assistant')"><span>🤖</span>Trợ lý AI</button>
+ <button data-page="appointments" onclick="showPage('appointments')"><span>📅</span>Lịch hẹn</button>
+ <button data-page="profile" onclick="showPage('profile')"><span>👤</span>Cá nhân</button>
+</div></nav>
+</div>
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#302832;color:white;padding:11px 16px;border-radius:30px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;max-width:90%;text-align:center"></div>
+<script>
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+let toastTimer;function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.opacity='1';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity='0',2400);}
+</script>
+</body></html>
