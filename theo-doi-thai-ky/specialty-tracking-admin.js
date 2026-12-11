@@ -88,7 +88,7 @@ function renderRows(kind){
  if(kind==="infertility"){
   const select=$("infertilityPatientSelect"),count=$("infertilityPatientSearchCount"),profile=$("infertilityPatientProfile");
   if(!select||!count)return;
-  const terms=q.split(/\\s+/).filter(Boolean);
+  const terms=q.split(/\s+/).filter(Boolean);
   const rows=s.rows.filter(r=>terms.every(term=>normalizeSpecialtySearch([r.record_code,r.patient_name,r.phone,r.username,r.status].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||"")));
   select.replaceChildren(new Option("— Nhập từ khóa để tìm bệnh nhân —",""));
   rows.forEach(r=>select.add(new Option((r.patient_name||"Chưa có họ tên")+" · "+(r.username||r.record_code)+(r.phone?" · "+r.phone:""),r.id)));
