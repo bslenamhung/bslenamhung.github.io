@@ -370,40 +370,28 @@ $("maternalWeightForm")?.addEventListener("submit",async e=>{
 });
 
 async function loadPatientBodyMetrics(){
- const heightInput=$("patientHeightCm"),weightInput=$("patientCurrentWeightKg"),bmiValue=$("patientCurrentBMI"),category=$("patientCurrentBMICategory"),form=$("patientBodyMetricsForm"),message=$("patientBodyMetricsMessage"),button=$("savePatientBodyMetrics");
- if(!heightInput||!weightInput||!bmiValue||!category||!form||!message||!button)return;
- const render=()=>{
-  const h=Number(heightInput.value),w=Number(weightInput.value);
-  if(!heightInput.value||!weightInput.value||!Number.isFinite(h)||!Number.isFinite(w)||h<=0||w<=0){
-   bmiValue.textContent="Chưa đủ dữ liệu";category.textContent="Nhập chiều cao và cân nặng để tính BMI";return;
-  }
+ const heightValue=$("patientHeightCm"),weightValue=$("patientCurrentWeightKg"),bmiValue=$("patientCurrentBMI"),category=$("patientCurrentBMICategory"),message=$("patientBodyMetricsMessage");
+ if(!heightValue||!weightValue||!bmiValue||!category||!message)return;
+ message.textContent="Đang tải thông tin thể trạng…";
+ const {data,error}=await db.from("patient_body_metrics").select("height_cm,current_weight_kg,updated_at").eq("user_id",user.id).maybeSingle();
+ if(error){
+  console.error("Không tải được thông tin thể trạng:",error);
+  message.textContent="Chưa tải được thông tin thể trạng. Vui lòng thử lại sau.";
+  return;
+ }
+ const h=Number(data?.height_cm),w=Number(data?.current_weight_kg);
+ heightValue.textContent=Number.isFinite(h)&&h>0?h.toLocaleString("vi-VN",{maximumFractionDigits:1}):"Chưa cập nhật";
+ weightValue.textContent=Number.isFinite(w)&&w>0?w.toLocaleString("vi-VN",{maximumFractionDigits:1}):"Chưa cập nhật";
+ if(!Number.isFinite(h)||h<=0||!Number.isFinite(w)||w<=0){
+  bmiValue.textContent="Chưa đủ dữ liệu";
+  category.textContent="Chờ bác sĩ cập nhật chiều cao và cân nặng";
+ }else{
   const bmi=w/Math.pow(h/100,2);
-  if(!Number.isFinite(bmi)){bmiValue.textContent="Chưa tính được";category.textContent="Vui lòng kiểm tra lại số liệu";return;}
   const kind=bmi<18.5?"Thiếu cân":bmi<23?"Bình thường":bmi<25?"Thừa cân":"Béo phì";
   bmiValue.textContent=bmi.toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg/m²";
   category.textContent=kind+" · Ngưỡng tham khảo cho người trưởng thành châu Á";
- };
- heightInput.addEventListener("input",render);weightInput.addEventListener("input",render);
- message.textContent="Đang tải thông tin thể trạng…";
- const {data,error}=await db.from("patient_body_metrics").select("height_cm,current_weight_kg,updated_at").eq("user_id",user.id).maybeSingle();
- if(error){console.error("Không tải được thông tin thể trạng:",error);message.textContent="Chưa tải được dữ liệu. Bạn vẫn có thể nhập và thử lưu lại.";return;}
- heightInput.value=data?.height_cm??"";
- weightInput.value=data?.current_weight_kg??"";
- render();
- message.textContent=data?.updated_at?"Đã tải thông tin thể trạng đã lưu.":"Bạn chưa nhập thông tin thể trạng.";
- form.addEventListener("submit",async event=>{
-  event.preventDefault();
-  const height=heightInput.value.trim()===""?null:Number(heightInput.value);
-  const weight=weightInput.value.trim()===""?null:Number(weightInput.value);
-  if(height!==null&&(!Number.isFinite(height)||height<80||height>230)){message.textContent="Chiều cao phải từ 80 đến 230 cm.";return;}
-  if(weight!==null&&(!Number.isFinite(weight)||weight<20||weight>300)){message.textContent="Cân nặng phải từ 20 đến 300 kg.";return;}
-  if(height===null&&weight===null){message.textContent="Vui lòng nhập ít nhất chiều cao hoặc cân nặng.";return;}
-  button.disabled=true;const old=button.textContent;button.textContent="Đang lưu…";message.textContent="";
-  const {error:saveError}=await db.from("patient_body_metrics").upsert({user_id:user.id,height_cm:height,current_weight_kg:weight,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-  button.disabled=false;button.textContent=old;
-  if(saveError){console.error("Không lưu được thông tin thể trạng:",saveError);message.textContent="Chưa lưu được thông tin. Vui lòng thử lại.";return;}
-  render();message.textContent="Đã lưu chiều cao và cân nặng hiện tại.";
- });
+ }
+ message.textContent=data?.updated_at?"Cập nhật lần cuối: "+new Date(data.updated_at).toLocaleDateString("vi-VN"):"Bác sĩ chưa cập nhật thông tin thể trạng.";
 }
 
 async function loadPatient() {
