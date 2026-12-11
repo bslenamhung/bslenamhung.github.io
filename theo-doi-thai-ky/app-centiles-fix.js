@@ -440,6 +440,57 @@ window.addEventListener("pregnancy-feature-open",async event=>{
   else if(key==="visits"){await loadPregnancyRecords();}
  }catch(error){console.error("Không tải được dữ liệu mục theo dõi:",error);}
 });
+window.addEventListener("patient-open-personal",async()=>{
+ if(!user||user.app_metadata?.role==="admin")return;
+ const view=document.getElementById("patientView");
+ const extra=document.getElementById("patientPersonalExtra");
+ const pregnancyPanel=document.getElementById("patientPersonalPregnancy");
+ const testsPanel=document.getElementById("patientPersonalTests");
+ const postpartumPanel=document.getElementById("patientPersonalPostpartum");
+ const postpartumFrame=document.getElementById("patientPersonalPostpartumFrame");
+ if(!view||!extra||!pregnancyPanel||!testsPanel||!postpartumPanel||!postpartumFrame)return;
+ view.classList.remove("patient-personal-pregnancy");
+ pregnancyPanel.hidden=true;testsPanel.hidden=true;postpartumPanel.hidden=true;
+ extra.hidden=false;
+ try{
+  const {data:birth,error:birthError}=await db.from("patient_postpartum_profiles")
+   .select("patient_user_id,status,birth_date").eq("patient_user_id",user.id).maybeSingle();
+  if(birthError)throw birthError;
+  if(birth&&birth.status==="confirmed"){
+   postpartumPanel.hidden=false;
+   if(postpartumFrame.getAttribute("src")==="about:blank"){
+    postpartumFrame.src="postpartum.html?embed=patient&personal=1&v=20261211";
+   }
+   const revealBaby=()=>{
+    try{
+     const doc=postpartumFrame.contentDocument;if(!doc)return;
+     const grid=doc.querySelector(".postpartumFeatureGrid");
+     const compact=doc.querySelector(".postpartumCompactProfile");
+     if(grid)grid.hidden=true;if(compact)compact.hidden=true;
+     ["vaccineArea","motherArea","contraceptionArea"].forEach(id=>{const el=doc.getElementById(id);if(el)el.hidden=true;});
+     const baby=doc.getElementById("babyArea");if(baby)baby.hidden=false;
+    }catch(e){console.warn("Không thể mở khu vực theo dõi em bé:",e);}
+   };
+   postpartumFrame.addEventListener("load",revealBaby,{once:true});
+   if(postpartumFrame.contentDocument?.readyState==="complete")revealBaby();
+   return;
+  }
+  const due=profile?.due_date;
+  const g=due?gestationAt(due,todayLocal()):null;
+  if(due&&g&&!g.invalid&&g.weeks>=1&&g.weeks<=42){
+   view.classList.add("patient-personal-pregnancy");
+   pregnancyPanel.hidden=false;
+   await Promise.all([loadPregnancyRecords(),loadPatientTests()]);
+  }else{
+   testsPanel.hidden=false;
+   await loadPatientTests();
+  }
+ }catch(error){
+  console.error("Không tải được hồ sơ cá nhân:",error);
+  testsPanel.hidden=false;
+  try{await loadPatientTests();}catch(_){}
+ }
+});
 function normalizePatientSearch(value) {
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().trim();
 }
