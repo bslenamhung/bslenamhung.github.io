@@ -976,7 +976,7 @@ $("newPatientName").addEventListener("input",()=>{const el=$("newPatientName");c
  if(value.length>4){ $("newPatientPara").value=""; toast("PARA chỉ được nhập đúng 4 chữ số. Vui lòng nhập lại."); }
 });
 const refreshScheduleButton=$("refreshWeeklySchedule");if(refreshScheduleButton)refreshScheduleButton.addEventListener("click",loadWeeklyClinicSchedule);
-initDateCalendar("newPatientDueDate"); initDateCalendar("newPatientBirthDate"); initDateCalendar("scanDate"); initDateCalendar("followUpDate"); initDateCalendar("editPatientDueDate"); $("scanDate").value=isoToDateVi(todayLocal()); $("scanDate").addEventListener("change",refreshRecordGestation);
+initDateCalendar("perpMotherDob"); initDateCalendar("perpFatherDob"); initDateCalendar("newPatientDueDate"); initDateCalendar("newPatientBirthDate"); initDateCalendar("scanDate"); initDateCalendar("followUpDate"); initDateCalendar("editPatientDueDate"); $("scanDate").value=isoToDateVi(todayLocal()); $("scanDate").addEventListener("change",refreshRecordGestation);
 
 const newPasswordInput=$("newPassword"),toggleNewPassword=$("toggleNewPassword");
 if(newPasswordInput&&toggleNewPassword)toggleNewPassword.addEventListener("click",()=>{const showing=newPasswordInput.type==="text";newPasswordInput.type=showing?"password":"text";toggleNewPassword.textContent=showing?"Hiện":"Ẩn";toggleNewPassword.setAttribute("aria-label",showing?"Hiện mật khẩu khởi tạo":"Ẩn mật khẩu khởi tạo");$("newPasswordHint").textContent=showing?"Mật khẩu đang được ẩn. Bấm Hiện để kiểm tra nội dung.":"Mật khẩu đang hiển thị để kiểm tra trước khi tạo tài khoản.";});
