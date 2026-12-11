@@ -669,7 +669,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
  <div class="head"><div><span class="eyebrow">HỒ SƠ RIÊNG · VÔ SINH</span><h2>Theo dõi BN vô sinh</h2><p class="muted">Hồ sơ và lịch sử điều trị độc lập, chỉ dành cho bác sĩ quản trị.</p></div></div>
  <div class="infertilityAdminGrid">
 <section class="panel createPatientPanel infertilityCreatePanel"><div class="createPatientPanelHead"><h2>Tạo tài khoản bệnh nhân</h2><button id="infertilityNew" class="primary createPatientToggle" type="button" aria-controls="infertilityRecordForm" aria-expanded="false">＋ Tạo tài khoản mới</button></div></section>
-<section class="panel infertilityChoosePanel"><h2>Chọn bệnh nhân</h2><label>Tìm bệnh nhân<input id="infertilitySearch" type="search" placeholder="Nhập họ tên, tên đăng nhập hoặc số điện thoại…" autocomplete="off" aria-describedby="infertilityPatientSearchCount"></label><p id="infertilityPatientSearchCount" class="patientSearchCount" aria-live="polite">Đang tải danh sách bệnh nhân…</p><label>Chọn đúng hồ sơ</label><button id="infertilityPatientPicker" type="button" class="secondary infertilityPatientPicker" aria-expanded="false" aria-controls="infertilityPatientOptions">— Chọn bệnh nhân — <span aria-hidden="true">⌄</span></button><div id="infertilityPatientOptions" class="infertilityPatientOptions" hidden></div><select id="infertilityPatientSelect" hidden aria-hidden="true" tabindex="-1"><option value="">— Chọn bệnh nhân —</option></select><div id="infertilityPatientProfile" class="profileSummary"></div><button id="infertilityRefresh" type="button" class="secondary">Làm mới danh sách</button></section>
+<section class="panel infertilityChoosePanel"><h2>Chọn bệnh nhân</h2><label>Tìm bệnh nhân<input id="infertilitySearch" type="search" placeholder="Nhập họ tên, tên đăng nhập hoặc số điện thoại…" autocomplete="off" aria-describedby="infertilityPatientSearchCount"></label><p id="infertilityPatientSearchCount" class="patientSearchCount" aria-live="polite">Đang tải danh sách bệnh nhân…</p><label>Chọn đúng hồ sơ<select id="infertilityPatientSelect"><option value="">— Nhập từ khóa để tìm bệnh nhân —</option></select></label><div id="infertilityPatientProfile" class="profileSummary"></div><button id="infertilityRefresh" type="button" class="secondary">Làm mới danh sách</button></section>
 </div>
  <p id="infertilityStatus" class="message" role="status">Đang tải hồ sơ…</p>
  <form id="infertilityRecordForm" class="specialtyForm" hidden>
@@ -733,14 +733,6 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #infertilityPatientProfile:empty{display:none}
 #infertilityPatientProfile:not(:empty){margin-top:14px;padding:12px;border-radius:12px;background:#fff7fb}
 @media(min-width:760px){.infertilityAdminGrid{grid-template-columns:1fr 1fr}}
-</style><style>
-.infertilityPatientPicker{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;text-align:left;font-weight:650;background:#fff;border:1px solid #d9cbd2;border-radius:12px;padding:12px 16px;color:#352832}
-.infertilityPatientOptions{margin-top:8px;border:1px solid #eadde4;border-radius:12px;background:#fff;max-height:360px;overflow-y:auto}
-.infertilityPatientOption{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:4px;padding:13px 14px;border:0;border-bottom:1px solid #f0e7ec;background:#fff;color:#352832;text-align:left}
-.infertilityPatientOption:last-child{border-bottom:0}
-.infertilityPatientOption strong{font-size:15px}
-.infertilityPatientOption small{color:#786c75;font-size:12px}
-.infertilityPatientOption:active{background:#fff1f7}
 </style><style>
 .adminAreaSwitch{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:700px){.adminAreaSwitch{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -850,7 +842,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 @media(max-width:560px){.patientBodyMetricsReadOnly{grid-template-columns:1fr 1fr}}
 </style>
 
-<script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-patient-body-metrics-readonly-v2"></script><script type="module" src="specialty-tracking-admin.js?v=20261211-infertility-admin-picker-v4"></script>
+<script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-patient-body-metrics-readonly-v2"></script><script type="module" src="specialty-tracking-admin.js?v=20261211-infertility-admin-search-v5"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
