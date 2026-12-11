@@ -394,7 +394,8 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
  <header class="digitalHeader">
   <div class="digitalBrand"><h1>NHO Y LÝ SỐ</h1><p>Lịch pháp và tri thức phương Đông</p></div>
  </header>
- <div class="digitalGrid">
+ <style id="perpetual-calendar-compact-header">#patientDigitalPanel #digitalCategoryDetail>#digitalBackBtn{display:none!important}#patientDigitalPanel #perpetualCalendar .perp-head #perpToday{display:none!important}#patientDigitalPanel #perpetualCalendar .perp-tabs{display:none!important}#patientDigitalPanel #perpetualCalendar .perp-head{grid-template-columns:minmax(0,1fr)!important}#patientDigitalPanel #perpetualCalendar .perp-head>div{width:100%}</style>
+<div class="digitalGrid">
   <button type="button" class="digitalTile" data-digital="calendar"><span>📅</span><strong>Lịch vạn niên</strong><small>Âm dương, ngày tốt, giờ hoàng đạo</small></button>
   <button type="button" class="digitalTile" data-digital="tuvi"><span>☯️</span><strong>Tử vi – Bát tự</strong><small>Lá số, vận hạn, can chi</small></button>
   <button type="button" class="digitalTile" data-digital="fengshui"><span>🏡</span><strong>Phong thủy</strong><small>Nhà ở, hướng, màu sắc, ngũ hành</small></button>
@@ -661,7 +662,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
  });
 })();
-</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-parent-date-layout-v3"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
+</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-hide-calendar-toolbar-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
