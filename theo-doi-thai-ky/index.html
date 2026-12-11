@@ -719,7 +719,7 @@ document.addEventListener("DOMContentLoaded",function(){
    const count=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,0).getDate();
    for(let day=1;day<=count;day++){
      const date=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),day),key=dateKey(date);
-     const isPredictedPeriod=!!(nextPeriodStartKey&&nextPeriodEndKey&&key>=nextPeriodStartKey&&key<=nextPeriodEndKey&&!markedDays[key]);
+     const isPredictedPeriod=!!(nextPeriodStartKey&&key===nextPeriodStartKey&&!markedDays[key]);
      const isOvulation=!!(ovulationKey&&key===ovulationKey&&!markedDays[key]&&!isPredictedPeriod);
      const isFertile=!!(fertileStartKey&&fertileEndKey&&key>=fertileStartKey&&key<=fertileEndKey&&!markedDays[key]&&!isOvulation&&!isPredictedPeriod);
      const button=document.createElement("button");button.type="button";button.className="menstrualDay"+(markedDays[key]?" periodMarked":isPredictedPeriod?" predictedPeriodDay":isOvulation?" ovulationDay":isFertile?" fertileDay":"")+(key===todayKey?" today":"");
@@ -766,7 +766,7 @@ document.addEventListener("DOMContentLoaded",function(){
    setEstimate("periodDurationEstimate",avgDuration?avgDuration+" ngày":"");
    const lastStart=starts[starts.length-1];
    const next=addDays(lastStart,avgCycle),ovulation=addDays(next,-14);
-   nextPeriodStartKey=dateKey(next);nextPeriodEndKey=dateKey(addDays(next,Math.max(1,avgDuration||5)-1));
+   nextPeriodStartKey=dateKey(next);
    setEstimate("averageCycleEstimate",avgCycle+" ngày");
    setEstimate("nextPeriodEstimate",fmt(next));
    setEstimate("ovulationEstimate",fmt(ovulation));
