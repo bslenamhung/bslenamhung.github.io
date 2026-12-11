@@ -834,6 +834,8 @@ function initDateCalendar(inputId){
   }else if(inputId==="newPatientDueDate"){
    if(input.value.length===10&&!dueDateIso(input.value)){input.value="";refreshNewPatientGestation();toast("Ngày dự sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");return;}
    refreshNewPatientGestation();
+  }else if(inputId==="newPatientBirthDate"){
+   if(input.value.length===10&&!dueDateIso(input.value)){input.value="";toast("Ngày sinh em bé không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");return;}
   }else if(inputId==="scanDate"||inputId==="followUpDate"){
    refreshRecordGestation();
   }
@@ -844,6 +846,7 @@ function initDateCalendar(inputId){
    toast(inputId==="registrationDateOfBirth"?"Ngày sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.":"Ngày dự sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");
   }
   if(inputId==="newPatientDueDate"&&input.value&&!dueDateIso(input.value)){input.value="";refreshNewPatientGestation();toast("Ngày dự sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");}
+  if(inputId==="newPatientBirthDate"&&input.value&&!dueDateIso(input.value)){input.value="";toast("Ngày sinh em bé không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");}
  });
  input.addEventListener("change",()=>{if(inputId==="scanDate")refreshRecordGestation();});
  render();
