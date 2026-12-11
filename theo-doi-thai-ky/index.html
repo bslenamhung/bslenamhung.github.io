@@ -92,6 +92,21 @@ body.patient-app-mode #patientView>#patientAppFrame{display:block!important;posi
 body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important}
 #patientAppFrame{display:none;width:100%;height:100%;border:0}
 </style>
+<style id="patient-personal-view-style">
+#patientView.patient-personal-pregnancy .patientAreaSwitchFour,
+#patientView.patient-personal-pregnancy #postpartumInlinePanel,
+#patientView.patient-personal-pregnancy #menstrualCyclePanel,
+#patientView.patient-personal-pregnancy #gynecologyPanel{display:none!important}
+#patientView.patient-personal-pregnancy #pregnancyTracking>.pregnancyFeatureGrid,
+#patientView.patient-personal-pregnancy #pregnancyTracking>section:not(#fetalWeightSection):not(.pregnancyHistoryPanel):not(.pregnancyTestsPanel){display:none!important}
+#patientView.patient-personal-pregnancy #fetalWeightSection,
+#patientView.patient-personal-pregnancy .pregnancyHistoryPanel,
+#patientView.patient-personal-pregnancy .pregnancyTestsPanel{display:block!important}
+#patientView #patientPersonalExtra{margin:14px 0 24px}
+#patientView #patientPersonalExtra[hidden]{display:none!important}
+#patientView #patientPersonalExtra .panel{margin-top:14px}
+#patientPersonalPostpartumFrame{min-height:650px}
+</style>
 <style id="patient-bottom-nav-style">#patientView.patient-ai-mode> :not(#patientAiPanel):not(#patientBottomNav){display:none!important}
 #patientAiPanel{display:none}
 #patientView.patient-ai-mode #patientAiPanel{display:block!important;position:fixed;z-index:900;inset:0 0 calc(74px + env(safe-area-inset-bottom)) 0;background:#fff}
