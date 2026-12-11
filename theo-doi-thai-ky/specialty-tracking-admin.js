@@ -89,25 +89,12 @@ function renderRows(kind){
   const select=$("infertilityPatientSelect"),count=$("infertilityPatientSearchCount"),profile=$("infertilityPatientProfile");
   if(!select||!count)return;
   const terms=q.split(/\\s+/).filter(Boolean);
-  const rows=s.rows.filter(r=>terms.every(term=>normalizeSpecialtySearch([r.record_code,r.patient_name,r.phone,r.status].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||"")));
-  select.replaceChildren(new Option("— Chọn bệnh nhân —",""));
-  const options=$("infertilityPatientOptions");
-  if(options){
-   options.replaceChildren();
-   if(!rows.length){const empty=document.createElement("p");empty.className="muted";empty.textContent=q?"Không tìm thấy bệnh nhân phù hợp.":"Chưa có hồ sơ vô sinh.";empty.style.padding="12px";options.append(empty);}
-   rows.forEach(r=>{
-    const item=document.createElement("button");item.type="button";item.className="infertilityPatientOption";
-    const name=document.createElement("strong");name.textContent=r.patient_name||"Chưa có họ tên";
-    const meta=document.createElement("small");meta.textContent=r.record_code+" · "+(r.phone||"Chưa có số điện thoại")+" · "+(r.status||"Đang theo dõi");
-    item.append(name,meta);item.addEventListener("click",async()=>{select.value=r.id;const picker=$("infertilityPatientPicker");picker.textContent=(r.patient_name||"Chưa có họ tên")+" · "+r.record_code;picker.setAttribute("aria-expanded","false");options.hidden=true;await openRecord("infertility",r.id);});
-    options.append(item);
-   });
-  }
+  const rows=s.rows.filter(r=>terms.every(term=>normalizeSpecialtySearch([r.record_code,r.patient_name,r.phone,r.username,r.status].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||"")));
+  select.replaceChildren(new Option("— Nhập từ khóa để tìm bệnh nhân —",""));
+  rows.forEach(r=>select.add(new Option((r.patient_name||"Chưa có họ tên")+" · "+(r.username||r.record_code)+(r.phone?" · "+r.phone:""),r.id)));
   select.value=s.selected?.id||"";
-  const picker=$("infertilityPatientPicker");
-  if(picker&&s.selected)picker.textContent=(s.selected.patient_name||"Chưa có họ tên")+" · "+s.selected.record_code+"  ⌄";
   count.textContent=q?"Tìm thấy "+rows.length+" / "+s.rows.length+" hồ sơ vô sinh. Có thể tìm không dấu.":"Có "+s.rows.length+" hồ sơ vô sinh. Gõ không dấu cũng tìm được.";
-  if(!rows.length&&q)count.textContent="Không tìm thấy hồ sơ phù hợp. Thử họ tên không dấu hoặc số điện thoại.";
+  if(!rows.length&&q)count.textContent="Không tìm thấy hồ sơ phù hợp. Thử họ tên không dấu, mã hồ sơ hoặc số điện thoại.";
   if(profile&&!s.selected)profile.replaceChildren();
   return;
  }
@@ -349,10 +336,7 @@ function init(kind){
  $(c.toggle).addEventListener("click",async()=>{if(!await isAdmin()){alert("Khu vực này chỉ dành cho tài khoản quản trị.");return;}switchPanel(kind);await loadRows(kind);});
  $(c.refresh).addEventListener("click",()=>loadRows(kind));
  $(c.search).addEventListener("input",()=>renderRows(kind));
- if(kind==="infertility"){
-  $("infertilityPatientPicker")?.addEventListener("click",()=>{const options=$("infertilityPatientOptions"),button=$("infertilityPatientPicker");options.hidden=!options.hidden;button.setAttribute("aria-expanded",String(!options.hidden));});
-  $("infertilityPatientSelect")?.addEventListener("change",async()=>{const id=$("infertilityPatientSelect").value;if(!id){s.selected=null;$("infertilityDetail").hidden=true;$("infertilityPatientProfile").replaceChildren();return;}await openRecord("infertility",id);});
- }
+ if(kind==="infertility")$("infertilityPatientSelect")?.addEventListener("change",async()=>{const id=$("infertilityPatientSelect").value;if(!id){s.selected=null;$("infertilityDetail").hidden=true;$("infertilityPatientProfile").replaceChildren();return;}await openRecord("infertility",id);});
  $(c.create).addEventListener("click",()=>{if(kind==="infertility"&&!$(c.form).hidden){$(c.form).hidden=true;const button=$(c.create);button.setAttribute("aria-expanded","false");button.textContent="＋ Tạo tài khoản mới";return;}s.editingId=null;$(c.form).reset();$(c.title).textContent=kind==="infertility"?"Tạo hồ sơ vô sinh mới":"Tạo hồ sơ phụ khoa mới";const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=false;const usernameId=kind==="infertility"?"infertilityUsername":"gynecologyUsername",passwordId=kind==="infertility"?"infertilityPassword":"gynecologyPassword";[usernameId,passwordId].forEach(id=>{const el=$(id);if(el)el.required=true;});$(c.form).hidden=false;if(kind==="infertility"){const button=$(c.create);button.setAttribute("aria-expanded","true");button.textContent="Đóng biểu mẫu tạo tài khoản";}$(c.form).scrollIntoView({behavior:"smooth",block:"start"});});
  $(c.cancel).addEventListener("click",()=>{s.editingId=null;$(c.form).hidden=true;$(c.form).reset();if(kind==="infertility"){const button=$(c.create);button.setAttribute("aria-expanded","false");button.textContent="＋ Tạo tài khoản mới";}const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=false;const usernameId=kind==="infertility"?"infertilityUsername":"gynecologyUsername",passwordId=kind==="infertility"?"infertilityPassword":"gynecologyPassword";[usernameId,passwordId].forEach(id=>{const el=$(id);if(el)el.required=true;});});
  $(c.form).addEventListener("submit",e=>saveRecord(kind,e));
