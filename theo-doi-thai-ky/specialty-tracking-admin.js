@@ -41,7 +41,8 @@ function isoDateToVi(value){
 }
 function viDateToIso(value){
  const raw=String(value||"").trim();if(!raw)return null;
- const m=/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/.exec(raw);
+ const compact=raw.replace(/\\D/g,"");
+ const m=compact.length===8?[/^(\\d{2})(\\d{2})(\\d{4})$/,compact].map((x,i)=>x).length&&[null,compact.slice(0,2),compact.slice(2,4),compact.slice(4)]:/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/.exec(raw);
  if(!m)return null;
  const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]),d=new Date(year,month-1,day,12);
  if(year<1900||year>2100||d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return null;
@@ -405,7 +406,7 @@ function init(kind){
  }
  if(kind==="infertility"){
   const dob=$(c.form).elements.namedItem("date_of_birth");
-  if(dob){dob.addEventListener("blur",()=>{if(dob.value.length===10&&!viDateToIso(dob.value)){dob.setCustomValidity("Ngày sinh không hợp lệ. Nhập đủ dd/mm/yyyy.");dob.reportValidity();}else dob.setCustomValidity("");});}
+  if(dob){dob.addEventListener("blur",()=>{if(dob.value&&!viDateToIso(dob.value)){dob.setCustomValidity("Ngày sinh không hợp lệ. Nhập đủ dd/mm/yyyy.");}else dob.setCustomValidity("");});}
   const height=$(c.form).elements.namedItem("height_cm"),weight=$(c.form).elements.namedItem("current_weight_kg"),preview=$("infertilityBmiPreview");
   const updateBmi=()=>{
    const h=Number(height?.value),w=Number(weight?.value);
