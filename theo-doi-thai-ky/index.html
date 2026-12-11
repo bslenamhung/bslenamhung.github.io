@@ -910,7 +910,7 @@ document.addEventListener("DOMContentLoaded",function(){
   if(!visible())return;
   if(target!=="assistant")closeAi();
   setActive(target);
-  if(target==="home"){window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(target==="home"){if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;window.scrollTo({top:0,behavior:"smooth"});return;}
   if(target==="assistant"){openAi();return;}
   if(target==="profile"){
    const d=document.getElementById("patientProfileDisclosure");if(d)d.open=true;
