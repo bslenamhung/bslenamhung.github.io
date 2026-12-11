@@ -583,7 +583,10 @@ document.addEventListener("DOMContentLoaded",function(){
  function closeDetails(){
    sections.forEach(s=>{if(s)s.hidden=true;});
    cards.forEach(a=>a.setAttribute("aria-expanded","false"));
+   if(historyPanel)historyPanel.hidden=true;
+   if(testsPanel)testsPanel.hidden=true;
  }
+ window.closePregnancyDetails=closeDetails;
  const historyPanel=document.querySelector(".pregnancyHistoryPanel");
  const testsPanel=document.querySelector(".pregnancyTestsPanel");
  function openDetail(index){
@@ -649,38 +652,6 @@ document.addEventListener("DOMContentLoaded",function(){
  }));
  frame.addEventListener("load",function(){try{const doc=frame.contentDocument;if(!doc)return;const resize=()=>{const main=doc.querySelector("main");const contentBottom=main?Math.ceil(main.getBoundingClientRect().bottom+doc.defaultView.scrollY):0;const footer=doc.querySelector(".clinicFooter");const footerHeight=footer?Math.ceil(footer.getBoundingClientRect().height):0;const contentHeight=contentBottom+footerHeight+8;frame.style.height=Math.max(220,contentHeight)+"px";};resize();if(frame._resizeObserver)frame._resizeObserver.disconnect();frame._resizeObserver=new ResizeObserver(resize);const main=doc.querySelector("main");if(main)frame._resizeObserver.observe(main);if(doc.body)frame._resizeObserver.observe(doc.body);}catch(e){}});
  showArea("overview",false);
-});
-document.addEventListener("DOMContentLoaded",function(){
- const grid=document.querySelector("#pregnancyTracking .pregnancyFeatureGrid");
- if(!grid)return;
- const cards=[...grid.querySelectorAll(".pregnancyFeatureCard")];
- const ids=["fetalWeightSection","maternalWeightSection","maternalVaccineSection","antenatalScheduleSection"];
- const extra=["patientFollowUpReminder"];
- const panels=ids.map(id=>document.getElementById(id)).filter(Boolean);
- function closeDetails(){
-  [...panels,...extra.map(id=>document.getElementById(id)).filter(Boolean)].forEach(el=>el.hidden=true);
-  cards.forEach(card=>{card.classList.remove("active");card.setAttribute("aria-expanded","false");});
- }
- window.closePregnancyDetails=closeDetails;
- closeDetails();
- cards.forEach(card=>card.addEventListener("click",event=>{
-  event.preventDefault();
-  const targetId=(card.getAttribute("href")||"").slice(1);
-  const target=document.getElementById(targetId);
-  if(!target)return;
-  const wasOpen=!target.hidden;
-  closeDetails();
-  if(!wasOpen){
-   target.hidden=false;
-   card.classList.add("active");
-   card.setAttribute("aria-expanded","true");
-   if(targetId==="antenatalScheduleSection"){
-    const reminder=document.getElementById("patientFollowUpReminder");
-    if(reminder)reminder.hidden=false;
-   }
-   requestAnimationFrame(()=>target.scrollIntoView({behavior:"smooth",block:"start"}));
-  }
- }));
 });
 document.addEventListener("DOMContentLoaded",function(){
  const result= document.getElementById("menstrualCycleResult");
