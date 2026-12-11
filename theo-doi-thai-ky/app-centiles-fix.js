@@ -947,6 +947,7 @@ function initDateCalendar(inputId){
  input.addEventListener("change",()=>{if(inputId==="scanDate")refreshRecordGestation();});
  render();
 }
+window.initBsHungDateCalendar=initDateCalendar;
 document.addEventListener("click",e=>{if(!e.target.closest(".dateControl")&&!e.target.closest(".dateCalendar"))document.querySelectorAll(".dateCalendar").forEach(el=>el.hidden=true);});
 ["newPatientDob","editPatientDob","registrationDateOfBirth","registrationDueDate","newPatientDueDate","newPatientBirthDate"].forEach(initDateCalendar);
 const registrationDueInput=$("registrationDueDate");
