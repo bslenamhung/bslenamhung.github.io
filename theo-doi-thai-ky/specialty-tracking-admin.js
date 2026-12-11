@@ -170,7 +170,7 @@ async function convertInfertilityToPregnancy(){
  const y=Number(match[3]),m=Number(match[2]),d=Number(match[1]),date=new Date(Date.UTC(y,m-1,d));
  if(date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d){alert("Ngày dự sinh không hợp lệ.");return;}
  const dueDate=[String(y).padStart(4,"0"),String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
- const todayIso=new Date().toLocaleDateString("en-CA");
+ const now=new Date(),todayIso=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
  const diff=Math.round((Date.parse(dueDate+"T00:00:00Z")-Date.parse(todayIso+"T00:00:00Z"))/86400000);
  if(diff<0||diff>300){alert("Ngày dự sinh phải từ hôm nay đến 300 ngày tới. Vui lòng kiểm tra lại.");return;}
  const {data:authData}=await db.auth.getUser(),adminId=authData?.user?.id;
@@ -189,12 +189,8 @@ async function convertInfertilityToPregnancy(){
  if(recordError){status.textContent="Đã kích hoạt theo dõi thai kỳ nhưng chưa cập nhật nhãn hồ sơ vô sinh. Bác sĩ có thể sửa trạng thái sau.";console.error(recordError);}
  else{Object.assign(row,updatedRecord);s.selected=row;status.textContent="Đã chuyển "+row.patient_name+" sang theo dõi thai kỳ. Tài khoản đăng nhập và toàn bộ lịch sử vô sinh được giữ nguyên.";}
  await loadRows("infertility");
- await loadPatientsForPregnancyConversion();
-}
-async function loadPatientsForPregnancyConversion(){
- // Refresh the main pregnancy directory so this same login appears immediately.
- if(typeof window.bsHungRefreshPatientDirectory==="function")await window.bsHungRefreshPatientDirectory();
- else window.dispatchEvent(new CustomEvent("bs-hung-refresh-patient-directory"));
+ await openRecord("infertility",row.id);
+ status.textContent="Đã chuyển "+row.patient_name+" sang theo dõi thai kỳ. Tài khoản đăng nhập và toàn bộ lịch sử vô sinh được giữ nguyên.";
 }
 
 async function saveVisit(kind,event){
