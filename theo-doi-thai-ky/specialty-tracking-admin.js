@@ -55,7 +55,7 @@ function setFormValues(form,row,fields){
  fields.forEach(k=>{const el=form.elements.namedItem(k);if(el)el.value=k==="date_of_birth"?isoDateToVi(row?.[k]??""):(k==="patient_name"||k==="partner_name")?upperName(row?.[k]??""):(row?.[k]??"");});
 }
 function getFormValues(form,fields){
- const out={};fields.forEach(k=>{const el=form.elements.namedItem(k);if(el){const raw=el.value.trim();out[k]=raw===""?null:k==="date_of_birth"?viDateToIso(raw):raw;}});
+ const out={};fields.forEach(k=>{const el=form.elements.namedItem(k);if(el){const raw=el.value.trim();out[k]=raw===""?null:["date_of_birth","visit_date","follow_up_date"].includes(k)?viDateToIso(raw):raw;}});
  return out;
 }
 function infoGrid(target,row,labels,fields){
