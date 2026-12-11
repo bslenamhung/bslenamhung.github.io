@@ -95,6 +95,7 @@ function renderRows(kind){
 async function openRecord(kind,id){
  const c=configs[kind],s=state[kind],row=s.rows.find(r=>r.id===id);if(!row)return;
  s.selected=row;$(c.detail).hidden=false;$(c.detailTitle).textContent=row.patient_name+" · "+row.record_code;
+ const convertButton=$("infertilityConvertPregnancy");if(convertButton)convertButton.hidden=kind!=="infertility"||!row.patient_user_id;
  infoGrid($(c.info),row,c.labels,c.fields);
  $(c.visitForm).reset();$(c.visitForm).elements.visit_date.value=today;
  await loadVisits(kind,id);
@@ -151,6 +152,51 @@ async function saveRecord(kind,event){
  status.textContent="Đã lưu hồ sơ "+data.record_code+"."+(createdUsername?" Tên đăng nhập: "+createdUsername+". Mật khẩu đã thiết lập theo thông tin vừa nhập.":"");
  await loadRows(kind);await openRecord(kind,data.id);
 }
+
+async function convertInfertilityToPregnancy(){
+ const s=state.infertility,row=s.selected,status=$("infertilityStatus"),button=$("infertilityConvertPregnancy");
+ if(!row||!row.patient_user_id){status.textContent="Hồ sơ này chưa được liên kết với tài khoản bệnh nhân nên chưa thể chuyển.";return;}
+ if(!await isAdmin()){status.textContent="Phiên quản trị không hợp lệ.";return;}
+ const {data:existingProfile,error:profileReadError}=await db.from("profiles").select("user_id,username,display_name,due_date").eq("user_id",row.patient_user_id).maybeSingle();
+ if(profileReadError||!existingProfile){status.textContent="Không đọc được tài khoản bệnh nhân. Chưa thay đổi dữ liệu.";return;}
+ const {data:postpartum,error:postpartumError}=await db.from("patient_postpartum_profiles").select("status").eq("patient_user_id",row.patient_user_id).maybeSingle();
+ if(postpartumError){status.textContent="Không kiểm tra được hồ sơ sau sinh. Chưa thay đổi dữ liệu.";return;}
+ if(postpartum?.status==="confirmed"){status.textContent="Tài khoản này đang có hồ sơ sau sinh đã xác nhận. Cần bác sĩ kiểm tra hồ sơ sau sinh trước khi chuyển sang thai kỳ mới để không làm sai trạng thái theo dõi mẹ và bé.";return;}
+ const currentDue=existingProfile.due_date||"";
+ const entered=prompt("Nhập NGÀY DỰ SINH của thai kỳ mới (dd/mm/yyyy):",currentDue?currentDue.split("-").reverse().join("/"):"");
+ if(entered===null)return;
+ const match=entered.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ if(!match){alert("Ngày dự sinh phải theo định dạng dd/mm/yyyy.");return;}
+ const y=Number(match[3]),m=Number(match[2]),d=Number(match[1]),date=new Date(Date.UTC(y,m-1,d));
+ if(date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d){alert("Ngày dự sinh không hợp lệ.");return;}
+ const dueDate=[String(y).padStart(4,"0"),String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
+ const todayIso=new Date().toLocaleDateString("en-CA");
+ const diff=Math.round((Date.parse(dueDate+"T00:00:00Z")-Date.parse(todayIso+"T00:00:00Z"))/86400000);
+ if(diff<0||diff>300){alert("Ngày dự sinh phải từ hôm nay đến 300 ngày tới. Vui lòng kiểm tra lại.");return;}
+ const {data:authData}=await db.auth.getUser(),adminId=authData?.user?.id;
+ if(!adminId){status.textContent="Không xác định được tài khoản quản trị.";return;}
+ button.disabled=true;const oldText=button.textContent;button.textContent="Đang chuyển…";
+ const {error:followError}=await db.from("patient_due_date_followups").upsert({patient_user_id:row.patient_user_id,birth_status:"pending",actual_birth_date:null,updated_by:adminId,updated_at:new Date().toISOString()},{onConflict:"patient_user_id"});
+ if(followError){button.disabled=false;button.textContent=oldText;status.textContent="Không khởi tạo được theo dõi thai kỳ: "+followError.message;return;}
+ const {error:profileError}=await db.from("profiles").update({due_date:dueDate}).eq("user_id",row.patient_user_id);
+ if(profileError){
+  button.disabled=false;button.textContent=oldText;
+  status.textContent="Đã khởi tạo trạng thái theo dõi nhưng chưa cập nhật ngày dự sinh: "+profileError.message+". Vui lòng thử lại; chưa đổi trạng thái hồ sơ vô sinh.";
+  return;
+ }
+ const {data:updatedRecord,error:recordError}=await db.from("infertility_patient_records").update({status:"Đã chuyển sang theo dõi thai kỳ",updated_at:new Date().toISOString()}).eq("id",row.id).select("*").single();
+ button.disabled=false;button.textContent=oldText;
+ if(recordError){status.textContent="Đã kích hoạt theo dõi thai kỳ nhưng chưa cập nhật nhãn hồ sơ vô sinh. Bác sĩ có thể sửa trạng thái sau.";console.error(recordError);}
+ else{Object.assign(row,updatedRecord);s.selected=row;status.textContent="Đã chuyển "+row.patient_name+" sang theo dõi thai kỳ. Tài khoản đăng nhập và toàn bộ lịch sử vô sinh được giữ nguyên.";}
+ await loadRows("infertility");
+ await loadPatientsForPregnancyConversion();
+}
+async function loadPatientsForPregnancyConversion(){
+ // Refresh the main pregnancy directory so this same login appears immediately.
+ if(typeof window.bsHungRefreshPatientDirectory==="function")await window.bsHungRefreshPatientDirectory();
+ else window.dispatchEvent(new CustomEvent("bs-hung-refresh-patient-directory"));
+}
+
 async function saveVisit(kind,event){
  event.preventDefault();const c=configs[kind],s=state[kind],form=$(c.visitForm),status=$(c.visitStatus);
  if(!s.selected){status.textContent="Hãy chọn hồ sơ bệnh nhân trước.";return;}
@@ -180,6 +226,7 @@ function init(kind){
  $(c.cancel).addEventListener("click",()=>{s.editingId=null;$(c.form).hidden=true;$(c.form).reset();const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=false;const usernameId=kind==="infertility"?"infertilityUsername":"gynecologyUsername",passwordId=kind==="infertility"?"infertilityPassword":"gynecologyPassword";[usernameId,passwordId].forEach(id=>{const el=$(id);if(el)el.required=true;});});
  $(c.form).addEventListener("submit",e=>saveRecord(kind,e));
  $(c.edit).addEventListener("click",()=>{if(!s.selected)return;s.editingId=s.selected.id;setFormValues($(c.form),s.selected,c.fields);const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=true;const usernameId=kind==="infertility"?"infertilityUsername":"gynecologyUsername",passwordId=kind==="infertility"?"infertilityPassword":"gynecologyPassword";[usernameId,passwordId].forEach(id=>{const el=$(id);if(el){el.required=false;el.value="";}});$(c.title).textContent="Cập nhật hồ sơ "+s.selected.record_code;$(c.form).hidden=false;$(c.form).scrollIntoView({behavior:"smooth",block:"start"});});
+ if(kind==="infertility")$("infertilityConvertPregnancy")?.addEventListener("click",convertInfertilityToPregnancy);
  $(c.visitForm).addEventListener("submit",e=>saveVisit(kind,e));
 }
 ["togglePregnancyAdmin","toggleObstetricTracking","togglePostpartumAdmin","toggleRegistrationApproval"].forEach(id=>$(id)?.addEventListener("click",()=>{["infertilityAdminPanel","gynecologyAdminPanel"].forEach(panelId=>{const panel=$(panelId);if(panel)panel.hidden=true;});}));
