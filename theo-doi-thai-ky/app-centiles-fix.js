@@ -949,10 +949,10 @@ function initDateCalendar(inputId){
  window.addEventListener("scroll",()=>{if(!popup.hidden)placeCalendar();},true);
  input.addEventListener("input",()=>{
   formatDateInput(input);
-  if(inputId==="registrationDateOfBirth"||inputId==="registrationDueDate"){
+  if(inputId==="registrationDateOfBirth"||inputId==="registrationDueDate"||inputId==="infertilityDateOfBirth"){
    if(input.value.length===10&&!dueDateIso(input.value)){
     input.value="";
-    toast(inputId==="registrationDateOfBirth"?"Ngày sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.":"Ngày dự sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");
+    toast(inputId==="registrationDueDate"?"Ngày dự sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.":"Ngày sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");
    }
   }else if(inputId==="newPatientDueDate"){
    if(input.value.length===10&&!dueDateIso(input.value)){input.value="";refreshNewPatientGestation();toast("Ngày dự sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");return;}
@@ -976,7 +976,7 @@ function initDateCalendar(inputId){
 }
 window.initBsHungDateCalendar=initDateCalendar;
 document.addEventListener("click",e=>{if(!e.target.closest(".dateControl")&&!e.target.closest(".dateCalendar"))document.querySelectorAll(".dateCalendar").forEach(el=>el.hidden=true);});
-["newPatientDob","editPatientDob","registrationDateOfBirth","registrationDueDate","newPatientDueDate","newPatientBirthDate"].forEach(initDateCalendar);
+["newPatientDob","editPatientDob","registrationDateOfBirth","registrationDueDate","newPatientDueDate","newPatientBirthDate","infertilityDateOfBirth"].forEach(initDateCalendar);
 const registrationDueInput=$("registrationDueDate");
 if(registrationDueInput){
  const formatRegistrationDue=()=>formatDateInput(registrationDueInput);
