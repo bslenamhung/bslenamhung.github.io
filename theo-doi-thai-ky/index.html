@@ -732,7 +732,7 @@ document.addEventListener("DOMContentLoaded",function(){
  function renderSummary(){
    const keys=Object.keys(markedDays).filter(k=>markedDays[k]).sort(),prefix=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1),inMonth=keys.filter(k=>k.startsWith(prefix));
    const periodText=inMonth.length?"Tháng này đã đánh dấu "+inMonth.length+" ngày có kinh: "+inMonth.map(k=>Number(k.slice(-2))).join(", ")+".":"Tháng này chưa đánh dấu ngày hành kinh nào.";
-   const predictedText=nextPeriodStartKey?" Ngày đầu kỳ kinh tiếp theo dự kiến: "+fmt(new Date(nextPeriodStartKey+"T00:00:00"))+".":"";
+   const predictedText=nextPeriodStartKey?" Ngày kinh tiếp theo dự kiến: "+fmt(new Date(nextPeriodStartKey+"T00:00:00"))+".":"";
    byId("menstrualCalendarSummary").textContent=periodText+predictedText;
  }
  function setEstimate(id,value){byId(id).textContent=value||"—";}
