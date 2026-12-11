@@ -650,6 +650,37 @@ document.addEventListener("DOMContentLoaded",function(){
  showArea("overview",false);
 });
 document.addEventListener("DOMContentLoaded",function(){
+ const grid=document.querySelector("#pregnancyTracking .pregnancyFeatureGrid");
+ if(!grid)return;
+ const cards=[...grid.querySelectorAll(".pregnancyFeatureCard")];
+ const ids=["fetalWeightSection","maternalWeightSection","maternalVaccineSection","antenatalScheduleSection"];
+ const extra=["patientFollowUpReminder"];
+ const panels=ids.map(id=>document.getElementById(id)).filter(Boolean);
+ function closeDetails(){
+  [...panels,...extra.map(id=>document.getElementById(id)).filter(Boolean)].forEach(el=>el.hidden=true);
+  cards.forEach(card=>{card.classList.remove("active");card.setAttribute("aria-expanded","false");});
+ }
+ closeDetails();
+ cards.forEach(card=>card.addEventListener("click",event=>{
+  event.preventDefault();
+  const targetId=(card.getAttribute("href")||"").slice(1);
+  const target=document.getElementById(targetId);
+  if(!target)return;
+  const wasOpen=!target.hidden;
+  closeDetails();
+  if(!wasOpen){
+   target.hidden=false;
+   card.classList.add("active");
+   card.setAttribute("aria-expanded","true");
+   if(targetId==="antenatalScheduleSection"){
+    const reminder=document.getElementById("patientFollowUpReminder");
+    if(reminder)reminder.hidden=false;
+   }
+   requestAnimationFrame(()=>target.scrollIntoView({behavior:"smooth",block:"start"}));
+  }
+ }));
+});
+document.addEventListener("DOMContentLoaded",function(){
  const result= document.getElementById("menstrualCycleResult");
  if(!result)return;
  const byId=id=>document.getElementById(id);
