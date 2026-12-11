@@ -84,7 +84,15 @@
 }
 @media(prefers-reduced-motion:reduce){.pregnancyFeatureGrid .pregnancyFeatureCard{transition:none}}
 </style>
-<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#b84e79"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="BS HÙNG"><link rel="apple-touch-icon" href="./clinic-logo-bs-hung.jpg"><link rel="stylesheet" href="./pwa.css?v=20261207-pwa-v1"></head>
+<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#b84e79"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="BS HÙNG"><link rel="apple-touch-icon" href="./clinic-logo-bs-hung.jpg"><link rel="stylesheet" href="./pwa.css?v=20261207-pwa-v1"><style id="patient-app-bridge-style">
+body.patient-app-mode{margin:0!important;padding:0!important;overflow:hidden!important}
+body.patient-app-mode>.clinicHeader,body.patient-app-mode>main>section#loginView{display:none!important}
+body.patient-app-mode #patientView{display:block!important;position:fixed!important;inset:0!important;z-index:10000!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff8fb!important}
+body.patient-app-mode #patientView>#patientAppFrame{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;background:#fff8fb!important}
+body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important}
+#patientAppFrame{display:none;width:100%;height:100%;border:0}
+</style>
+</head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
 <main>
@@ -167,6 +175,7 @@
   </footer>
 </section>
 <section id="patientView" hidden>
+<iframe id="patientAppFrame" title="Ứng dụng bệnh nhân BS Hùng" src="../ung-dung-benh-nhan/?embedded=1" loading="eager" referrerpolicy="same-origin"></iframe>
 
  
 
