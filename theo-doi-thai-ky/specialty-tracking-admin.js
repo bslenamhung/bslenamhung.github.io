@@ -122,8 +122,10 @@ async function saveRecord(kind,event){
  const {data:auth}=await db.auth.getUser();const payload={...values,updated_at:new Date().toISOString()};
  let query,createdUsername="";
  if(s.editingId)query=db.from(c.table).update(payload).eq("id",s.editingId).select("*").single();
- else if(kind==="gynecology"){
-  const username=String($("gynecologyUsername")?.value||"").trim().toLowerCase(),password=String($("gynecologyPassword")?.value||"");
+ else if(kind==="gynecology"||kind==="infertility"){
+  const usernameId=kind==="gynecology"?"gynecologyUsername":"infertilityUsername";
+  const passwordId=kind==="gynecology"?"gynecologyPassword":"infertilityPassword";
+  const username=String($(usernameId)?.value||"").trim().toLowerCase(),password=String($(passwordId)?.value||"");
   if(!/^[a-z0-9._-]{4,32}$/.test(username)){status.textContent="Tên đăng nhập phải có 4–32 ký tự không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.";return;}
   if(password.length<8||password.length>128){status.textContent="Mật khẩu phải có ít nhất 8 ký tự.";return;}
   const {data:existing,error:existingError}=await db.from("profiles").select("user_id").eq("username",username).maybeSingle();
@@ -136,16 +138,16 @@ async function saveRecord(kind,event){
   const serverMessage=created?.error||createError?.message||"";
   if(createError||created?.error||!created?.ok){status.textContent="Không tạo được tài khoản: "+(serverMessage||"Vui lòng kiểm tra lại thông tin.");return;}
   const {data:profile,error:profileError}=await db.from("profiles").select("user_id").eq("username",username).single();
-  if(profileError||!profile?.user_id){status.textContent="Tài khoản đã tạo nhưng chưa liên kết được hồ sơ phụ khoa. Vui lòng liên hệ quản trị để xử lý.";console.error(profileError);return;}
+  if(profileError||!profile?.user_id){status.textContent="Tài khoản đã tạo nhưng chưa liên kết được hồ sơ bệnh nhân. Vui lòng liên hệ quản trị để xử lý.";console.error(profileError);return;}
   query=db.from(c.table).insert({...payload,patient_user_id:profile.user_id,created_by:auth.user.id}).select("*").single();
   createdUsername=username;
  }else query=db.from(c.table).insert({...payload,created_by:auth.user.id}).select("*").single();
  const {data,error}=await query;
  if(error){
-  if(createdUsername){try{const {data:orphan}=await db.from("profiles").select("user_id").eq("username",createdUsername).single();if(orphan?.user_id)await db.functions.invoke("admin-delete-patient",{body:{patient_user_id:orphan.user_id}});}catch(cleanupError){console.error("Không thu hồi được tài khoản sau lỗi tạo hồ sơ phụ khoa",cleanupError);}}
+  if(createdUsername){try{const {data:orphan}=await db.from("profiles").select("user_id").eq("username",createdUsername).single();if(orphan?.user_id)await db.functions.invoke("admin-delete-patient",{body:{patient_user_id:orphan.user_id}});}catch(cleanupError){console.error("Không thu hồi được tài khoản sau lỗi tạo hồ sơ chuyên khoa",cleanupError);}}
   status.textContent="Không lưu được hồ sơ ("+error.code+"). "+(createdUsername?"Đã thử thu hồi tài khoản vừa tạo; vui lòng kiểm tra danh sách tài khoản. ":"")+"Vui lòng kiểm tra quyền quản trị.";console.error(error);return;
  }
- s.editingId=null;form.reset();form.hidden=true;const loginFields=$("gynecologyLoginFields");if(loginFields)loginFields.hidden=false;$(c.title).textContent=kind==="infertility"?"Tạo hồ sơ vô sinh mới":"Tạo hồ sơ phụ khoa mới";
+ s.editingId=null;form.reset();form.hidden=true;const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=false;$(c.title).textContent=kind==="infertility"?"Tạo hồ sơ vô sinh mới":"Tạo hồ sơ phụ khoa mới";
  status.textContent="Đã lưu hồ sơ "+data.record_code+"."+(createdUsername?" Tên đăng nhập: "+createdUsername+". Mật khẩu đã thiết lập theo thông tin vừa nhập.":"");
  await loadRows(kind);await openRecord(kind,data.id);
 }
@@ -174,10 +176,10 @@ function init(kind){
  $(c.toggle).addEventListener("click",async()=>{if(!await isAdmin()){alert("Khu vực này chỉ dành cho tài khoản quản trị.");return;}switchPanel(kind);await loadRows(kind);});
  $(c.refresh).addEventListener("click",()=>loadRows(kind));
  $(c.search).addEventListener("input",()=>renderRows(kind));
- $(c.create).addEventListener("click",()=>{s.editingId=null;$(c.form).reset();$(c.title).textContent=kind==="infertility"?"Tạo hồ sơ vô sinh mới":"Tạo hồ sơ phụ khoa mới";const loginFields=$("gynecologyLoginFields");if(loginFields)loginFields.hidden=kind!=="gynecology";["gynecologyUsername","gynecologyPassword"].forEach(id=>{const el=$(id);if(el)el.required=kind==="gynecology";});$(c.form).hidden=false;$(c.form).scrollIntoView({behavior:"smooth",block:"start"});});
- $(c.cancel).addEventListener("click",()=>{s.editingId=null;$(c.form).hidden=true;$(c.form).reset();const loginFields=$("gynecologyLoginFields");if(loginFields)loginFields.hidden=false;["gynecologyUsername","gynecologyPassword"].forEach(id=>{const el=$(id);if(el)el.required=kind==="gynecology";});});
+ $(c.create).addEventListener("click",()=>{s.editingId=null;$(c.form).reset();$(c.title).textContent=kind==="infertility"?"Tạo hồ sơ vô sinh mới":"Tạo hồ sơ phụ khoa mới";const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=false;const usernameId=kind==="infertility"?"infertilityUsername":"gynecologyUsername",passwordId=kind==="infertility"?"infertilityPassword":"gynecologyPassword";[usernameId,passwordId].forEach(id=>{const el=$(id);if(el)el.required=true;});$(c.form).hidden=false;$(c.form).scrollIntoView({behavior:"smooth",block:"start"});});
+ $(c.cancel).addEventListener("click",()=>{s.editingId=null;$(c.form).hidden=true;$(c.form).reset();const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=false;const usernameId=kind==="infertility"?"infertilityUsername":"gynecologyUsername",passwordId=kind==="infertility"?"infertilityPassword":"gynecologyPassword";[usernameId,passwordId].forEach(id=>{const el=$(id);if(el)el.required=true;});});
  $(c.form).addEventListener("submit",e=>saveRecord(kind,e));
- $(c.edit).addEventListener("click",()=>{if(!s.selected)return;s.editingId=s.selected.id;setFormValues($(c.form),s.selected,c.fields);const loginFields=$("gynecologyLoginFields");if(loginFields)loginFields.hidden=true;["gynecologyUsername","gynecologyPassword"].forEach(id=>{const el=$(id);if(el){el.required=false;el.value="";}});$(c.title).textContent="Cập nhật hồ sơ "+s.selected.record_code;$(c.form).hidden=false;$(c.form).scrollIntoView({behavior:"smooth",block:"start"});});
+ $(c.edit).addEventListener("click",()=>{if(!s.selected)return;s.editingId=s.selected.id;setFormValues($(c.form),s.selected,c.fields);const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=true;const usernameId=kind==="infertility"?"infertilityUsername":"gynecologyUsername",passwordId=kind==="infertility"?"infertilityPassword":"gynecologyPassword";[usernameId,passwordId].forEach(id=>{const el=$(id);if(el){el.required=false;el.value="";}});$(c.title).textContent="Cập nhật hồ sơ "+s.selected.record_code;$(c.form).hidden=false;$(c.form).scrollIntoView({behavior:"smooth",block:"start"});});
  $(c.visitForm).addEventListener("submit",e=>saveVisit(kind,e));
 }
 ["togglePregnancyAdmin","toggleObstetricTracking","togglePostpartumAdmin","toggleRegistrationApproval"].forEach(id=>$(id)?.addEventListener("click",()=>{["infertilityAdminPanel","gynecologyAdminPanel"].forEach(panelId=>{const panel=$(panelId);if(panel)panel.hidden=true;});}));
