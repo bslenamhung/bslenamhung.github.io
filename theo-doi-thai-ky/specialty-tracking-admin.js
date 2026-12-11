@@ -75,7 +75,7 @@ async function loadRows(kind){
  if(!await isAdmin()){status.textContent="Chỉ tài khoản quản trị của phòng khám mới được truy cập khu vực này.";list.replaceChildren();return;}
  status.textContent="Đang tải hồ sơ…";list.replaceChildren();
  const {data,error}=await db.from(c.table).select("*").order("updated_at",{ascending:false});
- if(error){status.textContent="Không tải được hồ sơ. Vui lòng thử Làm mới. ("+error.code+")";console.error(error);return;}
+ if(error){status.textContent="Không tải được hồ sơ. Vui lòng thử Làm mới. ("+error.code+")";console.error("Lỗi tải danh sách "+kind,error);return;}
  s.rows=data||[];
  const badge=$(kind==="infertility"?"infertilityPatientCount":"gynecologyPatientCount");if(badge)badge.textContent=String(s.rows.length);
  if(kind==="infertility")renderRows(kind);
@@ -103,23 +103,24 @@ function renderRows(kind){
  list.replaceChildren();
  if(kind==="infertility"){
   const select=$("infertilityPatientSelect"),count=$("infertilityPatientSearchCount"),profile=$("infertilityPatientProfile");
-  if(!select||!count)return;
   const terms=q.split(/\s+/).filter(Boolean);
   const rows=s.rows.filter(r=>{
    const haystack=normalizeSpecialtySearch([r.username,r.patient_name,r.phone].filter(Boolean).join(" "));
    return terms.every(term=>haystack.includes(term));
   }).sort((a,b)=>new Date(b.account_created_at||b.updated_at||0)-new Date(a.account_created_at||a.updated_at||0));
-  select.replaceChildren();
-  select.add(new Option("— Chọn bệnh nhân —",""));
-  rows.forEach(r=>{
-   const label=(r.patient_name||r.username||"Chưa có họ tên")+" · "+(r.username||r.record_code)+(r.phone?" · "+r.phone:"");
-   select.add(new Option(label,r.id));
-  });
-  select.value=s.selected?.id||"";
-  count.textContent=q
+  if(select){
+   select.replaceChildren();
+   select.add(new Option("— Chọn bệnh nhân —",""));
+   rows.forEach(r=>{
+    const label=(r.patient_name||r.username||"Chưa có họ tên")+" · "+(r.username||r.record_code)+(r.phone?" · "+r.phone:"");
+    select.add(new Option(label,r.id));
+   });
+   select.value=s.selected?.id||"";
+  }
+  if(count)count.textContent=q
    ?"Tìm thấy "+rows.length+" / "+s.rows.length+" bệnh nhân trong nhóm theo dõi vô sinh. Kết quả tìm theo họ tên, tên đăng nhập hoặc số điện thoại."
    :"Có "+s.rows.length+" bệnh nhân trong nhóm theo dõi vô sinh. Gõ không dấu cũng tìm được.";
-  if(q&&rows.length===0)count.textContent="Không tìm thấy bệnh nhân phù hợp. Thử họ tên không dấu, tên đăng nhập hoặc số điện thoại.";
+  if(count&&q&&rows.length===0)count.textContent="Không tìm thấy bệnh nhân phù hợp. Thử họ tên không dấu, tên đăng nhập hoặc số điện thoại.";
   if(profile&&!s.selected)profile.replaceChildren();
   list.hidden=false;
   if(!rows.length){
