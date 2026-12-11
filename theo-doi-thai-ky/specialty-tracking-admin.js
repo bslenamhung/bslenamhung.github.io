@@ -77,6 +77,12 @@ async function loadRows(kind){
  const {data,error}=await db.from(c.table).select("*").order("updated_at",{ascending:false});
  if(error){status.textContent="Không tải được hồ sơ. Vui lòng thử Làm mới. ("+error.code+")";console.error("Lỗi tải danh sách "+kind,error);return;}
  s.rows=data||[];
+ if(kind==="infertility"){
+  const searchCount=$("infertilityPatientSearchCount");
+  if(searchCount)searchCount.textContent="Có "+s.rows.length+" bệnh nhân trong nhóm theo dõi vô sinh. Gõ họ tên, tên đăng nhập hoặc số điện thoại để tìm.";
+  const patientSelect=$("infertilityPatientSelect");
+  if(patientSelect){patientSelect.replaceChildren();patientSelect.add(new Option("— Chọn bệnh nhân —",""));s.rows.forEach(r=>{const label=(r.patient_name||"Chưa có họ tên")+" · "+(r.record_code||"Chưa có mã hồ sơ")+(r.phone?" · "+r.phone:"");patientSelect.add(new Option(label,r.id));});}
+ }
  const badge=$(kind==="infertility"?"infertilityPatientCount":"gynecologyPatientCount");if(badge)badge.textContent=String(s.rows.length);
  if(kind==="infertility")renderRows(kind);
  if(kind==="infertility"){
