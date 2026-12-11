@@ -218,7 +218,7 @@ async function loadVisits(kind,id){
 async function saveRecord(kind,event){
  event.preventDefault();const c=configs[kind],s=state[kind],form=$(c.form),status=$(c.status);
  if(!await isAdmin()){status.textContent="Phiên quản trị không hợp lệ. Vui lòng đăng nhập lại.";return;}
- const values=getFormValues(form,c.fields);values.patient_name=upperName(values.patient_name);if("partner_name" in values)values.partner_name=upperName(values.partner_name);if(!values.patient_name){status.textContent="Vui lòng nhập họ tên bệnh nhân.";return;}
+ const rawDob=form.elements.namedItem("date_of_birth")?.value.trim()||"";if(kind==="infertility"&&rawDob.length>0&&(rawDob.length!==10||!viDateToIso(rawDob))){status.textContent="Ngày sinh chưa đầy đủ hoặc không hợp lệ. Vui lòng nhập đủ dd/mm/yyyy.";form.elements.namedItem("date_of_birth")?.focus();return;}const values=getFormValues(form,c.fields);values.patient_name=upperName(values.patient_name);if("partner_name" in values)values.partner_name=upperName(values.partner_name);if(!values.patient_name){status.textContent="Vui lòng nhập họ tên bệnh nhân.";return;}
  const {data:auth}=await db.auth.getUser();const payload={...values,updated_at:new Date().toISOString()};
  let query,createdUsername="",createdUserId="";
  const linkingExistingInfertility=kind==="infertility"&&!!s.editingId&&!s.selected?.patient_user_id;
@@ -405,7 +405,7 @@ function init(kind){
  }
  if(kind==="infertility"){
   const dob=$(c.form).elements.namedItem("date_of_birth");
-  if(dob){dob.addEventListener("input",()=>formatViDateInput(dob));dob.addEventListener("blur",()=>{if(dob.value&&!viDateToIso(dob.value)){dob.setCustomValidity("Ngày sinh không hợp lệ. Nhập theo dd/mm/yyyy.");dob.reportValidity();}else dob.setCustomValidity("");});if(typeof window.initBsHungDateCalendar==="function")window.initBsHungDateCalendar("infertilityDateOfBirth");}
+  if(dob){dob.addEventListener("blur",()=>{if(dob.value.length===10&&!viDateToIso(dob.value)){dob.setCustomValidity("Ngày sinh không hợp lệ. Nhập đủ dd/mm/yyyy.");dob.reportValidity();}else dob.setCustomValidity("");});}
   const height=$(c.form).elements.namedItem("height_cm"),weight=$(c.form).elements.namedItem("current_weight_kg"),preview=$("infertilityBmiPreview");
   const updateBmi=()=>{
    const h=Number(height?.value),w=Number(weight?.value);
