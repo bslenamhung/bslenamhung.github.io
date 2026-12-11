@@ -41,10 +41,16 @@ function isoDateToVi(value){
 }
 function viDateToIso(value){
  const raw=String(value||"").trim();if(!raw)return null;
- const compact=raw.replace(/\\D/g,"");
- const m=compact.length===8?[/^(\\d{2})(\\d{2})(\\d{4})$/,compact].map((x,i)=>x).length&&[null,compact.slice(0,2),compact.slice(2,4),compact.slice(4)]:/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/.exec(raw);
- if(!m)return null;
- const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]),d=new Date(year,month-1,day,12);
+ const compact=raw.replace(/[^0-9]/g,"");
+ let dayText,monthText,yearText;
+ if(compact.length===8){dayText=compact.slice(0,2);monthText=compact.slice(2,4);yearText=compact.slice(4);}
+ else {
+  const parts=raw.split(/[/.\-]/);
+  if(parts.length!==3||parts[0].length<1||parts[0].length>2||parts[1].length<1||parts[1].length>2||parts[2].length!==4||parts.some(p=>!/^[0-9]+$/.test(p)))return null;
+  [dayText,monthText,yearText]=parts;
+ }
+ const day=Number(dayText),month=Number(monthText),year=Number(yearText);
+ const d=new Date(year,month-1,day,12);
  if(year<1900||year>2100||d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return null;
  return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
 }
