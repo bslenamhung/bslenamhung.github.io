@@ -484,6 +484,11 @@ window.addEventListener("patient-open-personal",async()=>{
   }else{
    testsPanel.hidden=false;
    await loadPatientTests();
+   const source=document.getElementById("patientTestGallery");
+   const target=document.getElementById("patientPersonalTestsContent");
+   const empty=document.getElementById("patientPersonalTestsEmpty");
+   if(source&&target){target.replaceChildren(...Array.from(source.children).map(node=>node.cloneNode(true)));}
+   if(empty)empty.hidden=!!(source&&source.children.length);
   }
  }catch(error){
   console.error("Không tải được hồ sơ cá nhân:",error);
