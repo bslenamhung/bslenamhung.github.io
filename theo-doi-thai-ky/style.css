@@ -2187,3 +2187,16 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 }
 #patientView .menstrualCalendarGrid button.menstrualDay.today,
 #patientView button.menstrualDay.today{padding-top:13px!important}
+
+
+/* Kỳ kinh tiếp theo dự kiến: hồng nhạt, khác với ngày đã ghi nhận */
+#patientView .menstrualCalendarLegend i.legendPredictedPeriod{
+  background:#fbe3ed!important;
+  border:1px solid #e9a9c2!important;
+}
+#patientView .menstrualDay.predictedPeriodDay{
+  background:#fbe3ed!important;
+  border:1px solid #e9a9c2!important;
+  color:#934563!important;
+  font-weight:800!important;
+}
