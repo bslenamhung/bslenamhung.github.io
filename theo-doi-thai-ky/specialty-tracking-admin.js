@@ -96,7 +96,7 @@ async function loadRows(kind){
  if(searchCount&&!s.rows.length)searchCount.textContent="Chưa có hồ sơ vô sinh. Bấm “Tạo tài khoản mới” để bắt đầu.";
 }
 function normalizeSpecialtySearch(value){
- return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLocaleLowerCase("vi").trim();
+ return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLocaleLowerCase("vi").trim();
 }
 function renderRows(kind){
  const c=configs[kind],s=state[kind],list=$(c.list),q=normalizeSpecialtySearch($(c.search).value);
