@@ -798,6 +798,7 @@ async function loadPatients() {
  renderPatientOptions();
  await Promise.all([loadDueDateReminders(),refreshAdminPatientCounts()]);
 }
+window.bsHungRefreshPatientDirectory=loadPatients;
 async function loadSelectedPatient() {
   selectedPatient = $("patientSelect").value || null;
   $("adminPatientRecords").hidden = !selectedPatient;
