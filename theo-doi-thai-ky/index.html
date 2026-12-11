@@ -116,7 +116,8 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView.patient-knowledge-mode> :not(#patientKnowledgePanel):not(#patientBottomNav){display:none!important}
 #patientKnowledgePanel{padding:16px 14px 110px;min-height:calc(100vh - 160px);background:#fff}
 #patientKnowledgePanel[hidden]{display:none!important}
-</style><style id="patient-digital-tools-visibility-fix">
+</style><style id="perp-calendar-order-style">#patientDigitalPanel .perp-today-summary{border:1px solid #eadde4;border-radius:20px;padding:16px;margin:14px 0 20px;background:#fff}#patientDigitalPanel .perp-today-summary>h3,#patientDigitalPanel .perp-calendar-order-title{color:#984568;margin:0 0 12px;font-size:18px;font-weight:800}#patientDigitalPanel .perp-calendar-order-title{margin:18px 0 12px}#patientDigitalPanel .perp-today-summary .perp-info-section{margin-top:14px}#patientDigitalPanel .perp-today-summary .perp-goodbad{margin-top:14px}</style>
+<style id="patient-digital-tools-visibility-fix">
 /* Chỉ hiển thị 6 công cụ khi người dùng đang ở Nho y lý số và đã mở Lịch vạn niên. */
 #patientView:not(.patient-digital-mode) .perp-tools,
 #patientView:not(.patient-digital-mode) #perpToolPanel,
@@ -425,11 +426,12 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   </div>
   </section>
   <div id="perpetualCalendar" hidden>
-   <div class="perp-head"><div><h2>Lịch vạn niên</h2><p>Lịch âm dương và tra cứu ngày theo lịch pháp truyền thống</p></div><button id="perpToday" class="perp-today">Hôm nay</button></div>
-   <div class="perp-tabs"><button class="active" data-perp-tab="month">▦ Lịch tháng</button><button data-perp-tab="detail">▤ Chi tiết ngày</button><button data-perp-tab="good">☆ Ngày tốt</button><button data-perp-tab="season">🌿 Tiết khí</button></div>
+   <div class="perp-head"><div><h2>Lịch vạn niên</h2><p>Lịch âm dương và tra cứu ngày theo lịch pháp truyền thống</p></div></div>
+   <section class="perp-today-summary"><h3>1. Hôm nay – thông tin ngày</h3><div id="perpDateHeading" class="perp-date-heading"></div><div id="perpCanChi" class="perp-canchi"></div><div class="perp-info-section"><h3>◷ Giờ Hoàng đạo</h3><div id="perpHours" class="perp-hours"></div></div><div class="perp-info-section"><h3 id="perpDayType">✦ Thông tin ngày</h3><p id="perpDayText"></p><p id="perpSeasonText"></p></div><div class="perp-goodbad"><div><h3>✓ Nên làm</h3><p>Tham khảo lịch truyền thống và cân nhắc theo công việc cụ thể.</p></div><div><h3>✕ Cần cân nhắc</h3><p>Không quyết định việc quan trọng chỉ dựa vào ngày tốt – xấu.</p></div></div><p class="perp-disclaimer">Ngày tốt – xấu và giờ Hoàng đạo thuộc quan niệm lịch pháp truyền thống, chỉ mang tính tham khảo, không phải kết luận khoa học.</p></section>
+   <h3 class="perp-calendar-order-title">2. Lịch ngày tháng năm vạn niên</h3>
    <div class="perp-layout"><section class="perp-card"><div class="perp-monthbar"><button id="perpPrev">‹</button><strong id="perpMonthTitle"></strong><button id="perpNext">›</button></div><div class="perp-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div><div id="perpDays" class="perp-days"></div><p class="perp-legend"><span class="perp-legend-good">● Hoàng đạo</span>　<span class="perp-legend-bad">● Hắc đạo</span>　<span style="color:#23985b">● Hợp tuổi</span>　<span style="color:#c58a20">● Xung/hại tuổi</span>　<span>Viền hồng: ngày đang chọn</span></p></section>
-   <section class="perp-card"><div id="perpDateHeading" class="perp-date-heading"></div><div id="perpCanChi" class="perp-canchi"></div>
-</section></div><div class="perp-info-section"><h3>◷ Giờ Hoàng đạo</h3><div id="perpHours" class="perp-hours"></div></div><div class="perp-info-section"><h3 id="perpDayType">✦ Thông tin ngày</h3><p id="perpDayText"></p><p id="perpSeasonText"></p></div><div class="perp-goodbad"><div><h3>✓ Nên làm</h3><p>Tham khảo lịch truyền thống và cân nhắc theo công việc cụ thể.</p></div><div><h3>✕ Cần cân nhắc</h3><p>Không quyết định việc quan trọng chỉ dựa vào ngày tốt – xấu.</p></div></div><p class="perp-disclaimer">Ngày tốt – xấu và giờ Hoàng đạo thuộc quan niệm lịch pháp truyền thống, chỉ mang tính tham khảo, không phải kết luận khoa học.</p></div>
+   </section></div>
+   <div class="perp-tabs"><button class="active" data-perp-tab="month">▦ Lịch tháng</button><button data-perp-tab="detail">▤ Chi tiết ngày</button><button data-perp-tab="good">☆ Ngày tốt</button><button data-perp-tab="season">🌿 Tiết khí</button></div>
    <div class="perp-tools"><button data-perp-tool="convert">▦<span>Đổi ngày âm – dương</span></button><button data-perp-tool="canchi">☯<span>Can Chi</span></button><button data-perp-tool="hours">◷<span>Giờ Hoàng đạo</span></button><button data-perp-tool="gooddays">☆<span>Tìm ngày tốt</span></button><button data-perp-tool="events">▤<span>Sự kiện, ngày lễ</span></button><button data-perp-tool="remind">⚙<span>Nhắc ngày quan trọng</span></button></div><div id="perpToolPanel" class="perp-tool-panel" hidden></div>
   </div>
  </section>
