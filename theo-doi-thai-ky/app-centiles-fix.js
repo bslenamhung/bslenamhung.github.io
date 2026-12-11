@@ -377,6 +377,8 @@ async function loadPatient() {
   $("patientName").textContent = greetingFirstName ? greetingFirstName.charAt(0).toLocaleUpperCase("vi-VN") + greetingFirstName.slice(1) : "";
   $("patientProfileName").textContent = profile.display_name || "Chưa cập nhật";
   $("patientProfileDob").textContent = profile.date_of_birth ? dateVi(profile.date_of_birth) : "Chưa cập nhật";
+  window.bsHungPatientProfile = { dateOfBirth: profile.date_of_birth || null, displayName: profile.display_name || "" };
+  window.dispatchEvent(new CustomEvent("bs-hung-patient-profile-ready", { detail: window.bsHungPatientProfile }));
   $("patientProfileUsername").textContent = profile.username || "—";
   $("patientProfilePhone").textContent = profile.phone || "Chưa cập nhật";
   $("patientProfileAddress").textContent = profile.address || "Chưa cập nhật";
