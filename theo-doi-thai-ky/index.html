@@ -663,7 +663,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
  });
 })();
-</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-birth-time-suggestions-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
+</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-birth-gestation-label-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
@@ -1105,7 +1105,7 @@ document.addEventListener("DOMContentLoaded",function(){
     intro.textContent="Khoảng tham khảo 38 tuần 0 ngày đến 40 tuần 0 ngày theo ngày dự sinh "+fmtDate(dueDate)+". Ưu tiên đối chiếu tuổi mẹ; tuổi bố là yếu tố bổ sung.";
     candidates.slice(0,5).forEach((c,i)=>{
      const item=document.createElement("article");item.className="perp-birth-option";
-     const title=document.createElement("strong");title.textContent=(i+1)+". "+fmtDate(c.dt)+" · Âm lịch "+c.l[0]+"/"+c.l[1]+"/"+c.l[2];
+     const title=document.createElement("strong");const daysBeforeDue=Math.round((Date.UTC(dueDate.getFullYear(),dueDate.getMonth(),dueDate.getDate())-Date.UTC(c.dt.getFullYear(),c.dt.getMonth(),c.dt.getDate()))/86400000);const gestationDays=280-daysBeforeDue,gestationWeeks=Math.floor(gestationDays/7),gestationRemainder=gestationDays%7;title.textContent=(i+1)+". "+fmtDate(c.dt)+" · Thai "+gestationWeeks+" tuần "+gestationRemainder+" ngày · Âm lịch "+c.l[0]+"/"+c.l[1]+"/"+c.l[2];
      const type=document.createElement("span");type.textContent=(c.fortune.good?"Ngày Hoàng đạo – "+c.fortune.star:"Ngày Hắc đạo – "+c.fortune.star)+"; tuổi bé "+chi[(c.l[2]+8)%12]+" so với mẹ: "+c.mr.label+(c.fr?"; so với bố: "+c.fr.label:"")+".";
      const hour=document.createElement("span");hour.textContent="Giờ Hoàng đạo tham khảo: "+c.goodHours.map(x=>x+" ("+ranges[x]+")").join(" · ")+".";
      const score=document.createElement("span");score.className="perp-birth-score";score.textContent="Mức phù hợp theo tiêu chí lịch pháp đã chọn: "+(c.score>=5?"Tương đối thuận":c.score>=2?"Khá thuận":c.score>=0?"Trung tính":"Có yếu tố cần cân nhắc")+".";
