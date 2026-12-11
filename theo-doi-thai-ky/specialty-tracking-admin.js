@@ -35,11 +35,27 @@ const isAdmin = async () => {
 };
 const dateText = v => v ? new Date(v+"T12:00:00").toLocaleDateString("vi-VN") : "—";
 function upperName(value){return String(value??"").toLocaleUpperCase("vi-VN");}
+function isoDateToVi(value){
+ const m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(value||""));
+ return m?m[3]+"/"+m[2]+"/"+m[1]:(value||"");
+}
+function viDateToIso(value){
+ const raw=String(value||"").trim();if(!raw)return null;
+ const m=/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/.exec(raw);
+ if(!m)return null;
+ const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]),d=new Date(year,month-1,day,12);
+ if(year<1900||year>2100||d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return null;
+ return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+}
+function formatViDateInput(input){
+ const digits=String(input.value||"").replace(/\\D/g,"").slice(0,8);
+ input.value=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
+}
 function setFormValues(form,row,fields){
- fields.forEach(k=>{const el=form.elements.namedItem(k);if(el)el.value=(k==="patient_name"||k==="partner_name")?upperName(row?.[k]??""):(row?.[k]??"");});
+ fields.forEach(k=>{const el=form.elements.namedItem(k);if(el)el.value=k==="date_of_birth"?isoDateToVi(row?.[k]??""):(k==="patient_name"||k==="partner_name")?upperName(row?.[k]??""):(row?.[k]??"");});
 }
 function getFormValues(form,fields){
- const out={};fields.forEach(k=>{const el=form.elements.namedItem(k);if(el)out[k]=el.value.trim()===""?null:el.value.trim();});
+ const out={};fields.forEach(k=>{const el=form.elements.namedItem(k);if(el){const raw=el.value.trim();out[k]=raw===""?null:k==="date_of_birth"?viDateToIso(raw):raw;}});
  return out;
 }
 function infoGrid(target,row,labels,fields){
@@ -388,6 +404,8 @@ function init(kind){
   detailHead.append(back);
  }
  if(kind==="infertility"){
+  const dob=$(c.form).elements.namedItem("date_of_birth");
+  if(dob){dob.addEventListener("input",()=>formatViDateInput(dob));dob.addEventListener("blur",()=>{if(dob.value&&!viDateToIso(dob.value)){dob.setCustomValidity("Ngày sinh không hợp lệ. Nhập theo dd/mm/yyyy.");dob.reportValidity();}else dob.setCustomValidity("");});if(typeof window.initBsHungDateCalendar==="function")window.initBsHungDateCalendar("infertilityDateOfBirth");}
   const height=$(c.form).elements.namedItem("height_cm"),weight=$(c.form).elements.namedItem("current_weight_kg"),preview=$("infertilityBmiPreview");
   const updateBmi=()=>{
    const h=Number(height?.value),w=Number(weight?.value);
