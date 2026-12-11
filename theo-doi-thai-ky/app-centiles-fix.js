@@ -899,8 +899,18 @@ function dueDateIso(value){
  return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
 }
 function formatDateInput(el){
- const digits=el.value.split("").filter(ch=>ch>="0"&&ch<="9").join("").slice(0,8);
- el.value=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
+ const original=el.value;
+ const caret=typeof el.selectionStart==="number"?el.selectionStart:original.length;
+ const digitsBefore=(original.slice(0,caret).match(/[0-9]/g)||[]).length;
+ const digits=(original.match(/[0-9]/g)||[]).join("").slice(0,8);
+ const formatted=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
+ if(el.value!==formatted){
+  el.value=formatted;
+  let nextCaret=0,seen=0;
+  while(nextCaret<formatted.length&&seen<digitsBefore){if(/[0-9]/.test(formatted[nextCaret]))seen++;nextCaret++;}
+  if(digitsBefore>0&&digitsBefore<=digits.length&&formatted[nextCaret]==="/")nextCaret++;
+  try{el.setSelectionRange(nextCaret,nextCaret);}catch(_){}
+ }
 }
 function isoToDateVi(iso){return iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(0,4):"";}
 function initDateCalendar(inputId){
