@@ -911,8 +911,7 @@ document.addEventListener("DOMContentLoaded",function(){
   if(target==="weeklySchedule"){
    if(typeof window.showPatientArea==="function")window.showPatientArea("pregnancy",false);
    const card=document.querySelector("#pregnancyTracking .pregnancyFeatureCard.visits");
-   if(card&&!card.getAttribute("aria-expanded")==="true")card.click();
-   else if(card&&card.getAttribute("aria-expanded")!=="true")card.click();
+   if(card&&card.getAttribute("aria-expanded")!=="true")card.click();
    const section=document.getElementById("antenatalScheduleSection");
    const weeklyPanel=document.getElementById("weeklyPatientSchedulePanel");
    const reveal=()=>{
