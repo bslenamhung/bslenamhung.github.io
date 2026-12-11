@@ -10,9 +10,9 @@ const configs = {
   cancel:"infertilityCancel", list:"infertilityRecords", detail:"infertilityDetail",
   detailTitle:"infertilityDetailTitle", info:"infertilityDetailInfo", edit:"infertilityEdit",
   visitForm:"infertilityVisitForm", visitStatus:"infertilityVisitStatus", visitsList:"infertilityVisits",
-  fields:["patient_name","date_of_birth","height_cm","current_weight_kg","phone","address","partner_name","infertility_duration","infertility_type","menstrual_history","obstetric_history","medical_history","diagnosis","investigation_summary","treatment_plan","status","notes"],
+  fields:["patient_name","date_of_birth","blood_group","height_cm","current_weight_kg","phone","address","partner_name","infertility_duration","infertility_type","menstrual_history","obstetric_history","medical_history","diagnosis","investigation_summary","treatment_plan","status","notes"],
   visitFields:["visit_date","visit_type","diagnosis","investigations","treatment","follow_up_date","notes"],
-  labels:{patient_name:"Họ tên",date_of_birth:"Ngày sinh",height_cm:"Chiều cao hiện tại (cm)",current_weight_kg:"Cân nặng hiện tại (kg)",bmi:"Chỉ số BMI",phone:"Số điện thoại",address:"Địa chỉ",partner_name:"Chồng / bạn đời",infertility_duration:"Thời gian mong con / vô sinh",infertility_type:"Phân loại vô sinh",menstrual_history:"Tiền sử kinh nguyệt",obstetric_history:"Tiền sử sản khoa",medical_history:"Tiền sử bệnh",diagnosis:"Chẩn đoán",investigation_summary:"Xét nghiệm / siêu âm",treatment_plan:"Kế hoạch điều trị",status:"Trạng thái",notes:"Ghi chú"}
+  labels:{patient_name:"Họ tên",date_of_birth:"Ngày sinh",blood_group:"Nhóm máu",height_cm:"Chiều cao hiện tại (cm)",current_weight_kg:"Cân nặng hiện tại (kg)",bmi:"Chỉ số BMI",phone:"Số điện thoại",address:"Địa chỉ",partner_name:"Chồng / bạn đời",infertility_duration:"Thời gian mong con / vô sinh",infertility_type:"Phân loại vô sinh",menstrual_history:"Tiền sử kinh nguyệt",obstetric_history:"Tiền sử sản khoa",medical_history:"Tiền sử bệnh",diagnosis:"Chẩn đoán",investigation_summary:"Xét nghiệm / siêu âm",treatment_plan:"Kế hoạch điều trị",status:"Trạng thái",notes:"Ghi chú"}
  },
  gynecology: {
   table:"gynecology_patient_records", visits:"gynecology_patient_visits",
