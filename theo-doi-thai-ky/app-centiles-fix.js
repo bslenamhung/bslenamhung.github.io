@@ -877,7 +877,7 @@ $("newPatientName").addEventListener("input",()=>{const el=$("newPatientName");c
  if(value.length>4){ $("newPatientPara").value=""; toast("PARA chỉ được nhập đúng 4 chữ số. Vui lòng nhập lại."); }
 });
 const refreshScheduleButton=$("refreshWeeklySchedule");if(refreshScheduleButton)refreshScheduleButton.addEventListener("click",loadWeeklyClinicSchedule);
-initDateCalendar("newPatientDueDate"); initDateCalendar("scanDate"); initDateCalendar("followUpDate"); initDateCalendar("editPatientDueDate"); $("scanDate").value=isoToDateVi(todayLocal()); $("scanDate").addEventListener("change",refreshRecordGestation);
+initDateCalendar("newPatientDueDate"); initDateCalendar("newPatientBirthDate"); initDateCalendar("scanDate"); initDateCalendar("followUpDate"); initDateCalendar("editPatientDueDate"); $("scanDate").value=isoToDateVi(todayLocal()); $("scanDate").addEventListener("change",refreshRecordGestation);
 
 const newPasswordInput=$("newPassword"),toggleNewPassword=$("toggleNewPassword");
 if(newPasswordInput&&toggleNewPassword)toggleNewPassword.addEventListener("click",()=>{const showing=newPasswordInput.type==="text";newPasswordInput.type=showing?"password":"text";toggleNewPassword.textContent=showing?"Hiện":"Ẩn";toggleNewPassword.setAttribute("aria-label",showing?"Hiện mật khẩu khởi tạo":"Ẩn mật khẩu khởi tạo");$("newPasswordHint").textContent=showing?"Mật khẩu đang được ẩn. Bấm Hiện để kiểm tra nội dung.":"Mật khẩu đang hiển thị để kiểm tra trước khi tạo tài khoản.";});
@@ -888,6 +888,15 @@ $("createPatientForm").addEventListener("submit", async e => {
   const phone = $("newPatientPhone").value.trim(), address = $("newPatientAddress").value.trim().toLocaleUpperCase("vi-VN");
   const para=$("newPatientPara").value.trim(), blood_group=$("newPatientBloodGroup").value||null, medical_history=$("newPatientHistory").value.trim(), preWeightRaw=$("newPatientPreWeight").value.trim(), heightRaw=$("newPatientHeight").value.trim(), pre_pregnancy_weight_kg=preWeightRaw===""?null:Number(preWeightRaw), height_cm=heightRaw===""?null:Number(heightRaw), ultrasound_abnormalities=$("newPatientUltrasoundAbnormalities").value.trim(), due_date=dueDateIso($("newPatientDueDate").value);
   const newGa=due_date?gestationAt(due_date,todayLocal()):null;
+  const babyBirthRaw=$("newPatientBirthDate").value.trim(),babyBirthDate=babyBirthRaw?dueDateIso(babyBirthRaw):null,babySex=$("newPatientBabySex").value||null;
+  const babyWeightRaw=$("newPatientBirthWeight").value.trim(),babyLengthRaw=$("newPatientBirthLength").value.trim(),babyWeight=babyWeightRaw===""?null:Number(babyWeightRaw),babyLength=babyLengthRaw===""?null:Number(babyLengthRaw);
+  const hasBabyInfo=!!(babyBirthRaw||babySex||babyWeightRaw||babyLengthRaw);
+  if(hasBabyInfo&&!babyBirthDate){fail("createMessage","Khi nhập thông tin em bé, vui lòng nhập Ngày sinh em bé hợp lệ theo dd/mm/yyyy.");return;}
+  if(hasBabyInfo&&!babySex){fail("createMessage","Vui lòng chọn giới tính em bé để tạo hồ sơ theo dõi sau sinh.");return;}
+  if(babyBirthDate&&babyBirthDate>todayLocal()){fail("createMessage","Ngày sinh em bé không thể ở tương lai.");return;}
+  if(babyBirthDate&&date_of_birth&&babyBirthDate<date_of_birth){fail("createMessage","Ngày sinh em bé không thể trước ngày sinh của mẹ.");return;}
+  if(babyWeightRaw!==""&&(!Number.isFinite(babyWeight)||babyWeight<300||babyWeight>8000)){fail("createMessage","Cân nặng lúc sinh phải từ 300 đến 8000 gram.");return;}
+  if(babyLengthRaw!==""&&(!Number.isFinite(babyLength)||babyLength<20||babyLength>70)){fail("createMessage","Chiều cao lúc sinh phải từ 20 đến 70 cm.");return;}
   if($("newPatientDueDate").value.trim()&&!due_date){fail("createMessage","Ngày dự sinh không hợp lệ. Hãy nhập đúng dạng dd/mm/yyyy hoặc để trống nếu chưa có.");return;}
   if(due_date&&(!newGa||newGa.invalid)){fail("createMessage","Ngày dự sinh không hợp lệ. Kiểm tra ngày nhập và tuổi thai trong khoảng 0–42 tuần.");return;}
   if(dobRaw&&!date_of_birth){fail("createMessage","Ngày sinh không hợp lệ. Vui lòng nhập theo dd/mm/yyyy.");return;} if(date_of_birth&&date_of_birth>todayLocal()){fail("createMessage","Ngày sinh không thể ở tương lai.");return;}
@@ -912,6 +921,14 @@ $("createPatientForm").addEventListener("submit", async e => {
   if (createdProfileLookupError || !createdProfile) { fail("createMessage", "Tài khoản đã tạo, nhưng chưa xác minh được hồ sơ để lưu các thông tin bổ sung. Hãy chọn bệnh nhân và cập nhật lại hồ sơ."); return; }
   const { error: extraProfileError } = await db.from("profiles").update({ blood_group, pre_pregnancy_weight_kg, height_cm, ultrasound_abnormalities: ultrasound_abnormalities || null }).eq("user_id", createdProfile.user_id);
   if (extraProfileError) { fail("createMessage", "Tài khoản đã tạo, nhưng 3 thông tin bổ sung chưa lưu được. Hãy chọn bệnh nhân vừa tạo, nhập lại các trường này trong phần Sửa / cập nhật hồ sơ. Lỗi: " + extraProfileError.message); return; }
+  if(hasBabyInfo){
+    const nowIso=new Date().toISOString();
+    const birthPayload={patient_user_id:createdProfile.user_id,birth_date:babyBirthDate,sex:babySex,birth_weight_g:babyWeight,birth_length_cm:babyLength,status:"confirmed",source:"doctor",confirmed_by:user.id,confirmed_at:nowIso,updated_at:nowIso};
+    const {error:birthProfileError}=await db.from("patient_postpartum_profiles").upsert(birthPayload,{onConflict:"patient_user_id"});
+    if(birthProfileError){fail("createMessage","Tài khoản mẹ đã tạo, nhưng chưa lưu được hồ sơ em bé: "+birthProfileError.message+". Vui lòng mở Theo dõi sau sinh để cập nhật lại.");return;}
+    const {error:followupError}=await db.from("patient_due_date_followups").upsert({patient_user_id:createdProfile.user_id,birth_status:"delivered",actual_birth_date:babyBirthDate,updated_by:user.id,updated_at:nowIso},{onConflict:"patient_user_id"});
+    if(followupError){fail("createMessage","Đã lưu hồ sơ em bé nhưng chưa chuyển trạng thái thai kỳ: "+followupError.message+". Vui lòng kiểm tra mục theo dõi sản khoa.");return;}
+  }
   const registrationRequestId=$("registrationRequestId")?.value;
   if(registrationRequestId){
     const {error:reviewError}=await db.from("patient_registration_requests").delete().eq("id",registrationRequestId).eq("status","pending");
@@ -919,7 +936,7 @@ $("createPatientForm").addEventListener("submit", async e => {
     $("registrationRequestId").value="";
     await loadRegistrationRequests();
   }
-  fail("createMessage", "Đã tạo tài khoản " + username + ". Tuổi thai hôm nay: " + gestationText(newGa) + ". Hãy trao mật khẩu riêng cho bệnh nhân.");
+  fail("createMessage", "Đã tạo tài khoản " + username + ". "+(hasBabyInfo?"Hồ sơ em bé đã được chuyển sang Theo dõi sau sinh. ":"Tuổi thai hôm nay: " + gestationText(newGa) + ". ")+"Hãy trao mật khẩu riêng cho bệnh nhân.");
   $("createPatientForm").reset(); $("newPatientGestation").textContent="Nhập ngày dự sinh để tự tính tuổi thai."; await loadPatients();
 });
 async function deleteFetalRecord(r) {
