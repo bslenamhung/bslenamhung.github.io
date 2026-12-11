@@ -476,7 +476,51 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   </section>
   </div>
 
-  <div id="perpetualCalendar" class="perp-calendar-redesign" hidden>
+  <style id="perp-calendar-user-reference-override">
+/* Giao diện lịch tháng theo ảnh tham chiếu của người dùng */
+#perpetualCalendar .perp-calendar-order-title{display:none!important}
+#perpetualCalendar .perp-layout{display:block!important;margin:0!important}
+#perpetualCalendar .perp-card{
+ box-sizing:border-box!important;width:100%!important;padding:12px!important;
+ border:1px solid #eadde4!important;border-radius:20px!important;
+ background:#fff!important;overflow:hidden
+}
+#perpetualCalendar .perp-monthbar{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;margin:0 0 12px!important;padding:12px 10px!important;
+ min-height:64px!important;border:0!important;border-radius:14px!important;
+ background:#fbf0f5!important;color:#8c315a!important
+}
+#perpetualCalendar .perp-monthbar strong{font-size:19px!important;color:#8c315a!important;text-align:center}
+#perpetualCalendar .perp-monthbar button{
+ width:38px!important;height:38px!important;border:0!important;border-radius:50%!important;
+ background:transparent!important;color:#8c315a!important;font-size:30px!important;line-height:1
+}
+#perpetualCalendar .perp-weekdays{
+ display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important;
+ padding:10px 0!important;border-radius:10px!important;background:#fcf5f8!important;
+ color:#633d50!important;font-size:12px!important;font-weight:800!important;white-space:nowrap
+}
+#perpetualCalendar .perp-days{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px 1px!important;margin-top:7px!important}
+#perpetualCalendar .perp-day{
+ position:relative!important;box-sizing:border-box!important;min-width:0!important;min-height:67px!important;
+ padding:6px 1px!important;border:0!important;border-radius:10px!important;background:#fff!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important
+}
+#perpetualCalendar .perp-day strong{font-size:clamp(17px,4.8vw,23px)!important;font-weight:650!important;color:#211b20}
+#perpetualCalendar .perp-day small{font-size:clamp(10px,3vw,13px)!important;color:#786d75!important}
+#perpetualCalendar .perp-day.sun strong{color:#c52e35!important}
+#perpetualCalendar .perp-day.selected{
+ background:#b74678!important;color:#fff!important;outline:0!important;box-shadow:none!important
+}
+#perpetualCalendar .perp-day.selected strong,#perpetualCalendar .perp-day.selected small{color:#fff!important}
+#perpetualCalendar .perp-day.today:not(.selected){outline:1px solid #b74678!important;outline-offset:-2px}
+#perpetualCalendar .perp-day .perp-mark{position:absolute!important;right:5px!important;bottom:7px!important;width:6px!important;height:6px!important;border-radius:50%!important}
+#perpetualCalendar .perp-day .perp-personal-mark{position:absolute!important;left:5px!important;bottom:7px!important;width:6px!important;height:6px!important;border-radius:50%!important}
+#perpetualCalendar .perp-legend{font-size:11px!important;line-height:1.7!important;margin:8px 2px 0!important;color:#776b73!important}
+#perpetualCalendar .perp-today-summary{margin-top:14px!important}
+</style>
+<div id="perpetualCalendar" class="perp-calendar-redesign" hidden>
    <div class="perp-head"><div><h2>Lịch vạn niên</h2><p>Lịch âm dương và tra cứu ngày theo lịch pháp truyền thống</p></div></div>
    <h3 class="perp-calendar-order-title">Lịch ngày tháng năm vạn niên</h3>
    <div class="perp-layout"><section class="perp-card">
