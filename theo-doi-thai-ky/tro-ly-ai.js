@@ -61,7 +61,7 @@ async function openConversation(id){
  $("conversationMessages").scrollTop=$("conversationMessages").scrollHeight;
  if(isAdmin)await loadAdminThreads();else await loadPatientThreads();
 }
-$("backToPortal").addEventListener("click",()=>{window.location.href="index.html";});
+$("backToPortal").addEventListener("click",()=>{window.location.href=new URLSearchParams(location.search).get("embed")==="patient"?"../ung-dung-benh-nhan/?embedded=1":"index.html";});
 $("refreshThreads").addEventListener("click",()=>isAdmin?loadAdminThreads():loadPatientThreads());
 $("newChat").addEventListener("click",()=>{
  if(isAdmin)return;activeId=null;$("conversationTitle").textContent="Câu hỏi mới";$("conversationMeta").textContent="Câu hỏi sẽ được lưu riêng trong tài khoản của bạn.";
