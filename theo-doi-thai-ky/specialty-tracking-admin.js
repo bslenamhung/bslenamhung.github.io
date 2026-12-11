@@ -99,6 +99,7 @@ async function openRecord(kind,id){
  infoGrid($(c.info),row,c.labels,c.fields);
  $(c.visitForm).reset();$(c.visitForm).elements.visit_date.value=today;
  await loadVisits(kind,id);
+ if(kind==="infertility"){const date=$("infertilityTestDate");if(date)date.value=today;await loadInfertilityTests();}
  $(c.detail).scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function loadVisits(kind,id){
@@ -157,6 +158,90 @@ async function saveRecord(kind,event){
  s.editingId=null;form.reset();form.hidden=true;const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=false;$(c.title).textContent=kind==="infertility"?"Tạo hồ sơ vô sinh mới":"Tạo hồ sơ phụ khoa mới";
  status.textContent="Đã lưu hồ sơ "+data.record_code+"."+(createdUsername?" Tên đăng nhập: "+createdUsername+". Mật khẩu đã thiết lập theo thông tin vừa nhập.":"")+bodyMetricsWarning;
  await loadRows(kind);await openRecord(kind,data.id);
+}
+
+
+function infertilityFileMime(file){
+ const allowed=new Set(["image/jpeg","image/png","image/webp","application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document"]);
+ if(allowed.has(file.type))return file.type;
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ return ({jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})[ext]||"";
+}
+async function loadInfertilityTests(){
+ const s=state.infertility,row=s.selected,target=$("infertilityTestHistory");
+ if(!row||!target)return;
+ target.replaceChildren();
+ if(!row.patient_user_id){const p=document.createElement("p");p.className="muted";p.textContent="Hồ sơ này chưa liên kết tài khoản bệnh nhân nên chưa thể lưu phiếu xét nghiệm vào cổng bệnh nhân.";target.append(p);return;}
+ const {data:tests,error}=await db.from("patient_test_records").select("id,test_date,test_name,result,unit,reference_range,note").eq("patient_user_id",row.patient_user_id).order("test_date",{ascending:false});
+ if(error){const p=document.createElement("p");p.textContent="Không tải được lịch sử xét nghiệm.";target.append(p);console.error(error);return;}
+ if(!tests?.length){const p=document.createElement("p");p.className="muted";p.textContent="Chưa có xét nghiệm được cập nhật.";target.append(p);return;}
+ const ids=tests.map(t=>t.id);
+ const {data:attachments,error:attachmentError}=await db.from("patient_test_attachments").select("id,test_record_id,storage_path,file_name,mime_type,size_bytes").in("test_record_id",ids);
+ if(attachmentError)console.error("Không tải được tệp xét nghiệm:",attachmentError);
+ const files=attachments||[];
+ for(const t of tests){
+  const line=document.createElement("article");line.className="infertilityTestLine";
+  const details=document.createElement("div");details.className="infertilityTestDetails";
+  const heading=document.createElement("strong");heading.textContent=dateText(t.test_date)+" · "+(t.test_name||"Phiếu xét nghiệm");details.append(heading);
+  if(t.result||t.note){const p=document.createElement("p");p.textContent=[t.result,t.note].filter(Boolean).join(" · ");details.append(p);}
+  const links=document.createElement("div");links.className="infertilityTestFileLinks";
+  for(const f of files.filter(x=>x.test_record_id===t.id)){
+   const {data:signed,error:signedError}=await db.storage.from("patient-lab-files").createSignedUrl(f.storage_path,3600);
+   if(signedError||!signed?.signedUrl){console.error("Không tạo được liên kết tệp xét nghiệm:",signedError);continue;}
+   if(f.mime_type.startsWith("image/")){const img=document.createElement("img");img.src=signed.signedUrl;img.alt="Phiếu xét nghiệm "+t.test_name;img.loading="lazy";details.append(img);}
+   if(f.mime_type==="application/pdf"){const frame=document.createElement("iframe");frame.src=signed.signedUrl;frame.title="Phiếu xét nghiệm "+t.test_name;details.append(frame);}
+   const a=document.createElement("a");a.href=signed.signedUrl;a.target="_blank";a.rel="noopener";a.textContent="Mở "+f.file_name;links.append(a);
+  }
+  if(links.childNodes.length)details.append(links);
+  const del=document.createElement("button");del.type="button";del.className="dangerButton";del.textContent="Xóa";
+  del.addEventListener("click",async()=>{
+   if(!window.confirm("Xóa xét nghiệm "+(t.test_name||"này")+" ngày "+dateText(t.test_date)+" và tệp đính kèm? Thao tác không thể hoàn tác."))return;
+   del.disabled=true;del.textContent="Đang xóa…";
+   try{
+    const related=files.filter(x=>x.test_record_id===t.id);
+    if(related.length){
+     const {error:removeError}=await db.storage.from("patient-lab-files").remove(related.map(x=>x.storage_path));if(removeError)throw removeError;
+     const {error:metaError}=await db.from("patient_test_attachments").delete().eq("test_record_id",t.id).eq("patient_user_id",row.patient_user_id);if(metaError)throw metaError;
+    }
+    const {error:recordError}=await db.from("patient_test_records").delete().eq("id",t.id).eq("patient_user_id",row.patient_user_id);if(recordError)throw recordError;
+    await loadInfertilityTests();
+   }catch(err){console.error("Không xóa được xét nghiệm vô sinh:",err);alert("Chưa xóa được xét nghiệm: "+(err?.message||"Lỗi không xác định"));del.disabled=false;del.textContent="Xóa";}
+  });
+  line.append(details,del);target.append(line);
+ }
+}
+async function uploadInfertilityTest(event){
+ event.preventDefault();
+ const row=state.infertility.selected,status=$("infertilityTestStatus"),form=$("infertilityTestForm"),file=$("infertilityTestFile")?.files?.[0];
+ if(!row?.patient_user_id){status.textContent="Hồ sơ chưa liên kết tài khoản bệnh nhân.";return;}
+ if(!await isAdmin()){status.textContent="Phiên quản trị không hợp lệ.";return;}
+ const date=$("infertilityTestDate").value,name=$("infertilityTestName").value.trim();
+ if(!date||!name||!file){status.textContent="Vui lòng nhập ngày xét nghiệm, tên xét nghiệm và chọn tệp.";return;}
+ const mime=infertilityFileMime(file);
+ if(!mime){status.textContent="Định dạng không được hỗ trợ. Chọn JPG, PNG, WEBP, PDF, DOC hoặc DOCX.";return;}
+ if(file.size<1||file.size>10*1024*1024){status.textContent="Tệp phải lớn hơn 0 và không vượt quá 10 MB.";return;}
+ const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Đang tải lên…";status.textContent="";
+ let testId=null,storagePath=null;
+ try{
+  const {data:auth}=await db.auth.getUser();
+  const {data:test,error:testError}=await db.from("patient_test_records").insert({patient_user_id:row.patient_user_id,created_by:auth.user.id,test_date:date,test_name:name}).select("id").single();
+  if(testError||!test)throw new Error("Không tạo được bản ghi xét nghiệm: "+(testError?.message||"Lỗi không xác định"));
+  testId=test.id;
+  const safeName=file.name.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"phieu-xet-nghiem";
+  storagePath=row.patient_user_id+"/"+test.id+"/"+crypto.randomUUID()+"_"+safeName;
+  const {error:uploadError}=await db.storage.from("patient-lab-files").upload(storagePath,file,{contentType:mime,upsert:false});
+  if(uploadError)throw new Error("Không tải được tệp lên: "+uploadError.message);
+  const {error:metaError}=await db.from("patient_test_attachments").insert({test_record_id:test.id,patient_user_id:row.patient_user_id,created_by:auth.user.id,storage_path:storagePath,file_name:file.name,mime_type:mime,size_bytes:file.size});
+  if(metaError)throw new Error("Không lưu được thông tin tệp: "+metaError.message);
+  form.reset();$("infertilityTestDate").value=today;
+  status.textContent="Đã thêm xét nghiệm vào hồ sơ bệnh nhân.";
+  await loadInfertilityTests();
+ }catch(err){
+  console.error("Thêm xét nghiệm vô sinh thất bại:",err);
+  if(storagePath){const {error:cleanup}=await db.storage.from("patient-lab-files").remove([storagePath]);if(cleanup)console.error(cleanup);}
+  if(testId){const {error:cleanup}=await db.from("patient_test_records").delete().eq("id",testId).eq("patient_user_id",row.patient_user_id);if(cleanup)console.error(cleanup);}
+  status.textContent=err?.message||"Không thể thêm xét nghiệm. Vui lòng thử lại.";
+ }finally{button.disabled=false;button.textContent="＋ Thêm xét nghiệm";}
 }
 
 async function convertInfertilityToPregnancy(){
@@ -239,6 +324,7 @@ function init(kind){
  $(c.form).addEventListener("submit",e=>saveRecord(kind,e));
  $(c.edit).addEventListener("click",()=>{if(!s.selected)return;s.editingId=s.selected.id;setFormValues($(c.form),s.selected,c.fields);const loginFields=$(kind==="infertility"?"infertilityLoginFields":"gynecologyLoginFields");if(loginFields)loginFields.hidden=true;const usernameId=kind==="infertility"?"infertilityUsername":"gynecologyUsername",passwordId=kind==="infertility"?"infertilityPassword":"gynecologyPassword";[usernameId,passwordId].forEach(id=>{const el=$(id);if(el){el.required=false;el.value="";}});$(c.title).textContent="Cập nhật hồ sơ "+s.selected.record_code;$(c.form).hidden=false;$(c.form).scrollIntoView({behavior:"smooth",block:"start"});});
  if(kind==="infertility")$("infertilityConvertPregnancy")?.addEventListener("click",convertInfertilityToPregnancy);
+ if(kind==="infertility")$("infertilityTestForm")?.addEventListener("submit",uploadInfertilityTest);
  $(c.visitForm).addEventListener("submit",e=>saveVisit(kind,e));
 }
 ["togglePregnancyAdmin","toggleObstetricTracking","togglePostpartumAdmin","toggleRegistrationApproval"].forEach(id=>$(id)?.addEventListener("click",()=>{["infertilityAdminPanel","gynecologyAdminPanel"].forEach(panelId=>{const panel=$(panelId);if(panel)panel.hidden=true;});}));
