@@ -460,7 +460,8 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
  <section id="digitalCategoryDetail" hidden class="digitalCategoryDetail">
   <button type="button" id="digitalBackBtn" class="digitalBackBtn">← Nho y lý số</button>
   <div id="digitalGenericDetail"><h2 id="digitalDetailTitle"></h2><p id="digitalDetailDescription"></p><p class="digitalNotice">Các công cụ tra cứu sẽ được bổ sung theo từng giai đoạn, có ghi rõ phương pháp tính và nguồn tham khảo.</p></div>
-  <div id="digitalBirthRef" hidden>
+  <style id="hide-birth-reference-summary">#patientDigitalPanel #digitalBirthRef>p:first-of-type,#patientDigitalPanel #digitalBirthRef>.digitalNotice,#patientDigitalPanel #digitalBirthRef>p:nth-of-type(2),#patientDigitalPanel #digitalBirthRef>#perpPersonalAge{display:none!important}</style>
+<div id="digitalBirthRef" hidden>
    <h2>Tham khảo ngày sinh</h2>
    <p>Thông tin ngày sinh dương lịch đang lưu trong hồ sơ tài khoản:</p>
    <div class="digitalNotice"><strong id="digitalBirthDate">Chưa có ngày sinh trong hồ sơ</strong><p id="digitalBirthRefNote" style="margin:7px 0 0">Bạn có thể cập nhật ngày sinh tại mục Cá nhân để xem đối chiếu Can Chi và ngày hợp tuổi.</p></div>
