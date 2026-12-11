@@ -623,6 +623,7 @@ document.addEventListener("DOMContentLoaded",function(){
  if(!nav||!tracking||!postpartum||!frame||!menstrual||!gynecology)return;
  const links=[...nav.querySelectorAll(".patientAreaSwitchLink")];
  function showArea(key,scroll=true){
+   window.showPatientArea=showArea;
    tracking.hidden=key!=="pregnancy";
    postpartum.hidden=key!=="postpartum";
    menstrual.hidden=key!=="menstrual";
@@ -908,8 +909,10 @@ document.addEventListener("DOMContentLoaded",function(){
    const t=d||document.getElementById("patientName");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;
   }
   if(target==="weeklySchedule"){
+   if(typeof window.showPatientArea==="function")window.showPatientArea("pregnancy",false);
    const card=document.querySelector("#pregnancyTracking .pregnancyFeatureCard.visits");
-   if(card)card.click();
+   if(card&&!card.getAttribute("aria-expanded")==="true")card.click();
+   else if(card&&card.getAttribute("aria-expanded")!=="true")card.click();
    const section=document.getElementById("antenatalScheduleSection");
    const weeklyPanel=document.getElementById("weeklyPatientSchedulePanel");
    const reveal=()=>{
