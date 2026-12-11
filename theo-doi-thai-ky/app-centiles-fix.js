@@ -482,6 +482,7 @@ window.addEventListener("patient-open-personal",async()=>{
   const g=due?gestationAt(due,todayLocal()):null;
   if(due&&g&&!g.invalid&&g.weeks>=1&&g.weeks<=42){
    view.classList.add("patient-personal-pregnancy");
+   const tracking=document.getElementById("pregnancyTracking");if(tracking)tracking.hidden=false;
    pregnancyPanel.hidden=false;
    await Promise.all([loadPregnancyRecords(),loadPatientTests()]);
   }else{
