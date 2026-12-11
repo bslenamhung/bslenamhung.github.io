@@ -97,7 +97,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView.patient-ai-mode #patientAiPanel{display:block!important;position:fixed;z-index:900;inset:0 0 calc(74px + env(safe-area-inset-bottom)) 0;background:#fff}
 #patientView.patient-ai-mode #patientBottomNav{display:grid!important}
 
-#patientBottomNav.patientBottomNav{grid-template-columns:repeat(6,minmax(0,1fr))}
+#patientBottomNav.patientBottomNav{grid-template-columns:repeat(5,minmax(0,1fr))}
 #patientBottomNav.patientBottomNav{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-right));background:rgba(255,255,255,.97);border-top:1px solid #eadfe8;box-shadow:0 -5px 20px rgba(75,40,60,.07);backdrop-filter:blur(12px)}
 #patientBottomNav button{border:0;background:transparent;color:#887d88;border-radius:16px;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;font:inherit;cursor:pointer}
 #patientBottomNav button>span{font-size:21px;line-height:1.2}
@@ -322,7 +322,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 <nav id="patientBottomNav" class="patientBottomNav" aria-label="Điều hướng chính">
  <button type="button" class="active" data-target="home"><span>⌂</span><small>Trang chủ</small></button>
  <button type="button" data-target="knowledge"><span>📚</span><small>Kiến thức</small></button>
- <button type="button" data-target="assistant"><span>🤖</span><small>Trợ lý AI</small></button>
+ <button type="button" data-target="weeklySchedule"><span>🗓️</span><small>Lịch khám tuần này</small></button>
  <button type="button" data-target="digital"><span>🗂️</span><small>Nho y lý số</small></button>
  <button type="button" data-target="profile"><span>👤</span><small>Cá nhân</small></button>
  <button type="button" data-target="weeklySchedule"><span>🗓️</span><small>Lịch khám tuần này</small></button>
