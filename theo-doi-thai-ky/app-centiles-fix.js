@@ -958,10 +958,18 @@ function initDateCalendar(inputId){
  window.addEventListener("resize",()=>{if(!popup.hidden)placeCalendar();});
  window.addEventListener("scroll",()=>{if(!popup.hidden)placeCalendar();},true);
  input.addEventListener("input",()=>{
+  // On iOS numeric keyboards, do not insert separators while the user is
+  // entering an infertility DOB: Safari can reposition the caret and truncate
+  // the year. Keep digits during typing; format only after blur.
+  if(inputId==="infertilityDateOfBirth"){
+   if(input.value.includes("/")) return;
+   const digits=(input.value.match(/[0-9]/g)||[]).join("").slice(0,8);
+   if(input.value!==digits){input.value=digits;try{input.setSelectionRange(digits.length,digits.length);}catch(_){}}
+   return;
+  }
   formatDateInput(input);
-  if(inputId==="registrationDateOfBirth"||inputId==="registrationDueDate"||inputId==="infertilityDateOfBirth"||inputId==="infertilityVisitDate"){
+  if(inputId==="registrationDateOfBirth"||inputId==="registrationDueDate"||inputId==="infertilityVisitDate"){
    if(input.value.length===10&&!dueDateIso(input.value)){
-    input.value="";
     toast(inputId==="registrationDueDate"?"Ngày dự sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.":inputId==="infertilityVisitDate"?"Ngày khám không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.":"Ngày sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");
    }
   }else if(inputId==="newPatientDueDate"){
@@ -974,6 +982,14 @@ function initDateCalendar(inputId){
   }
  });
  input.addEventListener("blur",()=>{
+  if(inputId==="infertilityDateOfBirth"){
+   const digits=(input.value.match(/[0-9]/g)||[]).join("");
+   if(digits.length===8){
+    const formatted=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
+    input.value=formatted;
+    if(!dueDateIso(formatted))toast("Ngày sinh không hợp lệ. Vui lòng kiểm tra ngày/tháng/năm.");
+   }else if(digits.length>0){toast("Vui lòng nhập đủ 8 chữ số theo thứ tự ngày, tháng, năm.");}
+  }
   if((inputId==="registrationDateOfBirth"||inputId==="registrationDueDate")&&input.value&&!dueDateIso(input.value)){
    input.value="";
    toast(inputId==="registrationDateOfBirth"?"Ngày sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.":"Ngày dự sinh không hợp lệ. Vui lòng nhập lại theo dd/mm/yyyy.");
