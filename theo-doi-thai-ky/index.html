@@ -667,7 +667,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
  });
 })();
-</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-digital-grid-birth-reference-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
+</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-digital-home-reset-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
@@ -1046,7 +1046,13 @@ document.addEventListener("DOMContentLoaded",function(){
    const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode");
    if(view)view.classList.add("patient-digital-mode");
    const digital=document.getElementById("patientDigitalPanel");if(digital)digital.hidden=false;
+   const grid=document.getElementById("digitalGrid");if(grid)grid.hidden=false;
    const detail=document.getElementById("digitalCategoryDetail");if(detail)detail.hidden=true;
+   const generic=document.getElementById("digitalGenericDetail");if(generic)generic.hidden=true;
+   const birth=document.getElementById("digitalBirthRef");if(birth)birth.hidden=true;
+   const calendar=document.getElementById("perpetualCalendar");if(calendar)calendar.hidden=true;
+   const tools=document.querySelector("#perpetualCalendar .perp-tools");if(tools)tools.hidden=false;
+   const toolPanel=document.getElementById("perpToolPanel");if(toolPanel){toolPanel.hidden=true;toolPanel.innerHTML="";}
    window.scrollTo({top:0,behavior:"smooth"});return;
   }
   if(target==="weeklySchedule"){
