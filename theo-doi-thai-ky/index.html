@@ -310,6 +310,17 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 
  <div class="head"><div><span class="eyebrow">HỒ SƠ CÁ NHÂN</span><h1>Xin chào, <span id="patientName"></span></h1></div><button class="secondary logout" onclick="event.stopImmediatePropagation();try{localStorage.removeItem('sb-ckwhjyzomppsdplnkdeq-auth-token');localStorage.removeItem('sb-ckwhjyzomppsdplnkdeq-auth-token-code-verifier')}catch(e){}window.location.replace('index.html?refresh=logoutdirect20261011')">Đăng xuất</button></div>
  <details id="patientProfileDisclosure" class="panel patientProfileDisclosure"><summary><span class="profileDisclosureTitle">Thông tin hồ sơ của tôi</span><span class="profileDisclosureGestation">Tuổi thai hôm nay: <strong id="patientProfileGestationCompact">Chưa cập nhật</strong></span><span class="profileDisclosureHint">Bấm để xem chi tiết hồ sơ</span></summary><section class="patientProfileDetails"><h2>Chi tiết hồ sơ của tôi</h2><div class="profileGrid"><div><small>Họ và tên</small><strong id="patientProfileName">—</strong></div><div><small>Ngày sinh</small><strong id="patientProfileDob">Chưa cập nhật</strong></div><div><small>Tên đăng nhập</small><strong id="patientProfileUsername">—</strong></div><div><small>Số điện thoại</small><strong id="patientProfilePhone">Chưa cập nhật</strong></div><div><small>Địa chỉ</small><strong id="patientProfileAddress">Chưa cập nhật</strong></div><div><small>PARA</small><strong id="patientProfilePara">Chưa cập nhật</strong></div><div><small>Nhóm máu</small><strong id="patientProfileBloodGroup">Chưa cập nhật</strong></div><div><small>Tiền sử bệnh</small><strong id="patientProfileHistory">Chưa cập nhật</strong></div><div><small>Cân nặng trước mang thai</small><strong id="patientProfilePreWeight">Chưa cập nhật</strong></div><div><small>Chiều cao</small><strong id="patientProfileHeight">Chưa cập nhật</strong></div><div><small>BMI trước mang thai</small><strong id="patientProfileBMI">Chưa đủ dữ liệu</strong></div><div><small>Chú ý thai kỳ lần này</small><strong id="patientProfileUltrasoundAbnormalities">Chưa cập nhật</strong></div><div><small>Ngày dự sinh</small><strong id="patientProfileDueDate">Chưa cập nhật</strong></div><div><small>Tuổi thai hôm nay</small><strong id="patientProfileGestation">Chưa cập nhật</strong></div></div><p class="note">Nếu thông tin chưa đúng, vui lòng liên hệ phòng khám để được cập nhật.</p></section></details>
+<section id="patientBodyMetricsPanel" class="panel patientBodyMetricsPanel">
+ <div class="head"><div><span class="eyebrow">THEO DÕI THỂ TRẠNG</span><h2>Chiều cao, cân nặng và BMI</h2><p class="muted">Nhập chiều cao và cân nặng hiện tại để hệ thống tự tính chỉ số BMI. Dữ liệu được lưu riêng trong tài khoản của bạn.</p></div></div>
+ <form id="patientBodyMetricsForm" class="patientBodyMetricsForm">
+  <label>Chiều cao (cm)<input id="patientHeightCm" type="number" min="80" max="230" step="0.1" inputmode="decimal" placeholder="Ví dụ: 160"></label>
+  <label>Cân nặng hiện tại (kg)<input id="patientCurrentWeightKg" type="number" min="20" max="300" step="0.1" inputmode="decimal" placeholder="Ví dụ: 55"></label>
+  <div class="patientBodyBmiResult"><small>Chỉ số BMI hiện tại</small><strong id="patientCurrentBMI">Chưa đủ dữ liệu</strong><span id="patientCurrentBMICategory">Nhập chiều cao và cân nặng để tính BMI</span></div>
+  <button id="savePatientBodyMetrics" class="primary" type="submit">Lưu thông tin thể trạng</button>
+ </form>
+ <p id="patientBodyMetricsMessage" class="message" role="status"></p>
+ <p class="note">BMI = cân nặng (kg) / [chiều cao (m)]². Phân loại hiển thị theo ngưỡng tham khảo dành cho người trưởng thành châu Á; BMI chỉ là chỉ số sàng lọc, không thay thế đánh giá y khoa.</p>
+</section>
 <section id="patientPersonalExtra" hidden>
  <section id="patientPersonalPregnancy" hidden>
   <div id="patientPersonalPregnancyContent"></div>
@@ -788,7 +799,17 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
  });
 })();
-</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-date-picker-converter-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261211-infertility-login-account-v1"></script>
+</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><style>
+.patientBodyMetricsPanel{margin:14px 0}
+.patientBodyMetricsForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.patientBodyMetricsForm label{display:grid;gap:6px;font-size:14px;font-weight:650}
+.patientBodyMetricsForm input{width:100%;min-width:0;box-sizing:border-box;border:1px solid #e4d5df;border-radius:10px;padding:12px;font:inherit;background:#fff}
+.patientBodyBmiResult{grid-column:1/-1;display:grid;gap:4px;padding:14px;border-radius:12px;background:#fff3f8;border:1px solid #efd7e2}
+.patientBodyBmiResult small{color:#786b75}.patientBodyBmiResult strong{font-size:25px;color:#843651}.patientBodyBmiResult span{font-size:13px;color:#786b75}
+.patientBodyMetricsForm button{grid-column:1/-1}
+@media(max-width:560px){.patientBodyMetricsForm{grid-template-columns:1fr}}
+</style>
+<script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-patient-body-metrics-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261211-infertility-login-account-v1"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
