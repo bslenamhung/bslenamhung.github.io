@@ -137,6 +137,6 @@ async function logout(){await db.auth.signOut({scope:"local"});user=null;profile
 $("logoutBtn").addEventListener("click",logout);$("logoutInside").addEventListener("click",logout);
 try{const saved=localStorage.getItem("bshung-app-username");if(saved){$("username").value=saved;$("remember").checked=true;}}catch(_){}
 const session=await db.auth.getSession();if(session.data.session){user=session.data.session.user;try{if(user.app_metadata?.role==="admin")throw new Error("Tài khoản quản trị không sử dụng ứng dụng bệnh nhân.");await loadPatientData();showApp();}catch(e){console.error(e);await db.auth.signOut({scope:"local"});showLogin(e.message||"Không tải được hồ sơ.");}}
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA worker:",e)));
+if("serviceWorker" in navigator && new URLSearchParams(location.search).get("embedded")!=="1")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA worker:",e)));
 </script>
 </body></html>
