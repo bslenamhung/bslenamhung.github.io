@@ -675,7 +675,18 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   </div><div class="specialtyActions"><button class="primary" type="submit">Lưu hồ sơ</button><button id="infertilityCancel" class="secondary" type="button">Đóng</button></div>
  </form>
  <div id="infertilityRecords" class="specialtyRecordList"></div>
- <section id="infertilityDetail" class="specialtyDetail" hidden><div class="specialtyDetailHead"><h3 id="infertilityDetailTitle">Hồ sơ</h3><button id="infertilityConvertPregnancy" class="primary" type="button">Chuyển thành hồ sơ thai kỳ</button><button id="infertilityEdit" class="secondary" type="button">Sửa thông tin</button></div><div id="infertilityDetailInfo" class="specialtyInfo"></div><h3>Lịch sử các lần khám / điều trị</h3><form id="infertilityVisitForm" class="specialtyForm"><div class="specialtyFields"><label>Ngày khám *<input name="visit_date" type="date" required></label><label>Loại lần khám<input name="visit_type" maxlength="160" placeholder="Khám lần đầu / tái khám"></label><label>Chẩn đoán<textarea name="diagnosis" rows="2"></textarea></label><label>Xét nghiệm / kết quả<textarea name="investigations" rows="2"></textarea></label><label>Điều trị / xử trí<textarea name="treatment" rows="2"></textarea></label><label>Ngày tái khám<input name="follow_up_date" type="date"></label><label>Ghi chú<textarea name="notes" rows="2"></textarea></label></div><button class="primary" type="submit">＋ Lưu lần khám</button><p id="infertilityVisitStatus" class="message" role="status"></p></form><div id="infertilityVisits" class="specialtyVisitList"></div></section>
+ <section id="infertilityDetail" class="specialtyDetail" hidden><div class="specialtyDetailHead"><h3 id="infertilityDetailTitle">Hồ sơ</h3><button id="infertilityConvertPregnancy" class="primary" type="button">Chuyển thành hồ sơ thai kỳ</button><button id="infertilityEdit" class="secondary" type="button">Sửa thông tin</button></div><div id="infertilityDetailInfo" class="specialtyInfo"></div><h3>Lịch sử các lần khám / điều trị</h3><form id="infertilityVisitForm" class="specialtyForm"><div class="specialtyFields"><label>Ngày khám *<input name="visit_date" type="date" required></label><label>Loại lần khám<input name="visit_type" maxlength="160" placeholder="Khám lần đầu / tái khám"></label><label>Chẩn đoán<textarea name="diagnosis" rows="2"></textarea></label><label>Xét nghiệm / kết quả<textarea name="investigations" rows="2"></textarea></label><label>Điều trị / xử trí<textarea name="treatment" rows="2"></textarea></label><label>Ngày tái khám<input name="follow_up_date" type="date"></label><label>Ghi chú<textarea name="notes" rows="2"></textarea></label></div><button class="primary" type="submit">＋ Lưu lần khám</button><p id="infertilityVisitStatus" class="message" role="status"></p></form><div id="infertilityVisits" class="specialtyVisitList"></div>
+ <section class="infertilityTestsSection"><h3>Xét nghiệm và hồ sơ đính kèm</h3><p class="muted">Thêm phiếu xét nghiệm theo đúng ngày thực hiện. Tệp sẽ được lưu trong hồ sơ bệnh nhân và có thể xem lại khi mở hồ sơ.</p>
+  <form id="infertilityTestForm" class="specialtyForm infertilityTestForm">
+   <div class="specialtyFields">
+    <label>Ngày xét nghiệm *<input id="infertilityTestDate" name="test_date" type="date" required></label>
+    <label>Tên xét nghiệm / phiếu xét nghiệm *<input id="infertilityTestName" name="test_name" type="text" maxlength="180" required placeholder="Ví dụ: AMH, nội tiết, tinh dịch đồ, siêu âm…"></label>
+    <label class="fileField">Chọn ảnh hoặc tệp xét nghiệm *<input id="infertilityTestFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required><small>Hỗ trợ JPG, PNG, WEBP, PDF, DOC và DOCX; tối đa 10 MB mỗi tệp.</small></label>
+   </div>
+   <button class="primary" type="submit">＋ Thêm xét nghiệm</button><p id="infertilityTestStatus" class="message" role="status"></p>
+  </form>
+  <div id="infertilityTestHistory" class="history adminTestGallery"><p class="muted">Chưa có xét nghiệm được cập nhật.</p></div>
+ </section></section>
 </section>
 <section id="gynecologyAdminPanel" class="panel adminExpandablePanel" hidden>
  <div class="head"><div><span class="eyebrow">HỒ SƠ RIÊNG · PHỤ KHOA</span><h2>Theo dõi bệnh nhân phụ khoa</h2><p class="muted">Hồ sơ khám phụ khoa và lịch sử điều trị độc lập, chỉ dành cho bác sĩ quản trị.</p></div></div>
@@ -690,6 +701,21 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
  <section id="gynecologyDetail" class="specialtyDetail" hidden><div class="specialtyDetailHead"><h3 id="gynecologyDetailTitle">Hồ sơ</h3><button id="gynecologyEdit" class="secondary" type="button">Sửa thông tin</button></div><div id="gynecologyDetailInfo" class="specialtyInfo"></div><h3>Lịch sử các lần khám</h3><form id="gynecologyVisitForm" class="specialtyForm"><div class="specialtyFields"><label>Ngày khám *<input name="visit_date" type="date" required></label><label>Loại lần khám<input name="visit_type" maxlength="160" placeholder="Khám lần đầu / tái khám"></label><label>Triệu chứng<textarea name="symptoms" rows="2"></textarea></label><label>Chẩn đoán<textarea name="diagnosis" rows="2"></textarea></label><label>Xét nghiệm / kết quả<textarea name="investigations" rows="2"></textarea></label><label>Điều trị / xử trí<textarea name="treatment" rows="2"></textarea></label><label>Ngày tái khám<input name="follow_up_date" type="date"></label><label>Ghi chú<textarea name="notes" rows="2"></textarea></label></div><button class="primary" type="submit">＋ Lưu lần khám</button><p id="gynecologyVisitStatus" class="message" role="status"></p></form><div id="gynecologyVisits" class="specialtyVisitList"></div></section>
 </section>
 <style>
+.infertilityTestsSection{margin-top:22px;padding-top:18px;border-top:1px solid var(--line,#eadde5)}
+.infertilityTestsSection h3{margin-bottom:6px}
+.infertilityTestForm .specialtyFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.infertilityTestForm label{display:grid;gap:6px;font-size:14px;font-weight:650}
+.infertilityTestForm input{width:100%;min-width:0;box-sizing:border-box;border:1px solid #e4d5df;border-radius:9px;padding:11px;font:inherit;background:#fff}
+.infertilityTestForm .fileField{grid-column:1/-1}
+.infertilityTestLine{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line,#eadde5);border-radius:12px;margin:10px 0;background:#fff}
+.infertilityTestDetails{min-width:0;display:grid;gap:8px}
+.infertilityTestDetails strong{color:#843651}
+.infertilityTestDetails img{max-width:min(100%,420px);max-height:320px;object-fit:contain;border-radius:9px;border:1px solid #eadde5}
+.infertilityTestDetails iframe{width:min(100%,520px);height:360px;border:1px solid #eadde5;border-radius:9px}
+.infertilityTestFileLinks{display:flex;flex-wrap:wrap;gap:8px}
+.infertilityTestFileLinks a{overflow-wrap:anywhere}
+@media(max-width:560px){.infertilityTestForm .specialtyFields{grid-template-columns:1fr}.infertilityTestLine{flex-direction:column}.infertilityTestDetails iframe{height:260px}}
+</style><style>
 .adminAreaSwitch{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:700px){.adminAreaSwitch{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .specialtyToolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}.specialtyToolbar input{flex:1 1 240px;min-width:0}
@@ -798,7 +824,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 @media(max-width:560px){.patientBodyMetricsReadOnly{grid-template-columns:1fr 1fr}}
 </style>
 
-<script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-patient-body-metrics-readonly-v2"></script><script type="module" src="specialty-tracking-admin.js?v=20261211-infertility-body-metrics-v1"></script>
+<script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-patient-body-metrics-readonly-v2"></script><script type="module" src="specialty-tracking-admin.js?v=20261211-infertility-visits-tests-v2"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
