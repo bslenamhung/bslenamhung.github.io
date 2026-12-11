@@ -728,16 +728,28 @@ document.addEventListener("DOMContentLoaded",function(){
      (key==="postpartum"&&a.id==="openPostpartumInline")||
      (key==="menstrual"&&a.id==="openMenstrualCycle")||
      (key==="gynecology"&&a.id==="openGynecologyPanel")));
-   if(key==="postpartum"&&frame.getAttribute("src")==="about:blank"){
-     frame.src="postpartum.html?embed=patient&v=20261210-fullscreen-article-viewer";
-   }else if(key==="postpartum"){
-     try{
-       const doc=frame.contentDocument;
-       if(doc){
-         ["babyArea","vaccineArea","motherArea","contraceptionArea"].forEach(id=>{const panel=doc.getElementById(id);if(panel)panel.hidden=true;});
-         doc.querySelectorAll(".postpartumFeatureGrid .postpartumFeatureCard[data-tab]").forEach(card=>{card.classList.remove("active");card.setAttribute("aria-expanded","false");});
-       }
-     }catch(e){}
+   if(key==="postpartum"){
+     const resetPostpartumMenu=()=>{
+       try{
+         const doc=frame.contentDocument;if(!doc)return;
+         const grid=doc.querySelector(".postpartumFeatureGrid");
+         if(grid){grid.hidden=false;grid.style.removeProperty("display");}
+         ["babyArea","vaccineArea","motherArea","contraceptionArea"].forEach(id=>{
+           const panel=doc.getElementById(id);if(panel)panel.hidden=true;
+         });
+         doc.querySelectorAll(".postpartumFeatureGrid .postpartumFeatureCard[data-tab]").forEach(card=>{
+           card.classList.remove("active");card.setAttribute("aria-expanded","false");
+         });
+         const main=doc.querySelector("main");
+         if(main){const h=Math.max(main.scrollHeight,500);frame.style.height=(h+24)+"px";}
+       }catch(e){console.warn("Không thể khôi phục menu sau sinh:",e);}
+     };
+     if(frame.getAttribute("src")==="about:blank"){
+       frame.addEventListener("load",resetPostpartumMenu,{once:true});
+       frame.src="postpartum.html?embed=patient&v=20261211-level2-menu";
+     }else{
+       resetPostpartumMenu();
+     }
    }
    if(scroll){
      const target=key==="pregnancy"?tracking:key==="postpartum"?postpartum:key==="menstrual"?menstrual:gynecology;
