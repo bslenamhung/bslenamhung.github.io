@@ -657,6 +657,8 @@ document.addEventListener("DOMContentLoaded",function(){
  const links=[...nav.querySelectorAll(".patientAreaSwitchLink")];
  function showArea(key,scroll=true){
    window.showPatientArea=showArea;
+   const personalExtra=document.getElementById("patientPersonalExtra");if(personalExtra)personalExtra.hidden=true;
+   const patientView=document.getElementById("patientView");if(patientView)patientView.classList.remove("patient-personal-pregnancy");
    if(typeof window.closePregnancyDetails==="function")window.closePregnancyDetails();
    tracking.hidden=key!=="pregnancy";
    postpartum.hidden=key!=="postpartum";
