@@ -112,6 +112,29 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView #patientPersonalExtra .panel{margin-top:14px}
 #patientPersonalPostpartumFrame{min-height:650px}
 </style>
+<style id="patient-digital-style">
+#patientView.patient-digital-mode> :not(#patientDigitalPanel):not(#patientBottomNav){display:none!important}
+#patientDigitalPanel{padding:18px 16px 110px;background:#fffdfd;min-height:calc(100vh - 82px);box-sizing:border-box}
+#patientDigitalPanel[hidden]{display:none!important}
+#patientDigitalPanel .digitalHeader{display:flex;align-items:center;gap:10px;position:relative;margin:0 0 22px;min-height:84px}
+#patientDigitalPanel .digitalBrand{flex:1;min-width:0}
+#patientDigitalPanel .digitalBrand h1{font-size:clamp(23px,6vw,30px);line-height:1.15;margin:0;color:#b34e79;font-weight:850;letter-spacing:-.7px}
+#patientDigitalPanel .digitalBrand p{font-size:15px;color:#655b63;margin:8px 0 0}
+#patientDigitalPanel .digitalIconBtn{border:1px solid #eee2e9;border-radius:50%;background:#fff;width:48px;height:48px;flex:none;font-size:25px;color:#302830;box-shadow:0 2px 8px #5b35400b}
+#patientDigitalPanel .digitalHeaderActions{display:flex;gap:6px}
+#patientDigitalPanel .digitalHeaderActions .digitalIconBtn:last-child{width:58px;border-radius:28px}
+#patientDigitalPanel .digitalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#patientDigitalPanel .digitalTile{min-height:158px;border:0;border-radius:18px;background:#f8e9f0;padding:18px 17px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:#211c22;font:inherit;cursor:pointer}
+#patientDigitalPanel .digitalTile>span{font-size:34px;line-height:1.1}
+#patientDigitalPanel .digitalTile strong{font-size:19px;line-height:1.25;font-weight:800}
+#patientDigitalPanel .digitalTile small{font-size:15px;line-height:1.45;color:#675a64}
+#patientDigitalPanel .digitalCategoryDetail{margin-top:18px;padding:20px;border:1px solid #efdee7;border-radius:18px;background:#fff}
+#patientDigitalPanel .digitalBackBtn{border:0;background:#f8e9f0;color:#963d64;padding:10px 14px;border-radius:12px;font:inherit;font-weight:700}
+#patientDigitalPanel .digitalCategoryDetail h2{font-size:24px;margin:20px 0 8px}
+#patientDigitalPanel .digitalCategoryDetail p{line-height:1.6;color:#6d626b}
+#patientDigitalPanel .digitalNotice{background:#fbf3f7;padding:12px;border-radius:12px}
+@media(max-width:380px){#patientDigitalPanel{padding-left:12px;padding-right:12px}#patientDigitalPanel .digitalGrid{gap:10px}#patientDigitalPanel .digitalTile{padding:15px 13px;min-height:150px}#patientDigitalPanel .digitalTile strong{font-size:17px}#patientDigitalPanel .digitalTile small{font-size:13px}}
+</style>
 <style id="patient-bottom-nav-style">#patientView.patient-ai-mode> :not(#patientAiPanel):not(#patientBottomNav){display:none!important}
 #patientAiPanel{display:none}
 #patientView.patient-ai-mode #patientAiPanel{display:block!important;position:fixed;z-index:900;inset:0 0 calc(74px + env(safe-area-inset-bottom)) 0;background:#fff}
@@ -352,6 +375,26 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 </section>
 <section id="postpartumInlinePanel" class="panel" hidden style="padding:0;overflow:hidden"><iframe id="postpartumInlineFrame" title="Theo dõi sau sinh" src="about:blank" loading="lazy" style="display:block;width:100%;height:420px;border:0;background:transparent"></iframe></section>
 <section id="patientAiPanel" hidden aria-label="Trợ lý AI"><iframe id="patientAiFrame" title="Trợ lý hỏi đáp AI BS Hùng" src="about:blank" loading="lazy" style="width:100%;height:100%;border:0;display:block;background:#fff"></iframe></section>
+<section id="patientDigitalPanel" hidden aria-label="Nho y lý số">
+ <header class="digitalHeader">
+  <button type="button" class="digitalIconBtn" id="digitalMenuBtn" aria-label="Mở danh mục">☰</button>
+  <div class="digitalBrand"><h1>NHO Y LÝ SỐ</h1><p>Lịch pháp và tri thức phương Đông</p></div>
+  <div class="digitalHeaderActions"><button type="button" class="digitalIconBtn" id="digitalSearchBtn" aria-label="Tra cứu">⌕</button><button type="button" class="digitalIconBtn" id="digitalMoreBtn" aria-label="Thêm chức năng">•••</button></div>
+ </header>
+ <div class="digitalGrid">
+  <button type="button" class="digitalTile" data-digital="calendar"><span>📅</span><strong>Lịch vạn niên</strong><small>Âm dương, ngày tốt, giờ hoàng đạo</small></button>
+  <button type="button" class="digitalTile" data-digital="tuvi"><span>☯️</span><strong>Tử vi – Bát tự</strong><small>Lá số, vận hạn, can chi</small></button>
+  <button type="button" class="digitalTile" data-digital="fengshui"><span>🏡</span><strong>Phong thủy</strong><small>Nhà ở, hướng, màu sắc, ngũ hành</small></button>
+  <button type="button" class="digitalTile" data-digital="iching"><span>🔮</span><strong>Kinh Dịch</strong><small>64 quẻ, Mai Hoa, luận giải</small></button>
+  <button type="button" class="digitalTile" data-digital="wellness"><span>🌿</span><strong>Đông y – Dưỡng sinh</strong><small>Tiết khí, dược liệu, chăm sóc sức khỏe</small></button>
+  <button type="button" class="digitalTile" data-digital="library"><span>📚</span><strong>Thư viện tri thức</strong><small>Tra cứu, giải thích, trợ lý AI</small></button>
+ </div>
+ <section id="digitalCategoryDetail" hidden class="digitalCategoryDetail">
+  <button type="button" id="digitalBackBtn" class="digitalBackBtn">← Nho y lý số</button>
+  <h2 id="digitalDetailTitle"></h2><p id="digitalDetailDescription"></p>
+  <p class="digitalNotice">Các công cụ tra cứu của nhóm này sẽ được bổ sung theo từng giai đoạn, có ghi rõ phương pháp tính và nguồn tham khảo.</p>
+ </section>
+</section>
 <nav id="patientBottomNav" class="patientBottomNav" aria-label="Điều hướng chính">
  <button type="button" class="active" data-target="home"><span>⌂</span><small>Trang chủ</small></button>
  <button type="button" data-target="knowledge"><span>📚</span><small>Kiến thức</small></button>
@@ -945,7 +988,7 @@ document.addEventListener("DOMContentLoaded",function(){
   if(!visible())return;
   if(target!=="assistant")closeAi();
   setActive(target);
-  if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode");if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-digital-mode");const digital=document.getElementById("patientDigitalPanel");if(digital)digital.hidden=true;if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
   if(target==="assistant"){openAi();return;}
   if(target==="profile"){
    const view=document.getElementById("patientView");if(view)view.classList.add("patient-personal-mode");
@@ -956,8 +999,11 @@ document.addEventListener("DOMContentLoaded",function(){
    const t=d||document.getElementById("patientName");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;
   }
   if(target==="digital"){
-   const d=document.getElementById("patientProfileDisclosure");if(d)d.open=true;
-   const t=d||document.getElementById("patientName");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;
+   const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-ai-mode");
+   if(view)view.classList.add("patient-digital-mode");
+   const digital=document.getElementById("patientDigitalPanel");if(digital)digital.hidden=false;
+   const detail=document.getElementById("digitalCategoryDetail");if(detail)detail.hidden=true;
+   window.scrollTo({top:0,behavior:"smooth"});return;
   }
   if(target==="weeklySchedule"){
    if(typeof window.showPatientArea==="function")window.showPatientArea("pregnancy",false);
@@ -973,6 +1019,16 @@ document.addEventListener("DOMContentLoaded",function(){
    return;
   }
   if(target==="knowledge"){window.open("https://bslenamhung.github.io/","_blank","noopener");return;}
+ }
+ const digitalPanel=document.getElementById("patientDigitalPanel");
+ if(digitalPanel){
+  const titles={calendar:["Lịch vạn niên","Lịch âm dương, ngày tốt xấu, giờ hoàng đạo, can chi và tiết khí."],tuvi:["Tử vi – Bát tự","Lập lá số theo ngày giờ sinh, luận giải 12 cung, đại vận và lưu niên."],fengshui:["Phong thủy","Tra cứu ngũ hành, cung phi, hướng nhà, màu sắc và bố trí không gian."],iching:["Kinh Dịch","Tra cứu 64 quẻ, Mai Hoa Dịch Số và nội dung diễn giải theo hệ thống truyền thống."],wellness:["Đông y – Dưỡng sinh","Kiến thức dưỡng sinh theo tiết khí, mùa, dược liệu và chăm sóc sức khỏe."],library:["Thư viện tri thức","Tra cứu thuật ngữ, bài viết và kiến thức lịch pháp, tử vi, phong thủy, Đông y."]};
+  digitalPanel.addEventListener("click",e=>{
+   const tile=e.target.closest("[data-digital]");
+   if(tile){const item=titles[tile.dataset.digital];if(!item)return;digitalPanel.querySelector("#digitalDetailTitle").textContent=item[0];digitalPanel.querySelector("#digitalDetailDescription").textContent=item[1];digitalPanel.querySelector("#digitalCategoryDetail").hidden=false;digitalPanel.querySelector("#digitalGrid").hidden=true;digitalPanel.querySelector("#digitalCategoryDetail").scrollIntoView({behavior:"smooth",block:"start"});}
+   if(e.target.closest("#digitalBackBtn")){digitalPanel.querySelector("#digitalCategoryDetail").hidden=true;digitalPanel.querySelector("#digitalGrid").hidden=false;}
+   if(e.target.closest("#digitalMenuBtn")||e.target.closest("#digitalMoreBtn")||e.target.closest("#digitalSearchBtn")){digitalPanel.querySelector("#digitalGrid").hidden=false;digitalPanel.querySelector("#digitalCategoryDetail").hidden=true;}
+  });
  }
  nav.addEventListener("click",e=>{const b=e.target.closest("button[data-target]");if(b)go(b.dataset.target);});
  const observer=new MutationObserver(()=>{nav.style.display=visible()?"grid":"none";if(!visible())closeAi();});
