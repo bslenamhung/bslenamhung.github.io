@@ -677,7 +677,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
  });
 })();
-</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-digital-home-reset-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
+</script><!-- app-centiles-fix.js is the single portal controller; loading app.js as well duplicated auth and form handlers. --><script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261211-nav-handler-isolation-v1"></script><script type="module" src="specialty-tracking-admin.js?v=20261207-exclusive-admin-panels-v2"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
@@ -1084,7 +1084,8 @@ document.addEventListener("DOMContentLoaded",function(){
    const knowledge=document.getElementById("patientKnowledgePanel");if(knowledge){knowledge.hidden=false;const f=knowledge.querySelector("iframe");if(f.getAttribute("src")==="about:blank")f.src="https://bslenamhung.github.io/";}
    window.scrollTo({top:0,behavior:"smooth"});return;
   }
- }
+ } nav.addEventListener("click",e=>{const b=e.target.closest("button[data-target]");if(b)go(b.dataset.target);});
+
  const digitalPanel=document.getElementById("patientDigitalPanel");
  if(digitalPanel){
   const titles={calendar:["Lịch vạn niên","Lịch âm dương, ngày tốt xấu, giờ hoàng đạo, can chi và tiết khí."],tuvi:["Tử vi – Bát tự","Lập lá số theo ngày giờ sinh, luận giải 12 cung, đại vận và lưu niên."],fengshui:["Phong thủy","Tra cứu ngũ hành, cung phi, hướng nhà, màu sắc và bố trí không gian."],iching:["Kinh Dịch","Tra cứu 64 quẻ, Mai Hoa Dịch Số và nội dung diễn giải theo hệ thống truyền thống."],wellness:["Đông y – Dưỡng sinh","Kiến thức dưỡng sinh theo tiết khí, mùa, dược liệu và chăm sóc sức khỏe."],library:["Thư viện tri thức","Tra cứu thuật ngữ, bài viết và kiến thức lịch pháp, tử vi, phong thủy, Đông y."]};
@@ -1172,7 +1173,7 @@ document.addEventListener("DOMContentLoaded",function(){
 
   });
  }
- nav.addEventListener("click",e=>{const b=e.target.closest("button[data-target]");if(b)go(b.dataset.target);});
+
  const observer=new MutationObserver(()=>{nav.style.display=visible()?"grid":"none";if(!visible())closeAi();});
  observer.observe(view,{attributes:true,attributeFilter:["hidden","style","class"]});
  nav.style.display=visible()?"grid":"none";
