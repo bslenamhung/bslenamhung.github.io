@@ -466,9 +466,12 @@ window.addEventListener("patient-open-personal",async()=>{
      const doc=postpartumFrame.contentDocument;if(!doc)return;
      const grid=doc.querySelector(".postpartumFeatureGrid");
      const compact=doc.querySelector(".postpartumCompactProfile");
+     const babyCard=doc.querySelector('.postpartumFeatureCard[data-tab="babyArea"]');
+     const baby=doc.getElementById("babyArea");
+     if(baby&&baby.hidden&&babyCard)babyCard.click();
      if(grid)grid.hidden=true;if(compact)compact.hidden=true;
      ["vaccineArea","motherArea","contraceptionArea"].forEach(id=>{const el=doc.getElementById(id);if(el)el.hidden=true;});
-     const baby=doc.getElementById("babyArea");if(baby)baby.hidden=false;
+     if(baby)baby.hidden=false;
     }catch(e){console.warn("Không thể mở khu vực theo dõi em bé:",e);}
    };
    postpartumFrame.addEventListener("load",revealBaby,{once:true});
