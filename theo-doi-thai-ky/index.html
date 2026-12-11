@@ -911,7 +911,12 @@ document.addEventListener("DOMContentLoaded",function(){
    const card=document.querySelector("#pregnancyTracking .pregnancyFeatureCard.visits");
    if(card)card.click();
    const section=document.getElementById("antenatalScheduleSection");
-   if(section)section.scrollIntoView({behavior:"smooth",block:"start"});
+   const weeklyPanel=document.getElementById("weeklyPatientSchedulePanel");
+   const reveal=()=>{
+    const targetPanel=weeklyPanel&&!weeklyPanel.hidden?weeklyPanel:section;
+    if(targetPanel)targetPanel.scrollIntoView({behavior:"smooth",block:"start"});
+   };
+   requestAnimationFrame(()=>requestAnimationFrame(reveal));
    return;
   }
   if(target==="knowledge"){window.open("https://bslenamhung.github.io/","_blank","noopener");return;}
