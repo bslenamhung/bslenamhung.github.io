@@ -377,7 +377,7 @@ async function loadPatient() {
   $("patientName").textContent = greetingFirstName ? greetingFirstName.charAt(0).toLocaleUpperCase("vi-VN") + greetingFirstName.slice(1) : "";
   $("patientProfileName").textContent = profile.display_name || "Chưa cập nhật";
   $("patientProfileDob").textContent = profile.date_of_birth ? dateVi(profile.date_of_birth) : "Chưa cập nhật";
-  window.bsHungPatientProfile = { dateOfBirth: profile.date_of_birth || null, displayName: profile.display_name || "", userId: user.id };
+  window.bsHungPatientProfile = { dateOfBirth: profile.date_of_birth || null, dueDate: profile.due_date || null, displayName: profile.display_name || "", userId: user.id };
   try {
     const {data:parentDates,error:parentDatesError}=await db.from("patient_parent_birth_dates").select("mother_date_of_birth,father_date_of_birth").eq("user_id",user.id).maybeSingle();
     if(parentDatesError)throw parentDatesError;
