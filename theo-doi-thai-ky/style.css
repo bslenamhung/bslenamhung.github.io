@@ -1956,6 +1956,25 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 }
 
 
+/* Ô mốc khám có liên kết: chỉ gạch chân dòng kêu gọi đọc bài, không gạch chân toàn bộ nội dung */
+.pregnancyScheduleItemLinked,
+.pregnancyScheduleItemLinked:visited,
+.pregnancyScheduleItemLinked:hover,
+.pregnancyScheduleItemLinked:focus{
+ color:inherit;
+ text-decoration:none!important;
+ cursor:pointer;
+}
+.pregnancyScheduleItemLinked strong,
+.pregnancyScheduleItemLinked > span:not(.pregnancyReadMore){
+ color:inherit;
+ text-decoration:none!important;
+}
+.pregnancyScheduleItemLinked .pregnancyReadMore{
+ color:#b34c79;
+ text-decoration:underline!important;
+}
+
 /* Nhãn Đọc thêm trong các mốc khám có bài viết liên kết */
 .pregnancyScheduleItem .pregnancyReadMore{
  display:block;
