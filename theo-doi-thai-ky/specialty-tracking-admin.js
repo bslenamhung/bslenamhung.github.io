@@ -10,9 +10,9 @@ const configs = {
   cancel:"infertilityCancel", list:"infertilityRecords", detail:"infertilityDetail",
   detailTitle:"infertilityDetailTitle", info:"infertilityDetailInfo", edit:"infertilityEdit",
   visitForm:"infertilityVisitForm", visitStatus:"infertilityVisitStatus", visitsList:"infertilityVisits",
-  fields:["patient_name","date_of_birth","phone","address","partner_name","infertility_duration","infertility_type","menstrual_history","obstetric_history","medical_history","diagnosis","investigation_summary","treatment_plan","status","notes"],
+  fields:["patient_name","date_of_birth","height_cm","current_weight_kg","bmi","phone","address","partner_name","infertility_duration","infertility_type","menstrual_history","obstetric_history","medical_history","diagnosis","investigation_summary","treatment_plan","status","notes"],
   visitFields:["visit_date","visit_type","diagnosis","investigations","treatment","follow_up_date","notes"],
-  labels:{patient_name:"Họ tên",date_of_birth:"Ngày sinh",phone:"Số điện thoại",address:"Địa chỉ",partner_name:"Chồng / bạn đời",infertility_duration:"Thời gian mong con / vô sinh",infertility_type:"Phân loại vô sinh",menstrual_history:"Tiền sử kinh nguyệt",obstetric_history:"Tiền sử sản khoa",medical_history:"Tiền sử bệnh",diagnosis:"Chẩn đoán",investigation_summary:"Xét nghiệm / siêu âm",treatment_plan:"Kế hoạch điều trị",status:"Trạng thái",notes:"Ghi chú"}
+  labels:{patient_name:"Họ tên",date_of_birth:"Ngày sinh",height_cm:"Chiều cao hiện tại (cm)",current_weight_kg:"Cân nặng hiện tại (kg)",bmi:"Chỉ số BMI",phone:"Số điện thoại",address:"Địa chỉ",partner_name:"Chồng / bạn đời",infertility_duration:"Thời gian mong con / vô sinh",infertility_type:"Phân loại vô sinh",menstrual_history:"Tiền sử kinh nguyệt",obstetric_history:"Tiền sử sản khoa",medical_history:"Tiền sử bệnh",diagnosis:"Chẩn đoán",investigation_summary:"Xét nghiệm / siêu âm",treatment_plan:"Kế hoạch điều trị",status:"Trạng thái",notes:"Ghi chú"}
  },
  gynecology: {
   table:"gynecology_patient_records", visits:"gynecology_patient_visits",
@@ -48,7 +48,7 @@ function infoGrid(target,row,labels,fields){
   const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");
   small.textContent=labels[k]||k;
   const value=row[k];
-  strong.textContent=(k==="date_of_birth"||k==="last_menstrual_period")?dateText(value):(value??"Chưa cập nhật");
+  strong.textContent=k==="bmi"?((Number(row.current_weight_kg)>0&&Number(row.height_cm)>0)?(Number(row.current_weight_kg)/Math.pow(Number(row.height_cm)/100,2)).toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg/m²":"Chưa đủ dữ liệu"):(k==="date_of_birth"||k==="last_menstrual_period")?dateText(value):(value??"Chưa cập nhật");
   box.append(small,strong);target.append(box);
  });
 }
@@ -210,6 +210,16 @@ function init(kind){
   const back=document.createElement("button");back.type="button";back.className="secondary specialtyBackToList";back.textContent="← Quay lại danh sách";
   back.addEventListener("click",()=>{$(c.detail).hidden=true;s.selected=null;$(c.list).scrollIntoView({behavior:"smooth",block:"start"});});
   detailHead.append(back);
+ }
+ if(kind==="infertility"){
+  const height=$(c.form).elements.namedItem("height_cm"),weight=$(c.form).elements.namedItem("current_weight_kg"),preview=$("infertilityBmiPreview");
+  const updateBmi=()=>{
+   const h=Number(height?.value),w=Number(weight?.value);
+   if(!height?.value||!weight?.value||!Number.isFinite(h)||!Number.isFinite(w)||h<=0||w<=0){preview.textContent="BMI: Chưa đủ dữ liệu";return;}
+   const bmi=w/Math.pow(h/100,2),category=bmi<18.5?"Thiếu cân":bmi<23?"Bình thường":bmi<25?"Thừa cân":"Béo phì";
+   preview.textContent="BMI: "+bmi.toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg/m² · "+category;
+  };
+  height?.addEventListener("input",updateBmi);weight?.addEventListener("input",updateBmi);
  }
  ["patient_name","partner_name"].forEach(name=>{
   const field=$(c.form).elements.namedItem(name);
