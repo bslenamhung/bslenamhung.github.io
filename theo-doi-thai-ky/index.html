@@ -639,6 +639,14 @@ document.addEventListener("DOMContentLoaded",function(){
      (key==="gynecology"&&a.id==="openGynecologyPanel")));
    if(key==="postpartum"&&frame.getAttribute("src")==="about:blank"){
      frame.src="postpartum.html?embed=patient&v=20261210-fullscreen-article-viewer";
+   }else if(key==="postpartum"){
+     try{
+       const doc=frame.contentDocument;
+       if(doc){
+         ["babyArea","vaccineArea","motherArea","contraceptionArea"].forEach(id=>{const panel=doc.getElementById(id);if(panel)panel.hidden=true;});
+         doc.querySelectorAll(".postpartumFeatureGrid .postpartumFeatureCard[data-tab]").forEach(card=>{card.classList.remove("active");card.setAttribute("aria-expanded","false");});
+       }
+     }catch(e){}
    }
    if(scroll){
      const target=key==="pregnancy"?tracking:key==="postpartum"?postpartum:key==="menstrual"?menstrual:gynecology;
