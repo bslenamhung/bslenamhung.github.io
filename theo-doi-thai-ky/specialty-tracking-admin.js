@@ -323,8 +323,8 @@ async function uploadInfertilityTest(event){
  const row=state.infertility.selected,status=$("infertilityTestStatus"),form=$("infertilityTestForm"),file=$("infertilityTestFile")?.files?.[0];
  if(!row?.patient_user_id){status.textContent="Hồ sơ chưa liên kết tài khoản bệnh nhân.";return;}
  if(!await isAdmin()){status.textContent="Phiên quản trị không hợp lệ.";return;}
- const date=$("infertilityTestDate").value,name=$("infertilityTestName").value.trim();
- if(!date||!name||!file){status.textContent="Vui lòng nhập ngày xét nghiệm, tên xét nghiệm và chọn tệp.";return;}
+ const date=viDateToIso($("infertilityTestDate").value),name=$("infertilityTestName").value.trim();
+ if(!date||!name||!file){status.textContent="Vui lòng nhập ngày xét nghiệm hợp lệ theo dd/mm/yyyy, tên xét nghiệm và chọn tệp.";return;}
  const mime=infertilityFileMime(file);
  if(!mime){status.textContent="Định dạng không được hỗ trợ. Chọn JPG, PNG, WEBP, PDF, DOC hoặc DOCX.";return;}
  if(file.size<1||file.size>10*1024*1024){status.textContent="Tệp phải lớn hơn 0 và không vượt quá 10 MB.";return;}
@@ -341,8 +341,8 @@ async function uploadInfertilityTest(event){
   if(uploadError)throw new Error("Không tải được tệp lên: "+uploadError.message);
   const {error:metaError}=await db.from("patient_test_attachments").insert({test_record_id:test.id,patient_user_id:row.patient_user_id,created_by:auth.user.id,storage_path:storagePath,file_name:file.name,mime_type:mime,size_bytes:file.size});
   if(metaError)throw new Error("Không lưu được thông tin tệp: "+metaError.message);
-  form.reset();$("infertilityTestDate").value=today;
-  status.textContent="Đã thêm xét nghiệm vào hồ sơ bệnh nhân.";
+  form.reset();$("infertilityTestDate").value=isoDateToVi(today);
+  status.textContent="Đã thêm xét nghiệm vào hồ sơ bệnh nhân."; 
   await loadInfertilityTests();
  }catch(err){
   console.error("Thêm xét nghiệm vô sinh thất bại:",err);
@@ -400,7 +400,7 @@ async function saveVisit(kind,event){
  if(!values.visit_date){status.textContent="Vui lòng nhập ngày khám.";return;}
  const {error}=await db.from(c.visits).insert({...values,record_id:s.selected.id,created_by:auth.user.id});
  if(error){status.textContent="Không lưu được lần khám ("+error.code+").";console.error(error);return;}
- status.textContent="Đã lưu lần khám.";form.reset();form.elements.visit_date.value=today;await loadVisits(kind,s.selected.id);
+ status.textContent="Đã lưu lần khám.";form.reset();form.elements.visit_date.value=isoDateToVi(today);await loadVisits(kind,s.selected.id);
 }
 function init(kind){
  const c=configs[kind],s=state[kind];
