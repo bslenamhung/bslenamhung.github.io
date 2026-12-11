@@ -472,6 +472,23 @@ window.addEventListener("patient-open-personal",async()=>{
      if(grid)grid.hidden=true;if(compact)compact.hidden=true;
      ["vaccineArea","motherArea","contraceptionArea"].forEach(id=>{const el=doc.getElementById(id);if(el)el.hidden=true;});
      if(baby)baby.hidden=false;
+     const resize=()=>{
+      try{
+       const doc=postpartumFrame.contentDocument;if(!doc)return;
+       const height=Math.max(doc.body.scrollHeight,doc.documentElement.scrollHeight,500);
+       postpartumFrame.style.height=(height+24)+"px";
+      }catch(e){}
+     };
+     resize();
+     if(!postpartumFrame.dataset.autoHeight){
+      postpartumFrame.dataset.autoHeight="1";
+      const doc=postpartumFrame.contentDocument;
+      if(doc&&doc.documentElement&&"ResizeObserver" in window){
+       const observer=new ResizeObserver(resize);observer.observe(doc.documentElement);
+       postpartumFrame._personalResizeObserver=observer;
+      }
+      setTimeout(resize,300);setTimeout(resize,1000);setTimeout(resize,2200);
+     }
     }catch(e){console.warn("Không thể mở khu vực theo dõi em bé:",e);}
    };
    postpartumFrame.addEventListener("load",revealBaby,{once:true});
