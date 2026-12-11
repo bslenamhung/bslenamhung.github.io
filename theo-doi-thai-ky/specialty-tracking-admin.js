@@ -76,8 +76,22 @@ async function loadRows(kind){
  status.textContent="Đang tải hồ sơ…";list.replaceChildren();
  const {data,error}=await db.from(c.table).select("*").order("updated_at",{ascending:false});
  if(error){status.textContent="Không tải được hồ sơ. Vui lòng thử Làm mới. ("+error.code+")";console.error(error);return;}
- s.rows=data||[];const badge=$(kind==="infertility"?"infertilityPatientCount":"gynecologyPatientCount");if(badge)badge.textContent=String(s.rows.length);renderRows(kind);
+ s.rows=data||[];
+ if(kind==="infertility"){
+  const linkedIds=[...new Set(s.rows.map(r=>r.patient_user_id).filter(Boolean))];
+  if(linkedIds.length){
+   const {data:profiles,error:profilesError}=await db.from("profiles").select("user_id,username,display_name,phone,created_at").in("user_id",linkedIds);
+   if(profilesError){console.error("Không tải được thông tin tài khoản trong danh sách vô sinh:",profilesError);}
+   else{
+    const byId=new Map((profiles||[]).map(p=>[p.user_id,p]));
+    s.rows=s.rows.map(r=>{const p=byId.get(r.patient_user_id);return p?{...r,username:p.username||"",patient_name:r.patient_name||p.display_name||"",phone:r.phone||p.phone||"",account_created_at:p.created_at||""}:r;});
+   }
+  }
+ }
+ const badge=$(kind==="infertility"?"infertilityPatientCount":"gynecologyPatientCount");if(badge)badge.textContent=String(s.rows.length);renderRows(kind);
  status.textContent="Có "+s.rows.length+" hồ sơ trong nhóm theo dõi.";
+ const searchCount=kind==="infertility"?$("infertilityPatientSearchCount"):null;
+ if(searchCount&&!s.rows.length)searchCount.textContent="Chưa có hồ sơ vô sinh. Bấm “Tạo tài khoản mới” để bắt đầu.";
 }
 function normalizeSpecialtySearch(value){
  return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLocaleLowerCase("vi").trim();
@@ -89,12 +103,21 @@ function renderRows(kind){
   const select=$("infertilityPatientSelect"),count=$("infertilityPatientSearchCount"),profile=$("infertilityPatientProfile");
   if(!select||!count)return;
   const terms=q.split(/\s+/).filter(Boolean);
-  const rows=s.rows.filter(r=>terms.every(term=>normalizeSpecialtySearch([r.record_code,r.patient_name,r.phone,r.username,r.status].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||"")));
-  select.replaceChildren(new Option("— Nhập từ khóa để tìm bệnh nhân —",""));
-  rows.forEach(r=>select.add(new Option((r.patient_name||"Chưa có họ tên")+" · "+(r.username||r.record_code)+(r.phone?" · "+r.phone:""),r.id)));
+  const rows=s.rows.filter(r=>{
+   const haystack=normalizeSpecialtySearch([r.username,r.patient_name,r.phone].filter(Boolean).join(" "));
+   return terms.every(term=>haystack.includes(term));
+  }).sort((a,b)=>new Date(b.account_created_at||b.updated_at||0)-new Date(a.account_created_at||a.updated_at||0));
+  select.replaceChildren();
+  select.add(new Option("— Chọn bệnh nhân —",""));
+  rows.forEach(r=>{
+   const label=(r.patient_name||r.username||"Chưa có họ tên")+" · "+(r.username||r.record_code)+(r.phone?" · "+r.phone:"");
+   select.add(new Option(label,r.id));
+  });
   select.value=s.selected?.id||"";
-  count.textContent=q?"Tìm thấy "+rows.length+" / "+s.rows.length+" hồ sơ vô sinh. Có thể tìm không dấu.":"Có "+s.rows.length+" hồ sơ vô sinh. Gõ không dấu cũng tìm được.";
-  if(!rows.length&&q)count.textContent="Không tìm thấy hồ sơ phù hợp. Thử họ tên không dấu, mã hồ sơ hoặc số điện thoại.";
+  count.textContent=q
+   ?"Tìm thấy "+rows.length+" / "+s.rows.length+" bệnh nhân trong nhóm theo dõi vô sinh. Kết quả tìm theo họ tên, tên đăng nhập hoặc số điện thoại."
+   :"Có "+s.rows.length+" bệnh nhân trong nhóm theo dõi vô sinh. Gõ không dấu cũng tìm được.";
+  if(q&&rows.length===0)count.textContent="Không tìm thấy bệnh nhân phù hợp. Thử họ tên không dấu, tên đăng nhập hoặc số điện thoại.";
   if(profile&&!s.selected)profile.replaceChildren();
   return;
  }
@@ -112,7 +135,7 @@ async function openRecord(kind,id){
  const c=configs[kind],s=state[kind],row=s.rows.find(r=>r.id===id);if(!row)return;
  s.selected=row;$(c.detail).hidden=false;$(c.detailTitle).textContent=row.patient_name+" · "+row.record_code;
  const convertButton=$("infertilityConvertPregnancy");if(convertButton)convertButton.hidden=kind!=="infertility"||!row.patient_user_id;
- if(kind==="infertility"){const select=$("infertilityPatientSelect");if(select)select.value=row.id;const profile=$("infertilityPatientProfile");if(profile){profile.replaceChildren();const title=document.createElement("strong");title.textContent=row.patient_name;const meta=document.createElement("p");meta.textContent=row.record_code+" · "+(row.phone||"Chưa có số điện thoại")+" · "+(row.status||"Đang theo dõi");profile.append(title,meta);}}
+ if(kind==="infertility"){const select=$("infertilityPatientSelect");if(select)select.value=row.id;const profile=$("infertilityPatientProfile");if(profile){profile.replaceChildren();const title=document.createElement("strong");title.textContent=row.patient_name||row.username||"Chưa có họ tên";const meta=document.createElement("p");meta.textContent=(row.username?"Tên đăng nhập: "+row.username+" · ":"")+row.record_code+" · "+(row.phone||"Chưa có số điện thoại")+" · "+(row.status||"Đang theo dõi");profile.append(title,meta);}}
  infoGrid($(c.info),row,c.labels,c.fields);
  $(c.visitForm).reset();$(c.visitForm).elements.visit_date.value=today;
  await loadVisits(kind,id);
