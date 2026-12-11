@@ -523,6 +523,13 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 <div id="perpetualCalendar" class="perp-calendar-redesign" hidden>
    <div class="perp-head"><div><h2>Lịch vạn niên</h2><p>Lịch âm dương và tra cứu ngày theo lịch pháp truyền thống</p></div></div>
    <h3 class="perp-calendar-order-title">Lịch ngày tháng năm vạn niên</h3>
+   <h3 class="perp-calendar-order-title">LỊCH THÁNG</h3>
+   <div class="perp-layout"><section class="perp-card">
+    <div class="perp-monthbar"><button id="perpPrev" type="button" aria-label="Tháng trước">‹</button><strong id="perpMonthTitle"></strong><button id="perpNext" type="button" aria-label="Tháng sau">›</button></div>
+    <div class="perp-weekdays"><span>Thứ Hai</span><span>Thứ Ba</span><span>Thứ Tư</span><span>Thứ Năm</span><span>Thứ Sáu</span><span>Thứ Bảy</span><span>Chủ nhật</span></div>
+    <div id="perpDays" class="perp-days"></div>
+    <p class="perp-legend"><span class="perp-legend-good">● Hoàng đạo</span>　<span class="perp-legend-bad">● Hắc đạo</span>　<span style="color:#23985b">● Hợp tuổi</span>　<span style="color:#c58a20">● Xung/hại tuổi</span></p>
+   </section></div>
    <section class="perp-today-summary">
     <div class="perp-summary-ribbon"><span id="perpWeekdayLabel">HÔM NAY</span><strong id="perpFortuneLabel">Ngày Hoàng đạo / Hắc đạo</strong></div>
     <div id="perpDateHeading" class="perp-date-heading"></div>
@@ -533,13 +540,6 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
     <div class="perp-info-section"><h3 id="perpDayType">Thông tin ngày</h3><p id="perpDayText"></p><p id="perpSeasonText"></p></div>
     <p class="perp-disclaimer">Ngày tốt – xấu và giờ Hoàng đạo thuộc quan niệm lịch pháp truyền thống, chỉ mang tính tham khảo, không phải kết luận khoa học.</p>
    </section>
-   <h3 class="perp-calendar-order-title">LỊCH THÁNG</h3>
-   <div class="perp-layout"><section class="perp-card">
-    <div class="perp-monthbar"><button id="perpPrev" type="button" aria-label="Tháng trước">‹</button><strong id="perpMonthTitle"></strong><button id="perpNext" type="button" aria-label="Tháng sau">›</button></div>
-    <div class="perp-weekdays"><span>Thứ Hai</span><span>Thứ Ba</span><span>Thứ Tư</span><span>Thứ Năm</span><span>Thứ Sáu</span><span>Thứ Bảy</span><span>Chủ nhật</span></div>
-    <div id="perpDays" class="perp-days"></div>
-    <p class="perp-legend"><span class="perp-legend-good">● Hoàng đạo</span>　<span class="perp-legend-bad">● Hắc đạo</span>　<span style="color:#23985b">● Hợp tuổi</span>　<span style="color:#c58a20">● Xung/hại tuổi</span></p>
-   </section></div>
    <div class="perp-tabs"><button class="active" data-perp-tab="month">▦ Lịch tháng</button><button data-perp-tab="detail">▤ Chi tiết ngày</button><button data-perp-tab="good">☆ Ngày tốt</button><button data-perp-tab="season">🌿 Tiết khí</button></div>
    <div class="perp-tools"><button data-perp-tool="convert">▦<span>Đổi ngày âm – dương</span></button><button data-perp-tool="canchi">☯<span>Can Chi</span></button><button data-perp-tool="hours">◷<span>Giờ Hoàng đạo</span></button><button data-perp-tool="gooddays">☆<span>Tìm ngày tốt</span></button><button data-perp-tool="events">▤<span>Sự kiện, ngày lễ</span></button><button data-perp-tool="remind">⚙<span>Nhắc ngày quan trọng</span></button></div><div id="perpToolPanel" class="perp-tool-panel" hidden></div>
   </div>
