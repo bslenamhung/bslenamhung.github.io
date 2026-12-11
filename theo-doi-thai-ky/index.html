@@ -116,7 +116,14 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView.patient-knowledge-mode> :not(#patientKnowledgePanel):not(#patientBottomNav){display:none!important}
 #patientKnowledgePanel{padding:16px 14px 110px;min-height:calc(100vh - 160px);background:#fff}
 #patientKnowledgePanel[hidden]{display:none!important}
-</style><style id="patient-digital-style">
+</style><style id="patient-digital-tools-visibility-fix">
+/* Chỉ hiển thị 6 công cụ khi người dùng đang ở Nho y lý số và đã mở Lịch vạn niên. */
+#patientView:not(.patient-digital-mode) .perp-tools,
+#patientView:not(.patient-digital-mode) #perpToolPanel,
+#patientView.patient-digital-mode:not(.perp-calendar-open) .perp-tools,
+#patientView.patient-digital-mode:not(.perp-calendar-open) #perpToolPanel{display:none!important}
+</style>
+<style id="patient-digital-style">
 #patientView.patient-digital-mode> :not(#patientDigitalPanel):not(#patientBottomNav){display:none!important}
 #patientDigitalPanel{padding:18px 16px 110px;background:#fffdfd;min-height:calc(100vh - 82px);box-sizing:border-box}
 #patientDigitalPanel[hidden]{display:none!important}
@@ -1030,6 +1037,7 @@ document.addEventListener("DOMContentLoaded",function(){
  function openAi(){if(!visible())return;view.classList.add("patient-ai-mode");panel.hidden=false;setActive("assistant");if(frame.getAttribute("src")==="about:blank")frame.src="tro-ly-ai.html?embed=patient&inside=1";}
  function go(target){
   if(!visible())return;
+  view.classList.remove("perp-calendar-open");
   if(target!=="assistant")closeAi();
   setActive(target);
   if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode");["patientDigitalPanel","patientKnowledgePanel"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
@@ -1156,7 +1164,7 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   digitalPanel.addEventListener("click",e=>{
    const tile=e.target.closest("[data-digital]");
-   if(tile){const key=tile.dataset.digital;const item=titles[key];if(key!=="birthref"&&!item)return;digitalPanel.querySelector("#digitalDetailTitle").textContent=item?.[0]||"";digitalPanel.querySelector("#digitalDetailDescription").textContent=item?.[1]||"";digitalPanel.querySelector("#digitalGenericDetail").hidden=key==="calendar"||key==="birthref";digitalPanel.querySelector("#perpetualCalendar").hidden=key!=="calendar";const birthBox=digitalPanel.querySelector("#digitalBirthRef");if(birthBox){birthBox.hidden=key!=="birthref";if(key==="birthref"){const dob=window.bsHungPatientProfile?.dateOfBirth||"";const dateEl=birthBox.querySelector("#digitalBirthDate");const noteEl=birthBox.querySelector("#digitalBirthRefNote");if(dob){const p=dob.slice(0,10).split("-");dateEl.textContent=p.length===3?p[2]+"/"+p[1]+"/"+p[0]:dob;noteEl.textContent="Ngày sinh lấy từ hồ sơ cá nhân của tài khoản đang đăng nhập.";}else{dateEl.textContent="Chưa có ngày sinh trong hồ sơ";noteEl.textContent="Vui lòng vào mục Cá nhân, cập nhật ngày sinh dương lịch rồi quay lại đây.";}}}digitalPanel.querySelector("#digitalCategoryDetail").hidden=false;digitalPanel.querySelector("#digitalGrid").hidden=true;digitalPanel.querySelector("#digitalCategoryDetail").scrollIntoView({behavior:"smooth",block:"start"});}
+   if(tile){const key=tile.dataset.digital;const item=titles[key];if(key!=="birthref"&&!item)return;const patientView=document.getElementById("patientView");if(patientView)patientView.classList.toggle("perp-calendar-open",key==="calendar");digitalPanel.querySelector("#digitalDetailTitle").textContent=item?.[0]||"";digitalPanel.querySelector("#digitalDetailDescription").textContent=item?.[1]||"";digitalPanel.querySelector("#digitalGenericDetail").hidden=key==="calendar"||key==="birthref";digitalPanel.querySelector("#perpetualCalendar").hidden=key!=="calendar";const birthBox=digitalPanel.querySelector("#digitalBirthRef");if(birthBox){birthBox.hidden=key!=="birthref";if(key==="birthref"){const dob=window.bsHungPatientProfile?.dateOfBirth||"";const dateEl=birthBox.querySelector("#digitalBirthDate");const noteEl=birthBox.querySelector("#digitalBirthRefNote");if(dob){const p=dob.slice(0,10).split("-");dateEl.textContent=p.length===3?p[2]+"/"+p[1]+"/"+p[0]:dob;noteEl.textContent="Ngày sinh lấy từ hồ sơ cá nhân của tài khoản đang đăng nhập.";}else{dateEl.textContent="Chưa có ngày sinh trong hồ sơ";noteEl.textContent="Vui lòng vào mục Cá nhân, cập nhật ngày sinh dương lịch rồi quay lại đây.";}}}digitalPanel.querySelector("#digitalCategoryDetail").hidden=false;digitalPanel.querySelector("#digitalGrid").hidden=true;digitalPanel.querySelector("#digitalCategoryDetail").scrollIntoView({behavior:"smooth",block:"start"});}
    if(e.target.closest("#digitalBackBtn")){digitalPanel.querySelector("#digitalCategoryDetail").hidden=true;digitalPanel.querySelector("#digitalGrid").hidden=false;}
    if(e.target.closest("#digitalBirthGoCalendar")){digitalPanel.querySelector('[data-digital="calendar"]').click();}
 
