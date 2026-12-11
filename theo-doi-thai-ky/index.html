@@ -139,7 +139,15 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientDigitalPanel .digitalNotice{background:#fbf3f7;padding:12px;border-radius:12px}
 @media(max-width:380px){#patientDigitalPanel{padding-left:12px;padding-right:12px}#patientDigitalPanel .digitalGrid{gap:10px}#patientDigitalPanel .digitalTile{padding:15px 13px;min-height:150px}#patientDigitalPanel .digitalTile strong{font-size:17px}#patientDigitalPanel .digitalTile small{font-size:13px}}
 </style>
-<style id="patient-bottom-nav-style">#patientView.patient-ai-mode> :not(#patientAiPanel):not(#patientBottomNav){display:none!important}
+<style id="patient-nav-active-state-fix">
+/* Keep the selected bottom tab aligned with the visible patient section. */
+#patientView.patient-digital-mode #patientBottomNav button[data-target="digital"],
+#patientView.patient-knowledge-mode #patientBottomNav button[data-target="knowledge"],
+#patientView.patient-personal-mode #patientBottomNav button[data-target="profile"]{background:#fcecf3!important;color:#963d64!important}
+#patientView.patient-digital-mode #patientBottomNav button[data-target="profile"],
+#patientView.patient-knowledge-mode #patientBottomNav button[data-target="profile"],
+#patientView.patient-personal-mode #patientBottomNav button[data-target="digital"]{background:transparent!important;color:#887d88!important}
+</style><style id="patient-bottom-nav-style">#patientView.patient-ai-mode> :not(#patientAiPanel):not(#patientBottomNav){display:none!important}
 #patientAiPanel{display:none}
 #patientView.patient-ai-mode #patientAiPanel{display:block!important;position:fixed;z-index:900;inset:0 0 calc(74px + env(safe-area-inset-bottom)) 0;background:#fff}
 #patientView.patient-ai-mode #patientBottomNav{display:grid!important}
