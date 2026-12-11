@@ -723,14 +723,17 @@ document.addEventListener("DOMContentLoaded",function(){
      const isOvulation=!!(ovulationKey&&key===ovulationKey&&!markedDays[key]&&!isPredictedPeriod);
      const isFertile=!!(fertileStartKey&&fertileEndKey&&key>=fertileStartKey&&key<=fertileEndKey&&!markedDays[key]&&!isOvulation&&!isPredictedPeriod);
      const button=document.createElement("button");button.type="button";button.className="menstrualDay"+(markedDays[key]?" periodMarked":isPredictedPeriod?" predictedPeriodDay":isOvulation?" ovulationDay":isFertile?" fertileDay":"")+(key===todayKey?" today":"");
-     button.textContent=String(day);button.setAttribute("aria-pressed",String(!!markedDays[key]));button.setAttribute("aria-label",fmt(date)+(markedDays[key]?", đã đánh dấu ngày có kinh":isPredictedPeriod?", kỳ kinh tiếp theo dự kiến":isOvulation?", ngày rụng trứng ước tính":isFertile?", thuộc khoảng dễ thụ thai":", chưa đánh dấu"));
+     if(isPredictedPeriod){button.style.setProperty("background-color","#fbd6e4","important");button.style.setProperty("border","2px solid #df8eae","important");button.style.setProperty("color","#873d5c","important");button.style.setProperty("font-weight","900","important");button.style.setProperty("box-shadow","inset 0 0 0 2px #fff0f5","important");}
+     button.textContent=String(day);button.setAttribute("aria-pressed",String(!!markedDays[key]));button.setAttribute("aria-label",fmt(date)+(markedDays[key]?", đã đánh dấu ngày có kinh":isPredictedPeriod?", ngày đầu kỳ kinh tiếp theo dự kiến":isOvulation?", ngày rụng trứng ước tính":isFertile?", thuộc khoảng dễ thụ thai":", chưa đánh dấu"));
      button.addEventListener("click",()=>{const wasMarked=!!markedDays[key];if(wasMarked)delete markedDays[key];else markedDays[key]=true;saveDays(key,wasMarked);renderCalendar();renderSummary();});grid.appendChild(button);
    }
    renderSummary();
  }
  function renderSummary(){
    const keys=Object.keys(markedDays).filter(k=>markedDays[k]).sort(),prefix=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1),inMonth=keys.filter(k=>k.startsWith(prefix));
-   byId("menstrualCalendarSummary").textContent=inMonth.length?"Tháng này đã đánh dấu "+inMonth.length+" ngày có kinh: "+inMonth.map(k=>Number(k.slice(-2))).join(", ")+".":"Tháng này chưa đánh dấu ngày hành kinh nào.";
+   const periodText=inMonth.length?"Tháng này đã đánh dấu "+inMonth.length+" ngày có kinh: "+inMonth.map(k=>Number(k.slice(-2))).join(", ")+".":"Tháng này chưa đánh dấu ngày hành kinh nào.";
+   const predictedText=nextPeriodStartKey?" Ngày đầu kỳ kinh tiếp theo dự kiến: "+fmt(new Date(nextPeriodStartKey+"T00:00:00"))+".":"";
+   byId("menstrualCalendarSummary").textContent=periodText+predictedText;
  }
  function setEstimate(id,value){byId(id).textContent=value||"—";}
  function calculateCycleFromCalendar(){
