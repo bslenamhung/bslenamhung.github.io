@@ -1,0 +1,19 @@
+<escape>{
+  "name": "Ứng dụng bệnh nhân BS Hùng",
+  "short_name": "BS Hùng",
+  "description": "Ứng dụng chăm sóc sức khỏe mẹ và bé - Phòng khám BS Hùng",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8fb",
+  "theme_color": "#b94f7d",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}</escape>
