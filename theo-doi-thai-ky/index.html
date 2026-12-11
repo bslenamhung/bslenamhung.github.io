@@ -112,7 +112,14 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView #patientPersonalExtra .panel{margin-top:14px}
 #patientPersonalPostpartumFrame{min-height:650px}
 </style>
-<style id="patient-digital-style">
+<style id="patient-nav-panels-style">
+#patientView.patient-knowledge-mode> :not(#patientKnowledgePanel):not(#patientBottomNav){display:none!important}
+#patientView.patient-weekly-mode> :not(#patientWeeklyPanel):not(#patientBottomNav){display:none!important}
+#patientKnowledgePanel,#patientWeeklyPanel{padding:16px 14px 110px;min-height:calc(100vh - 160px);background:#fff}
+#patientKnowledgePanel[hidden],#patientWeeklyPanel[hidden]{display:none!important}
+#patientWeeklyPanel .patientStandalonePanel{border:1px solid #eadfe8;border-radius:18px;padding:18px;background:#fff}
+#patientWeeklyPanel h2{font-size:24px;margin:0 0 12px}
+</style><style id="patient-digital-style">
 #patientView.patient-digital-mode> :not(#patientDigitalPanel):not(#patientBottomNav){display:none!important}
 #patientDigitalPanel{padding:18px 16px 110px;background:#fffdfd;min-height:calc(100vh - 82px);box-sizing:border-box}
 #patientDigitalPanel[hidden]{display:none!important}
@@ -375,6 +382,8 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 </section>
 <section id="postpartumInlinePanel" class="panel" hidden style="padding:0;overflow:hidden"><iframe id="postpartumInlineFrame" title="Theo dõi sau sinh" src="about:blank" loading="lazy" style="display:block;width:100%;height:420px;border:0;background:transparent"></iframe></section>
 <section id="patientAiPanel" hidden aria-label="Trợ lý AI"><iframe id="patientAiFrame" title="Trợ lý hỏi đáp AI BS Hùng" src="about:blank" loading="lazy" style="width:100%;height:100%;border:0;display:block;background:#fff"></iframe></section>
+<section id="patientKnowledgePanel" hidden aria-label="Kiến thức"><iframe title="Kiến thức sức khỏe mẹ và bé" src="about:blank" loading="lazy" style="width:100%;height:calc(100vh - 170px);min-height:650px;border:0;background:#fff"></iframe></section>
+<section id="patientWeeklyPanel" hidden aria-label="Lịch khám tuần này"><div class="patientStandalonePanel"><h2>Lịch khám tuần này</h2><p>Thông tin lịch khám của phòng khám.</p><img src="https://bslenamhung.github.io/lich-kham-tuan-nay.jpg" alt="Lịch khám tuần này" style="display:block;width:100%;height:auto;border-radius:14px" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<p>Vui lòng xem lịch khám được cập nhật tại trang chủ phòng khám.</p>')"></div></section>
 <section id="patientDigitalPanel" hidden aria-label="Nho y lý số">
  <header class="digitalHeader">
   <button type="button" class="digitalIconBtn" id="digitalMenuBtn" aria-label="Mở danh mục">☰</button>
@@ -988,10 +997,10 @@ document.addEventListener("DOMContentLoaded",function(){
   if(!visible())return;
   if(target!=="assistant")closeAi();
   setActive(target);
-  if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-digital-mode");const digital=document.getElementById("patientDigitalPanel");if(digital)digital.hidden=true;if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode");["patientDigitalPanel","patientKnowledgePanel","patientWeeklyPanel"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
   if(target==="assistant"){openAi();return;}
   if(target==="profile"){
-   const view=document.getElementById("patientView");if(view)view.classList.add("patient-personal-mode");
+   const view=document.getElementById("patientView");if(view){view.classList.remove("patient-digital-mode","patient-knowledge-mode","patient-weekly-mode");view.classList.add("patient-personal-mode");}
    if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);
    const d=document.getElementById("patientProfileDisclosure");if(d)d.open=true;
    const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=false;
@@ -999,13 +1008,16 @@ document.addEventListener("DOMContentLoaded",function(){
    const t=d||document.getElementById("patientName");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;
   }
   if(target==="digital"){
-   const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-ai-mode");
+   const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode");
    if(view)view.classList.add("patient-digital-mode");
    const digital=document.getElementById("patientDigitalPanel");if(digital)digital.hidden=false;
    const detail=document.getElementById("digitalCategoryDetail");if(detail)detail.hidden=true;
    window.scrollTo({top:0,behavior:"smooth"});return;
   }
   if(target==="weeklySchedule"){
+   const view=document.getElementById("patientView");view.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode");view.classList.add("patient-weekly-mode");
+   const weekly=document.getElementById("patientWeeklyPanel");if(weekly)weekly.hidden=false;
+   window.scrollTo({top:0,behavior:"smooth"});return;
    if(typeof window.showPatientArea==="function")window.showPatientArea("pregnancy",false);
    const card=document.querySelector("#pregnancyTracking .pregnancyFeatureCard.visits");
    if(card&&card.getAttribute("aria-expanded")!=="true")card.click();
@@ -1018,7 +1030,11 @@ document.addEventListener("DOMContentLoaded",function(){
    requestAnimationFrame(()=>requestAnimationFrame(reveal));
    return;
   }
-  if(target==="knowledge"){window.open("https://bslenamhung.github.io/","_blank","noopener");return;}
+  if(target==="knowledge"){
+   const view=document.getElementById("patientView");view.classList.remove("patient-personal-mode","patient-digital-mode","patient-weekly-mode");view.classList.add("patient-knowledge-mode");
+   const knowledge=document.getElementById("patientKnowledgePanel");if(knowledge){knowledge.hidden=false;const f=knowledge.querySelector("iframe");if(f.getAttribute("src")==="about:blank")f.src="https://bslenamhung.github.io/";}
+   window.scrollTo({top:0,behavior:"smooth"});return;
+  }
  }
  const digitalPanel=document.getElementById("patientDigitalPanel");
  if(digitalPanel){
