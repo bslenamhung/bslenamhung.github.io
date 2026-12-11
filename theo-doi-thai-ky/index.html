@@ -1016,7 +1016,8 @@ document.addEventListener("DOMContentLoaded",function(){
   if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode");["patientDigitalPanel","patientKnowledgePanel"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
   if(target==="assistant"){openAi();return;}
   if(target==="profile"){
-   const view=document.getElementById("patientView");if(view){view.classList.remove("patient-digital-mode","patient-knowledge-mode","patient-weekly-mode");view.classList.add("patient-personal-mode");}
+   const view=document.getElementById("patientView");if(view){view.classList.remove("patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode");view.classList.add("patient-personal-mode");}
+   ["patientDigitalPanel","patientKnowledgePanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
    if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);
    const d=document.getElementById("patientProfileDisclosure");if(d)d.open=true;
    const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=false;
