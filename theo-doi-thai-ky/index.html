@@ -390,9 +390,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 <section id="patientKnowledgePanel" hidden aria-label="Kiến thức"><iframe title="Kiến thức sức khỏe mẹ và bé" src="about:blank" loading="lazy" style="width:100%;height:calc(100vh - 170px);min-height:650px;border:0;background:#fff"></iframe></section>
 <section id="patientDigitalPanel" hidden aria-label="Nho y lý số">
  <header class="digitalHeader">
-  <button type="button" class="digitalIconBtn" id="digitalMenuBtn" aria-label="Mở danh mục">☰</button>
   <div class="digitalBrand"><h1>NHO Y LÝ SỐ</h1><p>Lịch pháp và tri thức phương Đông</p></div>
-  <div class="digitalHeaderActions"><button type="button" class="digitalIconBtn" id="digitalSearchBtn" aria-label="Tra cứu">⌕</button><button type="button" class="digitalIconBtn" id="digitalMoreBtn" aria-label="Thêm chức năng">•••</button></div>
  </header>
  <div class="digitalGrid">
   <button type="button" class="digitalTile" data-digital="calendar"><span>📅</span><strong>Lịch vạn niên</strong><small>Âm dương, ngày tốt, giờ hoàng đạo</small></button>
@@ -1057,7 +1055,7 @@ document.addEventListener("DOMContentLoaded",function(){
    const tile=e.target.closest("[data-digital]");
    if(tile){const item=titles[tile.dataset.digital];if(!item)return;digitalPanel.querySelector("#digitalDetailTitle").textContent=item[0];digitalPanel.querySelector("#digitalDetailDescription").textContent=item[1];digitalPanel.querySelector("#digitalCategoryDetail").hidden=false;digitalPanel.querySelector("#digitalGrid").hidden=true;digitalPanel.querySelector("#digitalCategoryDetail").scrollIntoView({behavior:"smooth",block:"start"});}
    if(e.target.closest("#digitalBackBtn")){digitalPanel.querySelector("#digitalCategoryDetail").hidden=true;digitalPanel.querySelector("#digitalGrid").hidden=false;}
-   if(e.target.closest("#digitalMenuBtn")||e.target.closest("#digitalMoreBtn")||e.target.closest("#digitalSearchBtn")){digitalPanel.querySelector("#digitalGrid").hidden=false;digitalPanel.querySelector("#digitalCategoryDetail").hidden=true;}
+
   });
  }
  nav.addEventListener("click",e=>{const b=e.target.closest("button[data-target]");if(b)go(b.dataset.target);});
