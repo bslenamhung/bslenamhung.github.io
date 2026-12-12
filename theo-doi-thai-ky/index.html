@@ -416,13 +416,13 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
     <div class="menstrualCalendarLegend"><span><i class="legendPeriod"></i> Ngày có kinh</span><span><i class="legendPredictedPeriod"></i> Kỳ kinh tiếp theo dự kiến</span><span><i class="legendFertile"></i> Khoảng dễ thụ thai</span><span><i class="legendOvulation"></i> Ngày rụng trứng</span><span><i class="legendToday"></i> Hôm nay</span></div>
     <div class="menstrualCalendarSummary" id="menstrualCalendarSummary" aria-live="polite">Chưa đánh dấu ngày hành kinh nào.</div>
   </section>
-  <div class="patientNewAreaHeading menstrualAutoHeading"><span class="eyebrow">DỰ ĐOÁN TỪ NHẬT KÝ</span><h2>Tính chu kỳ kinh</h2><p class="muted">Các thông số được tự động tính từ những ngày hành kinh đã đánh dấu trên lịch. Nếu dữ liệu chưa đủ hoặc chu kỳ không đều, kết quả dự đoán sẽ để trống.</p></div>
+  <div class="patientNewAreaHeading menstrualAutoHeading"><span class="eyebrow">DỰ ĐOÁN TỪ NHẬT KÝ</span><h2>Tính chu kỳ kinh</h2><p class="muted">Hệ thống bắt đầu tính khi có ít nhất 1 chu kỳ trọn vẹn, lấy trung bình tối đa 3 chu kỳ gần nhất và dự kiến 3 kỳ kinh tiếp theo.</p></div>
   <div id="menstrualCycleResult" class="menstrualCycleResult" aria-live="polite">
     <h3>Kết quả ước tính</h3>
     <div class="menstrualCycleResultGrid">
       <article><small>Độ dài chu kỳ trung bình</small><strong id="averageCycleEstimate">—</strong></article>
       <article><small>Số ngày hành kinh trung bình</small><strong id="periodDurationEstimate">—</strong></article>
-      <article><small>Kỳ kinh tiếp theo dự kiến</small><strong id="nextPeriodEstimate">—</strong></article>
+      <article><small>Kỳ kinh tiếp theo dự kiến</small><strong id="nextPeriodEstimate">—</strong></article>\n      <article><small>Ba kỳ kinh dự kiến tiếp theo</small><strong id="nextThreePeriodsEstimate">—</strong></article>
       <article><small>Ngày rụng trứng ước tính</small><strong id="ovulationEstimate">—</strong></article>
       <article><small>Khoảng dễ thụ thai ước tính</small><strong id="fertileWindowEstimate">—</strong></article>
     </div>
@@ -984,7 +984,7 @@ document.addEventListener("DOMContentLoaded",function(){
  let markedDays={};try{markedDays=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};}catch(e){markedDays={};}
  const now=new Date();let shownMonth=new Date(now.getFullYear(),now.getMonth(),1);
  const todayKey=dateKey(now);
- let fertileStartKey=null,fertileEndKey=null,ovulationKey=null,nextPeriodStartKey=null,nextPeriodEndKey=null;
+ let fertileStartKey=null,fertileEndKey=null,ovulationKey=null,nextPeriodStartKey=null,nextPeriodEndKey=null,predictedPeriodKeys=new Set(),predictedStarts=[];
  // Giữ tháng hiện tại và 11 tháng liền trước; tự dọn dữ liệu cũ hơn 12 tháng.
  function pruneOldDays(){
    const firstRetainedMonth=new Date(now.getFullYear(),now.getMonth()-11,1);
@@ -1059,7 +1059,7 @@ document.addEventListener("DOMContentLoaded",function(){
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&menstrualUserId)syncMenstrualFromCloud(menstrualUserId);});
  function renderMonths(){
    scroller.innerHTML="";
-   for(let offset=-11;offset<=1;offset++){
+   for(let offset=-8;offset<=3;offset++){
      const date=new Date(now.getFullYear(),now.getMonth()+offset,1);
      const key=date.getFullYear()+"-"+pad(date.getMonth()+1);
      const activeKey=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1);
@@ -1078,12 +1078,12 @@ document.addEventListener("DOMContentLoaded",function(){
    const count=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,0).getDate();
    for(let day=1;day<=count;day++){
      const date=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),day),key=dateKey(date);
-     const isPredictedPeriod=!!(nextPeriodStartKey&&key===nextPeriodStartKey&&!markedDays[key]);
+     const isPredictedPeriod=predictedPeriodKeys.has(key)&&!markedDays[key];
      const isOvulation=!!(ovulationKey&&key===ovulationKey&&!markedDays[key]&&!isPredictedPeriod);
      const isFertile=!!(fertileStartKey&&fertileEndKey&&key>=fertileStartKey&&key<=fertileEndKey&&!markedDays[key]&&!isOvulation&&!isPredictedPeriod);
      const button=document.createElement("button");button.type="button";button.className="menstrualDay"+(markedDays[key]?" periodMarked":isPredictedPeriod?" predictedPeriodDay":isOvulation?" ovulationDay":isFertile?" fertileDay":"")+(key===todayKey?" today":"");
      if(isPredictedPeriod){button.style.setProperty("background-color","#fbd6e4","important");button.style.setProperty("border","2px solid #df8eae","important");button.style.setProperty("color","#873d5c","important");button.style.setProperty("font-weight","900","important");button.style.setProperty("box-shadow","inset 0 0 0 2px #fff0f5","important");}
-     button.textContent=String(day);button.setAttribute("aria-pressed",String(!!markedDays[key]));button.setAttribute("aria-label",fmt(date)+(markedDays[key]?", đã đánh dấu ngày có kinh":isPredictedPeriod?", ngày đầu kỳ kinh tiếp theo dự kiến":isOvulation?", ngày rụng trứng ước tính":isFertile?", thuộc khoảng dễ thụ thai":", chưa đánh dấu"));
+     button.textContent=String(day);button.setAttribute("aria-pressed",String(!!markedDays[key]));button.setAttribute("aria-label",fmt(date)+(markedDays[key]?", đã đánh dấu ngày có kinh":isPredictedPeriod?", ngày hành kinh dự kiến":isOvulation?", ngày rụng trứng ước tính":isFertile?", thuộc khoảng dễ thụ thai":", chưa đánh dấu"));
      button.addEventListener("click",()=>{const wasMarked=!!markedDays[key];if(wasMarked)delete markedDays[key];else markedDays[key]=true;saveDays(key,wasMarked);renderCalendar();renderSummary();});grid.appendChild(button);
    }
    renderSummary();
@@ -1096,7 +1096,7 @@ document.addEventListener("DOMContentLoaded",function(){
  }
  function setEstimate(id,value){byId(id).textContent=value||"—";}
  function calculateCycleFromCalendar(){
-   fertileStartKey=null;fertileEndKey=null;ovulationKey=null;nextPeriodStartKey=null;nextPeriodEndKey=null;
+   fertileStartKey=null;fertileEndKey=null;ovulationKey=null;nextPeriodStartKey=null;nextPeriodEndKey=null;predictedPeriodKeys=new Set();predictedStarts=[];
    const marked=Object.keys(markedDays).filter(k=>markedDays[k]&&k<=todayKey).sort();
    const episodes=[];
    marked.forEach(key=>{
@@ -1109,32 +1109,40 @@ document.addEventListener("DOMContentLoaded",function(){
      else episodes.push({start:key,end:key,length:1});
    });
    const starts=episodes.map(e=>new Date(e.start+"T00:00:00"));
-   const intervals=[];
-   for(let i=1;i<starts.length;i++)intervals.push(Math.round((starts[i]-starts[i-1])/86400000));
-   const durations=episodes.map(e=>e.length);
-   const avgDuration=durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):null;
+   const allIntervals=[];
+   for(let i=1;i<starts.length;i++)allIntervals.push(Math.round((starts[i]-starts[i-1])/86400000));
+   const intervals=allIntervals.slice(-3);
+   const recentDurations=episodes.slice(-3).map(e=>e.length);
+   const avgDuration=recentDurations.length?Math.round(recentDurations.reduce((a,b)=>a+b,0)/recentDurations.length):null;
+   setEstimate("periodDurationEstimate",avgDuration?avgDuration+" ngày":"");
    if(intervals.length<1){
-     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
-     byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 2 kỳ kinh (đánh dấu ngày bắt đầu của mỗi kỳ) để tính khoảng cách giữa hai chu kỳ.";
-     return;
-   }
-   const min=Math.min(...intervals),max=Math.max(...intervals);
-   if(min<21||max>45||(intervals.length>1&&max-min>7)){
-     ["averageCycleEstimate","periodDurationEstimate","nextPeriodEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
-     byId("menstrualCycleStatus").textContent="Chu kỳ có dấu hiệu không đều hoặc dao động nhiều; hệ thống để trống các dự đoán để tránh đưa ra kết quả thiếu tin cậy.";
+     ["averageCycleEstimate","nextPeriodEstimate","nextThreePeriodsEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
+     byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 2 ngày bắt đầu của hai kỳ kinh khác nhau để có 1 chu kỳ trọn vẹn và bắt đầu tính toán.";
      return;
    }
    const avgCycle=Math.round(intervals.reduce((a,b)=>a+b,0)/intervals.length);
-   setEstimate("periodDurationEstimate",avgDuration?avgDuration+" ngày":"");
-   const lastStart=starts[starts.length-1];
-   const next=addDays(lastStart,avgCycle),ovulation=addDays(next,-14);
-   nextPeriodStartKey=dateKey(next);
    setEstimate("averageCycleEstimate",avgCycle+" ngày");
+   const lastStart=starts[starts.length-1];
+   const canForecast=avgCycle>=21&&avgCycle<=45;
+   if(!canForecast){
+     ["nextPeriodEstimate","nextThreePeriodsEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
+     byId("menstrualCycleStatus").textContent="Đã tính được độ dài chu kỳ từ "+intervals.length+" chu kỳ gần nhất, nhưng độ dài trung bình nằm ngoài khoảng 21–45 ngày nên chưa đưa ra ngày dự kiến. Nên theo dõi thêm và cân nhắc thăm khám nếu tình trạng kéo dài.";
+     return;
+   }
+   for(let n=1;n<=3;n++){
+     const start=addDays(lastStart,avgCycle*n);
+     predictedStarts.push(start);
+     if(n===1)nextPeriodStartKey=dateKey(start);
+     const duration=Math.max(1,Math.min(7,avgDuration||5));
+     for(let day=0;day<duration;day++)predictedPeriodKeys.add(dateKey(addDays(start,day)));
+   }
+   const next=predictedStarts[0],ovulation=addDays(next,-14);
    setEstimate("nextPeriodEstimate",fmt(next));
+   setEstimate("nextThreePeriodsEstimate",predictedStarts.map((d,i)=>"Lần "+(i+1)+": "+fmt(d)).join(" · "));
    setEstimate("ovulationEstimate",fmt(ovulation));
    setEstimate("fertileWindowEstimate",fmt(addDays(ovulation,-5))+" – "+fmt(addDays(ovulation,1)));
    fertileStartKey=dateKey(addDays(ovulation,-5));fertileEndKey=dateKey(addDays(ovulation,1));ovulationKey=dateKey(ovulation);
-   byId("menstrualCycleStatus").textContent="Dự đoán được tính tự động từ "+intervals.length+" khoảng chu kỳ đã ghi nhận. Với 2 kỳ kinh, hệ thống dùng khoảng cách giữa hai ngày bắt đầu; khi có thêm dữ liệu, hệ thống tiếp tục cập nhật trung bình.";
+   byId("menstrualCycleStatus").textContent="Đã tính trung bình "+intervals.length+" chu kỳ gần nhất"+(intervals.length===3?" (3 chu kỳ gần nhất)":"")+". Lịch dự kiến hiển thị 3 kỳ kinh tiếp theo; kết quả sẽ tự cập nhật khi bệnh nhân ghi nhận thêm ngày hành kinh.";
  }
  renderMonths();renderCalendar();
 });
