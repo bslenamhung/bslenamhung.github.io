@@ -221,7 +221,7 @@ function renderRows(kind){
  list.replaceChildren();
  // In the infertility admin, keep search and the patient selector available,
  // but hide the long patient-card list. Records remain stored and selectable.
- if(kind==="infertility"){list.hidden=true;list.style.display="none";return;}
+ if(kind==="infertility"||kind==="gynecology"){list.hidden=true;list.style.display="none";return;}
  list.hidden=false;list.style.display="";
  if(!rows.length){
   const empty=document.createElement("p");empty.className="muted";
