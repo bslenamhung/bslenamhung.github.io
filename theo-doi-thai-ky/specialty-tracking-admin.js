@@ -436,7 +436,7 @@ function init(kind){
  }
  if(kind==="gynecology"){
   const para=$(c.form).elements.namedItem("para");
-  para?.addEventListener("input",()=>{const digits=String(para.value||"").replace(/\\D/g,"").slice(0,4);para.value=digits;});
+  para?.addEventListener("input",()=>{const digits=String(para.value||"").replace(/\D/g,"").slice(0,4);para.value=digits;});
  }
  ["patient_name","partner_name"].forEach(name=>{
   const field=$(c.form).elements.namedItem(name);
