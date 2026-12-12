@@ -434,6 +434,10 @@ function init(kind){
   };
   height?.addEventListener("input",updateBmi);weight?.addEventListener("input",updateBmi);
  }
+ if(kind==="gynecology"){
+  const para=$(c.form).elements.namedItem("para");
+  para?.addEventListener("input",()=>{const digits=String(para.value||"").replace(/\\D/g,"").slice(0,4);para.value=digits;});
+ }
  ["patient_name","partner_name"].forEach(name=>{
   const field=$(c.form).elements.namedItem(name);
   if(field){field.addEventListener("input",()=>{const start=field.selectionStart,end=field.selectionEnd;field.value=upperName(field.value);try{field.setSelectionRange(start,end);}catch(_){};});}
