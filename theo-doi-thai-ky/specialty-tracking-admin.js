@@ -413,9 +413,6 @@ function init(kind){
   back.addEventListener("click",()=>{$(c.detail).hidden=true;s.selected=null;$(c.list).scrollIntoView({behavior:"smooth",block:"start"});});
   detailHead.append(back);
  }
- if(kind==="gynecology"){
-  ["gynecologyDateOfBirth","gynecologyLastMenstrualPeriod","gynecologyVisitDate","gynecologyFollowUpDate"].forEach(id=>window.initBsHungDateCalendar?.(id));
- }
  if(kind==="infertility"){
   // Date input formatting and calendar are handled only by the shared
   // pregnancy date component in app-centiles-fix.js. Avoid duplicate validation.
