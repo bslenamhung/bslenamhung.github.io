@@ -153,7 +153,7 @@ async function initialize(id){
  if(!id||userId===id||!ensureUI())return;userId=id;showBell();
  await Promise.allSettled([checkSchedule(),checkMilestones(),checkAppointments(),checkCalendar()]);
  await refresh();
- if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await checkSchedule();await refresh();}},180000);
+ if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await Promise.allSettled([checkSchedule(),checkAppointments(),checkCalendar()]);await refresh();}},180000);
 }
 document.addEventListener("DOMContentLoaded",async()=>{
  ensureUI();
