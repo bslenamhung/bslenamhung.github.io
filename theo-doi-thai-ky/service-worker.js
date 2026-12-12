@@ -2,7 +2,7 @@
  * Chỉ cache vỏ ứng dụng và tài nguyên tĩnh cùng nguồn.
  * Không cache API, hồ sơ bệnh nhân, phiên đăng nhập hoặc dữ liệu Supabase.
  */
-const CACHE_NAME = "bs-hung-pwa-shell-v180";
+const CACHE_NAME = "bs-hung-pwa-shell-v181";
 const APP_BASE = new URL("./", self.registration.scope);
 const SHELL_FILES = [
   "./",
@@ -121,9 +121,9 @@ self.addEventListener("push", event => {
       data: { url: String(payload.url || "./index.html"), unread_count: Number(payload.unread_count || 0) }
     };
     await self.registration.showNotification(title, options);
-    if (self.registration.setAppBadge && Number.isFinite(options.data.unread_count)) {
-      if (options.data.unread_count > 0) await self.registration.setAppBadge(options.data.unread_count);
-      else if (self.registration.clearAppBadge) await self.registration.clearAppBadge();
+    if (self.navigator && "setAppBadge" in self.navigator && Number.isFinite(options.data.unread_count)) {
+      if (options.data.unread_count > 0) await self.navigator.setAppBadge(options.data.unread_count);
+      else if ("clearAppBadge" in self.navigator) await self.navigator.clearAppBadge();
     }
   })());
 });
