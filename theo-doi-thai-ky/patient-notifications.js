@@ -102,8 +102,12 @@ async function openItem(id){
  else if(row.target==="calendar"){document.querySelector('#patientBottomNav [data-target="digital"]')?.click();setTimeout(()=>{const c=$("perpetualCalendar");if(c){c.hidden=false;c.scrollIntoView({behavior:"smooth",block:"start"});}},120);}
 }
 async function checkSchedule(){
- try{const r=await fetch("../data.json?notification_check="+Date.now(),{cache:"no-store"});if(!r.ok)return;const data=await r.json(),clinic=data?.clinic||{},src=String(clinic.weeklyScheduleImage||"").trim();if(!src)return;
-  const label=String(clinic.hours||"").split("\n").find(x=>/lịch khám/i.test(x))||"Phòng khám đã đăng tải lịch khám tuần mới.";
+ try{
+  const response=await fetch("https://tufzlxfrtdhestbemcly.supabase.co/rest/v1/site_content_public?id=eq.1&select=content",{cache:"no-store",headers:{apikey:"sb_publishable_gsKYsz40vs6iyWqkb6zyqg_OwoM8k87",Authorization:"Bearer sb_publishable_gsKYsz40vs6iyWqkb6zyqg_OwoM8k87"}});
+  if(!response.ok)return;
+  const rows=await response.json(),clinic=rows?.[0]?.content?.clinic||{},src=String(clinic.weeklyScheduleImage||"").trim();
+  if(!src)return;
+  const label=String(clinic.hours||"").split("\\n").find(x=>/lịch khám/i.test(x))||"Phòng khám đã đăng tải lịch khám tuần mới.";
   await add({event_key:"weekly-schedule:"+src,type:"weekly_schedule",title:"Lịch khám tuần này đã được cập nhật",body:label,date:today(),target:"weeklySchedule"});
  }catch(e){console.warn("Không kiểm tra được lịch khám tuần này:",e);}
 }
