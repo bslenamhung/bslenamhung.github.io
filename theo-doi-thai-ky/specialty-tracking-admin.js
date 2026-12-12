@@ -121,6 +121,30 @@ async function loadRows(kind){
   }
  }
  renderRows(kind);
+ if(kind==="gynecology"){
+  const search=$("gynecologySearch"),count=$("gynecologyPatientSearchCount"),select=$("gynecologyPatientSelect");
+  const terms=normalizeSpecialtySearch(search?.value||"").split(/\\s+/).filter(Boolean);
+  const filtered=s.rows.filter(r=>{
+   const haystack=normalizeSpecialtySearch([r.patient_name,r.record_code,r.phone].filter(Boolean).join(" "));
+   return terms.every(term=>haystack.includes(term));
+  });
+  if(select){
+   select.replaceChildren();
+   select.add(new Option("— Chọn bệnh nhân —",""));
+   filtered.forEach(r=>select.add(new Option((r.patient_name||"Chưa có họ tên")+" · "+(r.record_code||"Chưa có mã hồ sơ")+(r.phone?" · "+r.phone:""),r.id)));
+   select.value=s.selected?.id||"";
+  }
+  if(count)count.textContent=terms.length?"Tìm thấy "+filtered.length+" / "+s.rows.length+" hồ sơ phụ khoa.":"Có "+s.rows.length+" hồ sơ trong nhóm theo dõi phụ khoa.";
+  if(list)list.hidden=false;
+  if(list&&!list.children.length&&filtered.length){
+   filtered.forEach(r=>{
+    const card=document.createElement("article");card.className="specialtyRecordCard";
+    const text=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+    name.textContent=r.patient_name||"Chưa có họ tên";meta.textContent=(r.record_code||"Chưa có mã hồ sơ")+" · "+(r.phone||"Chưa có số điện thoại");
+    text.append(name,meta);const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="Mở hồ sơ";button.addEventListener("click",()=>openRecord("gynecology",r.id));card.append(text,button);list.append(card);
+   });
+  }
+ }
  status.textContent="Có "+s.rows.length+" hồ sơ trong nhóm theo dõi.";
  const searchCount=kind==="infertility"?$("infertilityPatientSearchCount"):null;
  if(searchCount&&!s.rows.length)searchCount.textContent="Chưa có hồ sơ vô sinh. Bấm “Tạo tài khoản mới” để bắt đầu.";
