@@ -1085,7 +1085,7 @@ $("createPatientForm").addEventListener("submit", async e => {
     await loadRegistrationRequests();
   }
   fail("createMessage", "Đã tạo tài khoản " + username + ". "+(hasBabyInfo?"Hồ sơ em bé đã được chuyển sang Theo dõi sau sinh. ":"Tuổi thai hôm nay: " + gestationText(newGa) + ". ")+"Hãy trao mật khẩu riêng cho bệnh nhân.");
-  $("createPatientForm").reset(); $("newPatientGestation").textContent="Nhập ngày dự sinh để tự tính tuổi thai."; await loadPatients();
+  $("createPatientForm").reset(); if(newPasswordInput){newPasswordInput.type="password";newPasswordInput.value="";} if(toggleNewPassword){toggleNewPassword.textContent="Hiện";toggleNewPassword.setAttribute("aria-label","Hiện mật khẩu khởi tạo");} if($("newPasswordHint"))$("newPasswordHint").textContent="Mật khẩu đang được ẩn. Bấm Hiện nếu cần kiểm tra nội dung."; $("newPatientGestation").textContent="Nhập ngày dự sinh để tự tính tuổi thai."; await loadPatients();
 });
 async function deleteFetalRecord(r) {
   if (user?.app_metadata?.role !== "admin" || !selectedPatient || !r?.id) {
