@@ -161,6 +161,29 @@ async function loadRows(kind){
 function normalizeSpecialtySearch(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLocaleLowerCase("vi").trim();
 }
+async function deleteSpecialtyRecord(kind,row,button){
+ const c=configs[kind],s=state[kind],status=$(c.status);
+ if(!row?.id)return;
+ if(!await isAdmin()){if(status)status.textContent="Phiên quản trị không hợp lệ. Vui lòng đăng nhập lại.";return;}
+ const hasVisits=!!(s.selected?.id===row.id);
+ const message="Bạn có chắc chắn muốn xóa hồ sơ "+(row.patient_name||row.record_code||"")+" và toàn bộ lịch sử khám liên quan? Thao tác không thể hoàn tác. Tài khoản đăng nhập bệnh nhân (nếu có) sẽ không bị xóa.";
+ if(!window.confirm(message))return;
+ if(button){button.disabled=true;button.textContent="Đang xóa…";}
+ try{
+  const {error:visitsError}=await db.from(c.visits).delete().eq("record_id",row.id);
+  if(visitsError)throw visitsError;
+  const {error:recordError}=await db.from(c.table).delete().eq("id",row.id);
+  if(recordError)throw recordError;
+  if(s.selected?.id===row.id){s.selected=null;$(c.detail).hidden=true;}
+  await loadRows(kind);
+  if(status)status.textContent="Đã xóa hồ sơ "+(row.patient_name||row.record_code||"")+" và lịch sử khám liên quan.";
+ }catch(error){
+  console.error("Không xóa được hồ sơ "+kind+":",error);
+  if(status)status.textContent="Chưa xóa được hồ sơ: "+(error?.message||"Lỗi không xác định")+". Vui lòng kiểm tra quyền quản trị.";
+  if(button){button.disabled=false;button.textContent="Xóa hồ sơ";}
+ }
+}
+
 function renderRows(kind){
  const c=configs[kind],s=state[kind];
  const search=$(c.search),list=$(c.list);
@@ -239,9 +262,18 @@ function renderRows(kind){
    name.textContent=r.patient_name||"Chưa có họ tên";
    meta.textContent=(r.record_code||"Chưa có mã hồ sơ")+" · "+(r.phone||"Chưa có số điện thoại")+" · "+(r.status||"Đang theo dõi");
    text.append(name,meta);
+   const actions=document.createElement("div");actions.className="specialtyCardActions";
    const open=document.createElement("button");open.type="button";open.className="secondary";open.textContent="Mở hồ sơ";
    open.addEventListener("click",()=>openRecord(kind,r.id));
-   card.append(text,open);
+   actions.append(open);
+   if(kind==="gynecology"){
+    const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Sửa hồ sơ";
+    edit.addEventListener("click",async()=>{await openRecord(kind,r.id);$(c.edit).click();});
+    const remove=document.createElement("button");remove.type="button";remove.className="secondary specialtyDeleteButton";remove.textContent="Xóa hồ sơ";
+    remove.addEventListener("click",()=>deleteSpecialtyRecord(kind,r,remove));
+    actions.append(edit,remove);
+   }
+   card.append(text,actions);
   }
   list.append(card);
  });
