@@ -2,7 +2,7 @@
  * Chỉ cache vỏ ứng dụng và tài nguyên tĩnh cùng nguồn.
  * Không cache API, hồ sơ bệnh nhân, phiên đăng nhập hoặc dữ liệu Supabase.
  */
-const CACHE_NAME = "bs-hung-pwa-shell-v172";
+const CACHE_NAME = "bs-hung-pwa-shell-v173";
 const APP_BASE = new URL("./", self.registration.scope);
 const SHELL_FILES = [
   "./",
@@ -82,7 +82,7 @@ self.addEventListener("fetch", event => {
     const cache = await caches.open(CACHE_NAME);
     // JavaScript must be network-first: query-string version bumps alone are
     // insufficient when Cache.match(ignoreSearch:true) is used on iOS Safari.
-    if (/\\.js$/i.test(url.pathname)) {
+    if (/\.js$/i.test(url.pathname)) {
       try {
         const response = await fetch(request, { cache: "no-store" });
         if (response && response.ok && response.type === "basic") {
