@@ -228,9 +228,17 @@ async function loadWeeklyClinicSchedule(){
  panel.hidden=false;imgLink.hidden=false;
  imgLink.href="https://bslenamhung.github.io/#weeklyScheduleWrap";
  try{
-  const response=await fetch("../data.json",{cache:"default"});
-  if(!response.ok)throw new Error("Không tải được ảnh lịch phòng khám");
-  const data=await response.json(),clinic=data?.clinic||{};
+  let data=null;
+  try{
+   const response=await fetch("https://tufzlxfrtdhestbemcly.supabase.co/rest/v1/site_content_public?id=eq.1&select=content",{cache:"no-store",headers:{apikey:"sb_publishable_gsKYsz40vs6iyWqkb6zyqg_OwoM8k87",Authorization:"Bearer sb_publishable_gsKYsz40vs6iyWqkb6zyqg_OwoM8k87"}});
+   if(response.ok){const rows=await response.json();data=rows?.[0]?.content||null;}
+  }catch(publicContentError){console.warn("Không đọc được lịch từ dữ liệu website mới nhất; thử bản dự phòng.",publicContentError);}
+  if(!data){
+   const fallback=await fetch("../data.json",{cache:"no-store"});
+   if(!fallback.ok)throw new Error("Không tải được ảnh lịch phòng khám");
+   data=await fallback.json();
+  }
+  const clinic=data?.clinic||{};
   const src=typeof clinic.weeklyScheduleImage==="string"?clinic.weeklyScheduleImage.trim():"";
   if(!src){
    img.removeAttribute("src");
