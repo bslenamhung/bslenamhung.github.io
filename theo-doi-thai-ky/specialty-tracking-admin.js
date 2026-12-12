@@ -188,7 +188,7 @@ function renderRows(kind){
   return;
  }
  const select=$("gynecologyPatientSelect"),count=$("gynecologyPatientSearchCount"),profile=$("gynecologyPatientProfile");
- const terms=q.split(/\\s+/).filter(Boolean);
+ const terms=q.split(/\s+/).filter(Boolean);
  const rows=s.rows.filter(r=>{
   const haystack=normalizeSpecialtySearch([r.record_code,r.patient_name,r.phone].filter(Boolean).join(" "));
   return terms.every(term=>haystack.includes(term));
@@ -205,15 +205,6 @@ function renderRows(kind){
   text.append(strong,small);const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="Mở hồ sơ";button.addEventListener("click",()=>openRecord(kind,r.id));
   card.append(text,button);list.append(card);
  });
- if(!rows.length){const p=document.createElement("p");p.className="muted";p.textContent=s.rows.length?"Không tìm thấy hồ sơ phù hợp.":"Chưa có hồ sơ. Bấm “Tạo hồ sơ” để bắt đầu.";list.append(p);return;}
- rows.forEach(r=>{
-  const card=document.createElement("article");card.className="specialtyRecordCard";
-  const text=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
-  strong.textContent=r.patient_name;small.textContent=r.record_code+" · "+(r.phone||"Chưa có số điện thoại")+" · "+(r.status||"Đang theo dõi");
-  text.append(strong,small);const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="Mở hồ sơ";button.addEventListener("click",()=>openRecord(kind,r.id));
-  card.append(text,button);list.append(card);
- });
-}
 async function openRecord(kind,id){
  const c=configs[kind],s=state[kind],row=s.rows.find(r=>r.id===id);if(!row)return;
  s.selected=row;$(c.detail).hidden=false;$(c.detailTitle).textContent=row.patient_name+" · "+row.record_code;
