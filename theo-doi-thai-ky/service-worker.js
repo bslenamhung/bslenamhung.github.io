@@ -2,7 +2,7 @@
  * Chỉ cache vỏ ứng dụng và tài nguyên tĩnh cùng nguồn.
  * Không cache API, hồ sơ bệnh nhân, phiên đăng nhập hoặc dữ liệu Supabase.
  */
-const CACHE_NAME = "bs-hung-pwa-shell-v179";
+const CACHE_NAME = "bs-hung-pwa-shell-v181";
 const APP_BASE = new URL("./", self.registration.scope);
 const SHELL_FILES = [
   "./",
@@ -102,5 +102,44 @@ self.addEventListener("fetch", event => {
     } catch (error) {
       return Response.error();
     }
+  })());
+});
+
+
+// Web Push: show the OS notification even when the installed PWA is closed.
+// The server-side sender is configured separately; never put VAPID private keys here.
+self.addEventListener("push", event => {
+  event.waitUntil((async () => {
+    let payload = {};
+    try { payload = event.data ? event.data.json() : {}; } catch (_) {}
+    const title = String(payload.title || "Phòng khám BS Lê Nam Hùng");
+    const options = {
+      body: String(payload.body || "Bạn có thông báo mới."),
+      icon: new URL("./clinic-logo-bs-hung.jpg", APP_BASE).href,
+      badge: new URL("./clinic-logo-bs-hung.jpg", APP_BASE).href,
+      tag: String(payload.tag || payload.event_key || "bs-hung-notification"),
+      data: { url: String(payload.url || "./index.html"), unread_count: Number(payload.unread_count || 0) }
+    };
+    await self.registration.showNotification(title, options);
+    if (self.navigator && "setAppBadge" in self.navigator && Number.isFinite(options.data.unread_count)) {
+      if (options.data.unread_count > 0) await self.navigator.setAppBadge(options.data.unread_count);
+      else if ("clearAppBadge" in self.navigator) await self.navigator.clearAppBadge();
+    }
+  })());
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "./index.html", APP_BASE).href;
+  event.waitUntil((async () => {
+    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of clientsList) {
+      if (client.url.startsWith(APP_BASE.href) && "focus" in client) {
+        await client.focus();
+        if ("navigate" in client) await client.navigate(target);
+        return;
+      }
+    }
+    await self.clients.openWindow(target);
   })());
 });

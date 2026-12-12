@@ -64,24 +64,55 @@ function showBell(){
  if(b)b.hidden=!userId||!v||v.hidden;
  if(b&&b.hidden)closePanel();
 }
-function openPanel(){opened=true;$("patientNotificationPanel").hidden=false;$("patientNotificationBell").setAttribute("aria-expanded","true");refresh();}
+function base64UrlToUint8Array(value){
+ const padding="=".repeat((4-value.length%4)%4);
+ const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));
+ return Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+}
+let pushSetupPromise=null;
+async function ensurePushSubscription(){
+ if(pushSetupPromise)return pushSetupPromise;
+ pushSetupPromise=(async()=>{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(isIOS&&!standalone)return;
+  let permission=Notification.permission;
+  if(permission==="default")permission=await Notification.requestPermission();
+  if(permission!=="granted")return;
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   const {data,error}=await db.functions.invoke("patient-push",{body:{action:"public_key"}});
+   if(error||!data?.publicKey)throw error||new Error("Không lấy được khóa đăng ký thông báo.");
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToUint8Array(data.publicKey)});
+  }
+  const {error}=await db.functions.invoke("patient-push",{body:{action:"subscribe",subscription:subscription.toJSON()}});
+  if(error)throw error;
+ })().catch(error=>console.warn("Chưa đăng ký được thông báo đẩy:",error)).finally(()=>{pushSetupPromise=null;});
+ return pushSetupPromise;
+}
+function openPanel(){opened=true;$("patientNotificationPanel").hidden=false;$("patientNotificationBell").setAttribute("aria-expanded","true");ensurePushSubscription();refresh();}
 function closePanel(){opened=false;const p=$("patientNotificationPanel"),b=$("patientNotificationBell");if(p)p.hidden=true;if(b)b.setAttribute("aria-expanded","false");}
 function draw(){
  const list=$("patientNotificationList"),summary=$("patientNotificationSummary"),badge=$("patientNotificationBell")?.querySelector(".patientNotificationCount");
  if(!list||!summary||!badge)return;
- const unread=items.filter(x=>!x.read_at).length;summary.textContent=unread?unread+" thông báo chưa đọc":"Bạn đã xem hết thông báo";
+ const unread=items.filter(x=>!x.read_at).length;summary.textContent=unread?unread+" thông báo chưa đọc":"Bạn đã xem hết thông báo";syncAppBadge(unread);
  badge.hidden=!unread;badge.textContent=unread>99?"99+":String(unread);list.replaceChildren();
  if(!items.length){const p=document.createElement("p");p.className="patientNotificationEmpty";p.textContent="Chưa có thông báo mới.";list.append(p);return;}
  items.forEach(row=>{
   const b=document.createElement("button");b.type="button";b.className="patientNotificationItem"+(row.read_at?"":" is-unread");b.dataset.id=row.id;
-  const type=row.notification_type==="weekly_schedule"?"LỊCH KHÁM TUẦN NÀY":row.notification_type==="pregnancy_milestone"?"MỐC THAI KỲ":row.notification_type==="calendar_reminder"?"LỊCH VẠN NIÊN":row.notification_type==="appointment"?"LỊCH HẸN":"PHÒNG KHÁM";
+  const type=row.notification_type==="weekly_schedule"?"LỊCH KHÁM TUẦN NÀY":row.notification_type==="pregnancy_milestone"?"MỐC THAI KỲ":row.notification_type==="calendar_reminder"?"LỊCH VẠN NIÊN":row.notification_type==="appointment"?"LỊCH HẸN":row.notification_type==="doctor_message"?"BÁC SĨ NHẮN TIN":row.notification_type==="postpartum_followup"?"LỊCH KHÁM LẠI CỦA MẸ":row.notification_type==="vaccine_reminder"?"LỊCH TIÊM CHỦNG":"PHÒNG KHÁM";
   const body=row.notification_type==="weekly_schedule"?"":row.body;
   b.innerHTML='<span class="patientNotificationType">'+esc(type)+'</span><strong>'+esc(row.title)+'</strong>'+(body?'<span>'+esc(body)+'</span>':"")+'<small>'+(row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleDateString("vi-VN"))+'</small>';list.append(b);
  });
 }
+async function syncAppBadge(count){
+ try{if(!("setAppBadge" in navigator))return;if(count>0)await navigator.setAppBadge(count);else if("clearAppBadge" in navigator)await navigator.clearAppBadge();}catch(error){console.debug("Không cập nhật được huy hiệu ứng dụng:",error);}
+}
 async function refresh(){
  if(!userId)return;
- const {data,error}=await db.from("patient_notifications").select("id,event_key,notification_type,title,body,event_date,target,read_at,created_at").eq("patient_user_id",userId).in("notification_type",["weekly_schedule","calendar_reminder"]).order("created_at",{ascending:false}).limit(60);
+ const {data,error}=await db.from("patient_notifications").select("id,event_key,notification_type,title,body,event_date,target,read_at,created_at").eq("patient_user_id",userId).order("created_at",{ascending:false}).limit(60);
  if(error){console.warn("Không tải được thông báo bệnh nhân:",error);const l=$("patientNotificationList");if(l)l.textContent="Chưa tải được thông báo. Vui lòng thử lại.";return;}
  items=data||[];draw();
 }
@@ -100,6 +131,8 @@ async function openItem(id){
  if(!row.read_at){const now=new Date().toISOString();const {error}=await db.from("patient_notifications").update({read_at:now}).eq("id",id).eq("patient_user_id",userId).is("read_at",null);if(!error)row.read_at=now;draw();}
  closePanel();
  if(row.target==="weeklySchedule")document.querySelector('#patientBottomNav [data-target="weeklySchedule"]')?.click();
+ else if(row.target==="postpartum")window.location.href="./postpartum.html";
+ else if(row.target==="doctorMessage")window.location.href="./tro-ly-ai.html";
  else if(row.target==="calendar"){document.querySelector('#patientBottomNav [data-target="digital"]')?.click();setTimeout(()=>{const c=$("perpetualCalendar");if(c){c.hidden=false;c.scrollIntoView({behavior:"smooth",block:"start"});}},120);}
 }
 async function checkSchedule(){
@@ -118,13 +151,15 @@ async function checkMilestones(){
  for(const [key,start,end,label] of list){if(ga>=start*7-7&&ga<=end*7+6)await add({event_key:"pregnancy-milestone:"+due.replaceAll("-","")+":"+key,type:"pregnancy_milestone",title:"Sắp đến mốc khám thai quan trọng",body:label+". Mẹ vui lòng xem lịch và liên hệ phòng khám để được hướng dẫn.",date:iso(addDays(now,Math.max(0,start*7-ga))),target:"weeklySchedule"});}
 }
 async function checkAppointments(){
- const start=today(),end=iso(addDays(new Date(),3));
- const [visits,vaccines]=await Promise.all([
+ const start=today(),end=iso(addDays(new Date(),7));
+ const [visits,vaccines,maternal]=await Promise.all([
   db.from("fetal_weight_records").select("follow_up_date").eq("patient_user_id",userId).not("follow_up_date","is",null).gte("follow_up_date",start).lte("follow_up_date",end),
-  db.from("patient_vaccination_records").select("id,vaccine_name,dose_label,planned_date").eq("patient_user_id",userId).eq("status","planned").not("planned_date","is",null).gte("planned_date",start).lte("planned_date",end)
+  db.from("patient_vaccination_records").select("id,vaccine_name,dose_label,planned_date").eq("patient_user_id",userId).eq("status","planned").not("planned_date","is",null).gte("planned_date",start).lte("planned_date",end),
+  db.from("patient_postpartum_profiles").select("maternal_follow_up_date").eq("patient_user_id",userId).not("maternal_follow_up_date","is",null).gte("maternal_follow_up_date",start).lte("maternal_follow_up_date",end).maybeSingle()
  ]);
  for(const row of visits.data||[]){const diff=Math.round((Date.parse(row.follow_up_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"follow-up:"+row.follow_up_date,type:"appointment",title:"Nhắc lịch tái khám",body:diff===0?"Hôm nay là ngày tái khám.":"Bạn có lịch tái khám sau "+diff+" ngày.",date:row.follow_up_date,target:"weeklySchedule"});}
- for(const row of vaccines.data||[]){const diff=Math.round((Date.parse(row.planned_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"vaccine:"+row.id,type:"appointment",title:"Nhắc lịch tiêm chủng",body:(row.vaccine_name||"Vắc xin")+(row.dose_label?" · "+row.dose_label:"")+(diff===0?" — đến lịch hôm nay.":" — còn "+diff+" ngày."),date:row.planned_date,target:"weeklySchedule"});}
+ for(const row of vaccines.data||[]){const diff=Math.round((Date.parse(row.planned_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"vaccine:"+row.id,type:"vaccine_reminder",title:"Nhắc lịch tiêm chủng của bé",body:(row.vaccine_name||"Vắc xin")+(row.dose_label?" · "+row.dose_label:"")+(diff===0?" — đến lịch hôm nay.":" — còn "+diff+" ngày."),date:row.planned_date,target:"postpartum"});}
+ const maternalDate=maternal.data?.maternal_follow_up_date;if(maternalDate){const diff=Math.round((Date.parse(maternalDate+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"postpartum-maternal-followup:"+maternalDate,type:"postpartum_followup",title:"Nhắc lịch khám lại sau sinh của mẹ",body:diff===0?"Hôm nay mẹ đến lịch khám lại.":"Mẹ có lịch khám lại sau "+diff+" ngày.",date:maternalDate,target:"postpartum"});}
 }
 // Thuật toán đổi âm-dương dùng cùng công thức của Lịch vạn niên trong cổng bệnh nhân.
 const jd=(d,m,y)=>{const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3,j=d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;return j<2299161?d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-32083:j;};
@@ -151,9 +186,9 @@ async function checkCalendar(){
 }
 async function initialize(id){
  if(!id||userId===id||!ensureUI())return;userId=id;showBell();
- await Promise.allSettled([checkSchedule(),checkCalendar()]);
+ await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments()]);
  await refresh();
- if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await Promise.allSettled([checkSchedule(),checkCalendar()]);await refresh();}},180000);
+ if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments()]);await refresh();}},180000);
 }
 document.addEventListener("DOMContentLoaded",async()=>{
  ensureUI();
@@ -165,6 +200,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
   if(data?.session?.user?.app_metadata?.role==="patient")await initialize(data.session.user.id);
  }catch(error){console.warn("Không đọc được phiên thông báo:",error);}
  document.addEventListener("visibilitychange",()=>{
-  if(!document.hidden&&userId){Promise.allSettled([checkSchedule(),checkCalendar()]).then(refresh);}
+  if(!document.hidden&&userId){Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments()]).then(refresh);}
  });
 });
