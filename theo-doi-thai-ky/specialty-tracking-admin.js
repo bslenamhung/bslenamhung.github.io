@@ -55,7 +55,7 @@ function viDateToIso(value){
  return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
 }
 function formatViDateInput(input){
- const digits=String(input.value||"").replace(/\\D/g,"").slice(0,8);
+ const digits=String(input.value||"").replace(/\D/g,"").slice(0,8);
  input.value=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
 }
 const DATE_FIELDS=new Set(["date_of_birth","last_menstrual_period","visit_date","follow_up_date"]);
