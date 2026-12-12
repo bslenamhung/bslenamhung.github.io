@@ -205,6 +205,7 @@ function renderRows(kind){
   text.append(strong,small);const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="Mở hồ sơ";button.addEventListener("click",()=>openRecord(kind,r.id));
   card.append(text,button);list.append(card);
  });
+}
 async function openRecord(kind,id){
  const c=configs[kind],s=state[kind],row=s.rows.find(r=>r.id===id);if(!row)return;
  s.selected=row;$(c.detail).hidden=false;$(c.detailTitle).textContent=row.patient_name+" · "+row.record_code;
