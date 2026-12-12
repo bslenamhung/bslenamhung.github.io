@@ -103,6 +103,8 @@ async function openItem(id){
  if(!row.read_at){const now=new Date().toISOString();const {error}=await db.from("patient_notifications").update({read_at:now}).eq("id",id).eq("patient_user_id",userId).is("read_at",null);if(!error)row.read_at=now;draw();}
  closePanel();
  if(row.target==="weeklySchedule")document.querySelector('#patientBottomNav [data-target="weeklySchedule"]')?.click();
+ else if(row.target==="postpartum")window.location.href="./postpartum.html";
+ else if(row.target==="doctorMessage")window.location.href="./tro-ly-ai.html";
  else if(row.target==="calendar"){document.querySelector('#patientBottomNav [data-target="digital"]')?.click();setTimeout(()=>{const c=$("perpetualCalendar");if(c){c.hidden=false;c.scrollIntoView({behavior:"smooth",block:"start"});}},120);}
 }
 async function checkSchedule(){
