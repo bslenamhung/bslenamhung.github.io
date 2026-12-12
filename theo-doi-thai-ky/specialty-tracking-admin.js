@@ -94,49 +94,68 @@ async function refreshSpecialtyCounts(){
  }
 }
 async function loadRows(kind){
- const c=configs[kind],s=state[kind],status=$(c.status),list=$(c.list);
+ const c=configs[kind],s=state[kind];
+ const status=$(c.status),list=$(c.list);
  const count=$(kind==="infertility"?"infertilityPatientSearchCount":"gynecologyPatientSearchCount");
  const select=$(kind==="infertility"?"infertilityPatientSelect":"gynecologyPatientSelect");
- $(c.detail).hidden=true;s.selected=null;
- if(!await isAdmin()){
-  status.textContent="Chỉ tài khoản quản trị của phòng khám mới được truy cập khu vực này.";
-  if(list){list.replaceChildren();list.hidden=true;}
-  if(count)count.textContent="Không thể tải danh sách khi chưa xác thực quyền quản trị.";
-  return;
- }
- status.textContent="Đang tải hồ sơ…";
+ const requestId=(s.loadRequestId||0)+1;s.loadRequestId=requestId;
+ const isLatest=()=>s.loadRequestId===requestId;
+ const setSelectMessage=message=>{
+  if(!select)return;
+  select.replaceChildren();
+  const option=document.createElement("option");option.value="";option.textContent=message;
+  select.append(option);
+ };
+ if(status)status.textContent="Đang tải hồ sơ…";
  if(count)count.textContent="Đang tải danh sách bệnh nhân…";
- if(select)select.replaceChildren(new Option("Đang tải danh sách…",""));
+ setSelectMessage("Đang tải danh sách…");
  if(list){list.replaceChildren();list.hidden=false;}
- const {data,error}=await db.from(c.table).select("*").order("updated_at",{ascending:false});
- if(error){
-  status.textContent="Không tải được hồ sơ. Vui lòng thử Làm mới. ("+error.code+")";
-  if(count)count.textContent="Không tải được danh sách bệnh nhân. Vui lòng bấm Làm mới.";
-  if(select)select.replaceChildren(new Option("Không tải được danh sách",""));
-  console.error("Lỗi tải danh sách "+kind,error);return;
- }
- s.rows=data||[];
- // Infertility records may keep account identity in profiles; merge it before rendering.
- if(kind==="infertility"){
-  const linkedIds=[...new Set(s.rows.map(r=>r.patient_user_id).filter(Boolean))];
-  if(linkedIds.length){
-   const {data:profiles,error:profilesError}=await db.from("profiles").select("user_id,username,display_name,phone,created_at").in("user_id",linkedIds);
-   if(profilesError)console.error("Không tải được thông tin tài khoản trong danh sách vô sinh:",profilesError);
-   else{
-    const byId=new Map((profiles||[]).map(p=>[p.user_id,p]));
-    s.rows=s.rows.map(r=>{const p=byId.get(r.patient_user_id);return p?{...r,username:p.username||"",patient_name:r.patient_name||p.display_name||"",phone:r.phone||p.phone||"",account_created_at:p.created_at||""}:r;});
+ if($(c.detail))$(c.detail).hidden=true;
+ s.selected=null;
+ try{
+  if(!await isAdmin()){
+   if(!isLatest())return;
+   if(status)status.textContent="Chỉ tài khoản quản trị của phòng khám mới được truy cập khu vực này.";
+   if(count)count.textContent="Không thể tải danh sách khi chưa xác thực quyền quản trị.";
+   setSelectMessage("Không có quyền truy cập");
+   if(list){list.replaceChildren();list.hidden=true;}
+   return;
+  }
+  const {data,error}=await db.from(c.table).select("*").order("updated_at",{ascending:false});
+  if(!isLatest())return;
+  if(error)throw error;
+  let rows=data||[];
+  if(kind==="infertility"){
+   const linkedIds=[...new Set(rows.map(r=>r.patient_user_id).filter(Boolean))];
+   if(linkedIds.length){
+    const {data:profiles,error:profilesError}=await db.from("profiles").select("user_id,username,display_name,phone,created_at").in("user_id",linkedIds);
+    if(!isLatest())return;
+    if(profilesError)console.error("Không tải được thông tin tài khoản trong danh sách vô sinh:",profilesError);
+    else{
+     const byId=new Map((profiles||[]).map(p=>[p.user_id,p]));
+     rows=rows.map(r=>{const p=byId.get(r.patient_user_id);return p?{...r,username:p.username||"",patient_name:r.patient_name||p.display_name||"",phone:r.phone||p.phone||"",account_created_at:p.created_at||""}:r;});
+    }
    }
   }
- }
- const badge=$(kind==="infertility"?"infertilityPatientCount":"gynecologyPatientCount");
- if(badge)badge.textContent=String(s.rows.length);
- try{
+  if(!isLatest())return;
+  s.rows=rows;
+  const badge=$(kind==="infertility"?"infertilityPatientCount":"gynecologyPatientCount");
+  if(badge)badge.textContent=String(rows.length);
   renderRows(kind);
-  status.textContent="Có "+s.rows.length+(kind==="infertility"?" hồ sơ trong nhóm theo dõi vô sinh.":" hồ sơ trong nhóm theo dõi phụ khoa.");
- }catch(renderError){
-  status.textContent="Đã tải "+s.rows.length+" hồ sơ nhưng không thể hiển thị danh sách. Vui lòng làm mới.";
-  if(count)count.textContent="Lỗi hiển thị danh sách: "+(renderError?.message||"không xác định");
-  console.error("Lỗi hiển thị danh sách "+kind,renderError);
+  if(status)status.textContent="Có "+rows.length+(kind==="infertility"?" hồ sơ trong nhóm theo dõi vô sinh.":" hồ sơ trong nhóm theo dõi phụ khoa.");
+ }catch(loadError){
+  if(!isLatest())return;
+  console.error("Lỗi tải/hiển thị danh sách "+kind,loadError);
+  const detail=loadError?.message||loadError?.code||"Lỗi không xác định";
+  if(status)status.textContent="Không thể tải đầy đủ danh sách bệnh nhân. Vui lòng bấm Làm mới.";
+  if(count)count.textContent="Lỗi tải danh sách: "+detail;
+  setSelectMessage("Không tải được danh sách");
+  if(list){
+   list.replaceChildren();
+   const p=document.createElement("p");p.className="muted";
+   p.textContent="Chưa thể hiển thị danh sách. Hãy bấm Làm mới để thử lại.";
+   list.append(p);
+  }
  }
 }
 function normalizeSpecialtySearch(value){
@@ -151,13 +170,10 @@ function renderRows(kind){
  const q=normalizeSpecialtySearch(search?.value||"");
  const terms=q.split(/\s+/).filter(Boolean);
  const rows=(s.rows||[]).filter(r=>{
-  const haystack=normalizeSpecialtySearch([
-   r.patient_name,r.username,r.record_code,r.phone,r.status
-  ].filter(Boolean).join(" "));
+  const haystack=normalizeSpecialtySearch([r.patient_name,r.username,r.record_code,r.phone,r.status].filter(Boolean).join(" "));
   return terms.every(term=>haystack.includes(term));
- }).sort((a,b)=>new Date(b.account_created_at||b.updated_at||0)-new Date(a.account_created_at||a.updated_at||0));
+ }).sort((a,b)=>new Date(b.account_created_at||b.updated_at||0).getTime()-new Date(a.account_created_at||a.updated_at||0).getTime());
 
- // Keep all three UI surfaces in sync from the same filtered result.
  if(count){
   count.textContent=q
    ?"Tìm thấy "+rows.length+" / "+s.rows.length+(kind==="infertility"?" bệnh nhân vô sinh.":" hồ sơ phụ khoa.")
@@ -166,18 +182,20 @@ function renderRows(kind){
  }
  if(select){
   const previous=s.selected?.id||select.value||"";
-  select.replaceChildren(new Option("— Chọn bệnh nhân —",""));
+  select.replaceChildren();
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="— Chọn bệnh nhân —";select.append(placeholder);
   rows.forEach(r=>{
+   const option=document.createElement("option");option.value=String(r.id);
    const name=r.patient_name||r.username||"Chưa có họ tên";
    const code=r.username||r.record_code||"Chưa có mã hồ sơ";
-   select.add(new Option(name+" · "+code+(r.phone?" · "+r.phone:""),r.id));
+   option.textContent=name+" · "+code+(r.phone?" · "+r.phone:"");
+   select.append(option);
   });
-  select.value=rows.some(r=>r.id===previous)?previous:"";
+  select.value=rows.some(r=>String(r.id)===String(previous))?String(previous):"";
  }
  if(profile&&!s.selected)profile.replaceChildren();
  if(!list)return;
- list.replaceChildren();
- list.hidden=false;
+ list.replaceChildren();list.hidden=false;
  if(!rows.length){
   const empty=document.createElement("p");empty.className="muted";
   empty.textContent=s.rows.length?"Không tìm thấy bệnh nhân phù hợp.":(kind==="infertility"?"Chưa có hồ sơ vô sinh.":"Chưa có hồ sơ phụ khoa.");
