@@ -997,7 +997,7 @@ function initDateCalendar(inputId){
 }
 window.initBsHungDateCalendar=initDateCalendar;
 document.addEventListener("click",e=>{if(!e.target.closest(".dateControl")&&!e.target.closest(".dateCalendar"))document.querySelectorAll(".dateCalendar").forEach(el=>el.hidden=true);});
-["newPatientDob","editPatientDob","registrationDateOfBirth","registrationDueDate","newPatientDueDate","newPatientBirthDate","infertilityDateOfBirth","infertilityVisitDate","infertilityFollowUpDate","infertilityTestDate"].forEach(initDateCalendar);
+["newPatientDob","editPatientDob","registrationDateOfBirth","registrationDueDate","newPatientDueDate","newPatientBirthDate","infertilityDateOfBirth","infertilityVisitDate","infertilityFollowUpDate","infertilityTestDate","gynecologyDateOfBirth","gynecologyLastMenstrualPeriod","gynecologyVisitDate","gynecologyFollowUpDate"].forEach(initDateCalendar);
 const registrationDueInput=$("registrationDueDate");
 if(registrationDueInput){
  const formatRegistrationDue=()=>formatDateInput(registrationDueInput);
