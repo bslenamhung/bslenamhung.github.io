@@ -64,7 +64,35 @@ function showBell(){
  if(b)b.hidden=!userId||!v||v.hidden;
  if(b&&b.hidden)closePanel();
 }
-function openPanel(){opened=true;$("patientNotificationPanel").hidden=false;$("patientNotificationBell").setAttribute("aria-expanded","true");refresh();}
+function base64UrlToUint8Array(value){
+ const padding="=".repeat((4-value.length%4)%4);
+ const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));
+ return Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+}
+let pushSetupPromise=null;
+async function ensurePushSubscription(){
+ if(pushSetupPromise)return pushSetupPromise;
+ pushSetupPromise=(async()=>{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(isIOS&&!standalone)return;
+  let permission=Notification.permission;
+  if(permission==="default")permission=await Notification.requestPermission();
+  if(permission!=="granted")return;
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   const {data,error}=await db.functions.invoke("patient-push",{body:{action:"public_key"}});
+   if(error||!data?.publicKey)throw error||new Error("Không lấy được khóa đăng ký thông báo.");
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToUint8Array(data.publicKey)});
+  }
+  const {error}=await db.functions.invoke("patient-push",{body:{action:"subscribe",subscription:subscription.toJSON()}});
+  if(error)throw error;
+ })().catch(error=>console.warn("Chưa đăng ký được thông báo đẩy:",error)).finally(()=>{pushSetupPromise=null;});
+ return pushSetupPromise;
+}
+function openPanel(){opened=true;$("patientNotificationPanel").hidden=false;$("patientNotificationBell").setAttribute("aria-expanded","true");ensurePushSubscription();refresh();}
 function closePanel(){opened=false;const p=$("patientNotificationPanel"),b=$("patientNotificationBell");if(p)p.hidden=true;if(b)b.setAttribute("aria-expanded","false");}
 function draw(){
  const list=$("patientNotificationList"),summary=$("patientNotificationSummary"),badge=$("patientNotificationBell")?.querySelector(".patientNotificationCount");
