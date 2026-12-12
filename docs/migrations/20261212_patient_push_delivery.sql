@@ -25,7 +25,7 @@ create policy patient_push_subscriptions_delete_own on public.patient_push_subsc
 create table if not exists public.patient_push_outbox (
   id uuid primary key default gen_random_uuid(),
   patient_user_id uuid not null references auth.users(id) on delete cascade,
-  notification_id bigint not null unique references public.patient_notifications(id) on delete cascade,
+  notification_id uuid not null unique references public.patient_notifications(id) on delete cascade,
   payload jsonb not null,
   attempts integer not null default 0,
   last_error text,
