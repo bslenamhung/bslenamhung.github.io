@@ -41,9 +41,14 @@ async function collectClinicalReminders(){
 async function collectWeeklyScheduleUpdate(){
  try{const response=await fetch("../data.json",{cache:"no-store"});if(!response.ok)return;const data=await response.json(),src=String(data?.clinic?.weeklyScheduleImage||"").trim();if(src)await addNotification({event_key:"weekly-schedule:"+src,type:"clinic_schedule",title:"Lịch khám tuần này đã được cập nhật",body:"Phòng khám đã đăng tải lịch khám mới. Chạm để xem lịch.",target:"#weeklyPatientSchedulePanel"});}catch(error){console.warn("Could not check weekly schedule update",error);}
 }
+async function syncAppIconBadge(unread){
+ try{
+  if("setAppBadge" in navigator){if(unread>0)await navigator.setAppBadge(unread);else if("clearAppBadge" in navigator)await navigator.clearAppBadge();}
+ }catch(error){console.warn("Could not update app icon badge",error);}
+}
 function renderNotifications(rows){
  const list=$("patientNotificationList"),badge=$("patientNotificationBadge");if(!list||!badge)return;
- const unread=rows.filter(x=>!x.read_at).length;badge.hidden=unread===0;badge.textContent=unread>99?"99+":String(unread);list.replaceChildren();
+ const unread=rows.filter(x=>!x.read_at).length;badge.hidden=unread===0;badge.textContent=unread>99?"99+":String(unread);void syncAppIconBadge(unread);list.replaceChildren();
  if(!rows.length){const p=document.createElement("p");p.className="patientNotificationEmpty";p.textContent="Chưa có thông báo.";list.append(p);return;}
  rows.forEach(row=>{const item=document.createElement("button");item.type="button";item.className="patientNotificationItem"+(!row.read_at?" unread":"");const title=document.createElement("strong");title.textContent=row.title;const body=document.createElement("p");body.textContent=row.body||"";const meta=document.createElement("small");meta.textContent=row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleString("vi-VN");item.append(title,body,meta);item.addEventListener("click",async()=>{if(!row.read_at)await db.from("patient_notifications").update({read_at:new Date().toISOString()}).eq("id",row.id).eq("patient_user_id",currentUserId);$("patientNotificationPanel").hidden=true;if(row.target==="#patientDigitalPanel")document.getElementById("patientBottomNav")?.querySelector('[data-target="digital"]')?.click();else if(row.target==="#weeklyPatientSchedulePanel")document.getElementById("patientBottomNav")?.querySelector('[data-target="weeklySchedule"]')?.click();else if(row.target)document.querySelector(row.target)?.scrollIntoView({behavior:"smooth",block:"start"});await refreshNotifications();});list.append(item);});
 }
