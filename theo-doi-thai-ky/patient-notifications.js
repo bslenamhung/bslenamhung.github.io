@@ -74,7 +74,7 @@ function draw(){
  if(!items.length){const p=document.createElement("p");p.className="patientNotificationEmpty";p.textContent="Chưa có thông báo mới.";list.append(p);return;}
  items.forEach(row=>{
   const b=document.createElement("button");b.type="button";b.className="patientNotificationItem"+(row.read_at?"":" is-unread");b.dataset.id=row.id;
-  const type=row.notification_type==="weekly_schedule"?"LỊCH KHÁM TUẦN NÀY":row.notification_type==="pregnancy_milestone"?"MỐC THAI KỲ":row.notification_type==="calendar_reminder"?"LỊCH VẠN NIÊN":"PHÒNG KHÁM";
+  const type=row.notification_type==="weekly_schedule"?"LỊCH KHÁM TUẦN NÀY":row.notification_type==="pregnancy_milestone"?"MỐC THAI KỲ":row.notification_type==="calendar_reminder"?"LỊCH VẠN NIÊN":row.notification_type==="appointment"?"LỊCH HẸN":"PHÒNG KHÁM";
   b.innerHTML='<span class="patientNotificationType">'+esc(type)+'</span><strong>'+esc(row.title)+'</strong><span>'+esc(row.body)+'</span><small>'+(row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleDateString("vi-VN"))+'</small>';list.append(b);
  });
 }
