@@ -422,7 +422,8 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
     <div class="menstrualCycleResultGrid">
       <article><small>Độ dài chu kỳ trung bình</small><strong id="averageCycleEstimate">—</strong></article>
       <article><small>Số ngày hành kinh trung bình</small><strong id="periodDurationEstimate">—</strong></article>
-      <article><small>Kỳ kinh tiếp theo dự kiến</small><strong id="nextPeriodEstimate">—</strong></article>\n      <article><small>Ba kỳ kinh dự kiến tiếp theo</small><strong id="nextThreePeriodsEstimate">—</strong></article>
+      <article><small>Kỳ kinh tiếp theo dự kiến</small><strong id="nextPeriodEstimate">—</strong></article>
+      <article><small>Ba kỳ kinh dự kiến tiếp theo</small><strong id="nextThreePeriodsEstimate">—</strong></article>
       <article><small>Ngày rụng trứng ước tính</small><strong id="ovulationEstimate">—</strong></article>
       <article><small>Khoảng dễ thụ thai ước tính</small><strong id="fertileWindowEstimate">—</strong></article>
     </div>
@@ -1142,7 +1143,7 @@ document.addEventListener("DOMContentLoaded",function(){
    setEstimate("ovulationEstimate",fmt(ovulation));
    setEstimate("fertileWindowEstimate",fmt(addDays(ovulation,-5))+" – "+fmt(addDays(ovulation,1)));
    fertileStartKey=dateKey(addDays(ovulation,-5));fertileEndKey=dateKey(addDays(ovulation,1));ovulationKey=dateKey(ovulation);
-   byId("menstrualCycleStatus").textContent="Đã tính trung bình "+intervals.length+" chu kỳ gần nhất"+(intervals.length===3?" (3 chu kỳ gần nhất)":"")+". Lịch dự kiến hiển thị 3 kỳ kinh tiếp theo; kết quả sẽ tự cập nhật khi bệnh nhân ghi nhận thêm ngày hành kinh.";
+   byId("menstrualCycleStatus").textContent="Đã tính trung bình "+intervals.length+" chu kỳ gần nhất"+". Lịch dự kiến hiển thị 3 kỳ kinh tiếp theo; kết quả sẽ tự cập nhật khi bệnh nhân ghi nhận thêm ngày hành kinh.";
  }
  renderMonths();renderCalendar();
 });
