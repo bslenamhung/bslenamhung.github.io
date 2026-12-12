@@ -76,6 +76,10 @@ async function dispatchOutbox(outboxId: string) {
 
   const keys = await getVapidKeys();
   webpush.setVapidDetails("https://bslenamhung.github.io", keys.publicKey, keys.privateKey);
+  const { count: unreadCount, error: unreadError } = await admin.from("patient_notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("patient_user_id", item.patient_user_id).is("read_at", null);
+  if (unreadError) throw unreadError;
   const payload = item.payload || {};
   const message = JSON.stringify({
     title: String(payload.title || "Phòng khám BS Lê Nam Hùng"),
@@ -83,7 +87,7 @@ async function dispatchOutbox(outboxId: string) {
     event_key: String(payload.event_key || outboxId),
     tag: String(payload.event_key || outboxId),
     url: targetUrl(payload.target),
-    unread_count: 0
+    unread_count: unreadCount || 0
   });
   let sent = 0;
   const expired: string[] = [];
