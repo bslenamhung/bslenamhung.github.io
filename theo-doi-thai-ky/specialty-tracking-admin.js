@@ -195,7 +195,11 @@ function renderRows(kind){
  }
  if(profile&&!s.selected)profile.replaceChildren();
  if(!list)return;
- list.replaceChildren();list.hidden=false;
+ list.replaceChildren();
+ // In the infertility admin, keep search and the patient selector available,
+ // but hide the long patient-card list. Records remain stored and selectable.
+ if(kind==="infertility"){list.hidden=true;return;}
+ list.hidden=false;
  if(!rows.length){
   const empty=document.createElement("p");empty.className="muted";
   empty.textContent=s.rows.length?"Không tìm thấy bệnh nhân phù hợp.":(kind==="infertility"?"Chưa có hồ sơ vô sinh.":"Chưa có hồ sơ phụ khoa.");
