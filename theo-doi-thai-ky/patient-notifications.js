@@ -24,7 +24,7 @@ function injectStyle(){
  .patientNotificationHead strong{display:block;color:#843651;font-size:17px}
  .patientNotificationHead small{display:block;margin-top:3px;color:#786b75;font-size:12px}
  .patientNotificationActions{display:flex;align-items:center;gap:8px}
- .patientNotificationActions button{border:0;background:transparent;color:#843651;font:600 12px inherit;cursor:pointer}
+ .patientNotificationActions button{border:0;background:transparent;color:#843651;font-size:12px;font-weight:600;cursor:pointer}
  #patientNotificationClose{font-size:25px;line-height:1;width:28px;height:28px}
  .patientNotificationList{overflow:auto;max-height:calc(min(72vh,620px) - 62px);padding:8px}
  .patientNotificationItem{display:grid;gap:5px;width:100%;padding:12px;text-align:left;border:0;border-bottom:1px solid #f2e9ee;border-radius:10px;background:#fff;color:#302630;cursor:pointer}
@@ -107,11 +107,20 @@ async function checkSchedule(){
   await add({event_key:"weekly-schedule:"+src,type:"weekly_schedule",title:"Lịch khám tuần này đã được cập nhật",body:label,date:today(),target:"weeklySchedule"});
  }catch(e){console.warn("Không kiểm tra được lịch khám tuần này:",e);}
 }
-function checkMilestones(){
- const due=window.bsHungPatientProfile?.dueDate;if(!due||!/^\d{4}-\d{2}-\d{2}$/.test(due))return;
+async function checkMilestones(){
+ const due=window.bsHungPatientProfile?.dueDate;if(!due||!/^\\d{4}-\\d{2}-\\d{2}$/.test(due))return;
  const [y,m,d]=due.split("-").map(Number),dueDate=new Date(y,m-1,d,12),now=new Date(),ga=280-Math.round((dueDate-new Date(now.getFullYear(),now.getMonth(),now.getDate(),12))/86400000);
  const list=[["06-08",6,8,"6–8 tuần: xác định vị trí, số lượng và khả năng sống của thai"],["09-10",9,10,"9–10 tuần: kiểm tra tim thai và xét nghiệm đầu thai kỳ"],["11-13",11,13,"11 tuần đến 13 tuần 6 ngày: sàng lọc quý I"],["18-22",18,22,"18–22 tuần: siêu âm hình thái thai nhi"],["24-28",24,28,"24–28 tuần: sàng lọc đái tháo đường thai kỳ"],["29-33",29,33,"29–33 tuần: theo dõi thai máy và khám thai"],["35-38",35,38,"35–38 tuần: khám thai, CTG và sàng lọc GBS"]];
- list.forEach(([key,start,end,label])=>{if(ga>=start*7-7&&ga<=end*7+6)add({event_key:"pregnancy-milestone:"+due.replaceAll("-","")+":"+key,type:"pregnancy_milestone",title:"Sắp đến mốc khám thai quan trọng",body:label+". Mẹ vui lòng xem lịch và liên hệ phòng khám để được hướng dẫn.",date:iso(addDays(now,Math.max(0,start*7-ga))),target:"weeklySchedule"});});
+ for(const [key,start,end,label] of list){if(ga>=start*7-7&&ga<=end*7+6)await add({event_key:"pregnancy-milestone:"+due.replaceAll("-","")+":"+key,type:"pregnancy_milestone",title:"Sắp đến mốc khám thai quan trọng",body:label+". Mẹ vui lòng xem lịch và liên hệ phòng khám để được hướng dẫn.",date:iso(addDays(now,Math.max(0,start*7-ga))),target:"weeklySchedule"});}
+}
+async function checkAppointments(){
+ const start=today(),end=iso(addDays(new Date(),3));
+ const [visits,vaccines]=await Promise.all([
+  db.from("fetal_weight_records").select("follow_up_date").eq("patient_user_id",userId).not("follow_up_date","is",null).gte("follow_up_date",start).lte("follow_up_date",end),
+  db.from("patient_vaccination_records").select("id,vaccine_name,dose_label,planned_date").eq("patient_user_id",userId).eq("status","planned").not("planned_date","is",null).gte("planned_date",start).lte("planned_date",end)
+ ]);
+ for(const row of visits.data||[]){const diff=Math.round((Date.parse(row.follow_up_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"follow-up:"+row.follow_up_date,type:"appointment",title:"Nhắc lịch tái khám",body:diff===0?"Hôm nay là ngày tái khám.":"Bạn có lịch tái khám sau "+diff+" ngày.",date:row.follow_up_date,target:"weeklySchedule"});}
+ for(const row of vaccines.data||[]){const diff=Math.round((Date.parse(row.planned_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"vaccine:"+row.id,type:"appointment",title:"Nhắc lịch tiêm chủng",body:(row.vaccine_name||"Vắc xin")+(row.dose_label?" · "+row.dose_label:"")+(diff===0?" — đến lịch hôm nay.":" — còn "+diff+" ngày."),date:row.planned_date,target:"weeklySchedule"});}
 }
 // Thuật toán đổi âm-dương dùng cùng công thức của Lịch vạn niên trong cổng bệnh nhân.
 const jd=(d,m,y)=>{const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3,j=d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;return j<2299161?d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-32083:j;};
@@ -127,18 +136,18 @@ async function checkCalendar(){
  const fixed={"01-01":"Tết Dương lịch","02-03":"Ngày thành lập Đảng","03-08":"Ngày Quốc tế Phụ nữ","03-26":"Ngày thành lập Đoàn","04-30":"Ngày Giải phóng miền Nam","05-01":"Ngày Quốc tế Lao động","06-01":"Ngày Quốc tế Thiếu nhi","07-27":"Ngày Thương binh - Liệt sĩ","08-19":"Ngày Cách mạng tháng Tám","09-02":"Ngày Quốc khánh","10-20":"Ngày Phụ nữ Việt Nam","11-20":"Ngày Nhà giáo Việt Nam","12-22":"Ngày thành lập Quân đội Nhân dân Việt Nam","12-24":"Lễ Giáng sinh"};
  for(let i=0;i<=7;i++){
   const d=addDays(new Date(),i),date=iso(d),md=date.slice(5),l=lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
-  solar.filter(x=>(x.monthDay||(x.date||"").slice(5))===md).forEach(x=>add({event_key:"calendar:solar:"+x.id+":"+date,type:"calendar_reminder",title:"Ngày nhắc quan trọng trong Lịch vạn niên",body:x.text+(i===0?" — hôm nay.":" — ngày "+dateVi(date)+"."),date,target:"calendar"}));
+  for(const x of solar.filter(x=>(x.monthDay||(x.date||"").slice(5))===md))await add({event_key:"calendar:solar:"+x.id+":"+date,type:"calendar_reminder",title:"Ngày nhắc quan trọng trong Lịch vạn niên",body:x.text+(i===0?" — hôm nay.":" — ngày "+dateVi(date)+"."),date,target:"calendar"});
   const lmd=pad(l[1])+"-"+pad(l[0]);
-  lunarItems.filter(x=>(x.monthDay||(x.date||"").slice(5))===lmd).forEach(x=>add({event_key:"calendar:lunar:"+x.id+":"+date,type:"calendar_reminder",title:"Ngày âm lịch quan trọng",body:x.text+" ("+l[0]+"/"+l[1]+" âm lịch).",date,target:"calendar"}));
-  if(fixed[md])add({event_key:"calendar:fixed:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến ngày kỷ niệm",body:fixed[md],date,target:"calendar"});
-  if(l[0]===1&&l[1]===1)add({event_key:"calendar:lunar-new-year:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Tết Nguyên đán",body:"Ngày mùng 1 tháng Giêng âm lịch.",date,target:"calendar"});
-  if(l[0]===10&&l[1]===3)add({event_key:"calendar:hung-kings:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Giỗ Tổ Hùng Vương",body:"Ngày mùng 10 tháng 3 âm lịch.",date,target:"calendar"});
-  if(dob&&/^\d{4}-\d{2}-\d{2}$/.test(dob)&&dob.slice(5)===md)add({event_key:"calendar:birthday:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến sinh nhật của bạn",body:"Ngày sinh đã lưu trong hồ sơ cá nhân.",date,target:"calendar"});
+  for(const x of lunarItems.filter(x=>(x.monthDay||(x.date||"").slice(5))===lmd))await add({event_key:"calendar:lunar:"+x.id+":"+date,type:"calendar_reminder",title:"Ngày âm lịch quan trọng",body:x.text+" ("+l[0]+"/"+l[1]+" âm lịch).",date,target:"calendar"});
+  if(fixed[md])await add({event_key:"calendar:fixed:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến ngày kỷ niệm",body:fixed[md],date,target:"calendar"});
+  if(l[0]===1&&l[1]===1)await add({event_key:"calendar:lunar-new-year:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Tết Nguyên đán",body:"Ngày mùng 1 tháng Giêng âm lịch.",date,target:"calendar"});
+  if(l[0]===10&&l[1]===3)await add({event_key:"calendar:hung-kings:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Giỗ Tổ Hùng Vương",body:"Ngày mùng 10 tháng 3 âm lịch.",date,target:"calendar"});
+  if(dob&&/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)&&dob.slice(5)===md)await add({event_key:"calendar:birthday:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến sinh nhật của bạn",body:"Ngày sinh đã lưu trong hồ sơ cá nhân.",date,target:"calendar"});
  }
 }
 async function initialize(id){
  if(!id||userId===id||!ensureUI())return;userId=id;showBell();
- await Promise.allSettled([checkSchedule(),Promise.resolve(checkMilestones()),checkCalendar()]);
+ await Promise.allSettled([checkSchedule(),checkMilestones(),checkAppointments(),checkCalendar()]);
  await refresh();
  if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await checkSchedule();await refresh();}},180000);
 }
