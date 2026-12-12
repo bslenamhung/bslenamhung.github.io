@@ -75,8 +75,8 @@ function draw(){
  items.forEach(row=>{
   const b=document.createElement("button");b.type="button";b.className="patientNotificationItem"+(row.read_at?"":" is-unread");b.dataset.id=row.id;
   const type=row.notification_type==="weekly_schedule"?"LỊCH KHÁM TUẦN NÀY":row.notification_type==="pregnancy_milestone"?"MỐC THAI KỲ":row.notification_type==="calendar_reminder"?"LỊCH VẠN NIÊN":row.notification_type==="appointment"?"LỊCH HẸN":"PHÒNG KHÁM";
-  const body=row.notification_type==="weekly_schedule"?"Lịch khám tuần này":row.body;
-  b.innerHTML='<span class="patientNotificationType">'+esc(type)+'</span><strong>'+esc(row.title)+'</strong><span>'+esc(body)+'</span><small>'+(row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleDateString("vi-VN"))+'</small>';list.append(b);
+  const body=row.notification_type==="weekly_schedule"?"":row.body;
+  b.innerHTML='<span class="patientNotificationType">'+esc(type)+'</span><strong>'+esc(row.title)+'</strong>'+(body?'<span>'+esc(body)+'</span>':"")+'<small>'+(row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleDateString("vi-VN"))+'</small>';list.append(b);
  });
 }
 async function refresh(){
