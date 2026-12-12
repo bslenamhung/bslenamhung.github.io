@@ -153,82 +153,85 @@ function normalizeSpecialtySearch(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLocaleLowerCase("vi").trim();
 }
 function renderRows(kind){
- const c=configs[kind],s=state[kind],list=$(c.list),q=normalizeSpecialtySearch($(c.search).value);
- list.replaceChildren();
- if(kind==="infertility"){
-  const select=$("infertilityPatientSelect"),count=$("infertilityPatientSearchCount"),profile=$("infertilityPatientProfile");
-  const terms=q.split(/\s+/).filter(Boolean);
-  const rows=s.rows.filter(r=>{
-   const haystack=normalizeSpecialtySearch([r.username,r.patient_name,r.phone].filter(Boolean).join(" "));
-   return terms.every(term=>haystack.includes(term));
-  }).sort((a,b)=>new Date(b.account_created_at||b.updated_at||0)-new Date(a.account_created_at||a.updated_at||0));
-  if(select){
-   select.replaceChildren();
-   select.add(new Option("— Chọn bệnh nhân —",""));
-   rows.forEach(r=>{
-    const label=(r.patient_name||r.username||"Chưa có họ tên")+" · "+(r.username||r.record_code)+(r.phone?" · "+r.phone:"");
-    select.add(new Option(label,r.id));
-   });
-   select.value=s.selected?.id||"";
-  }
-  if(count)count.textContent=q
-   ?"Tìm thấy "+rows.length+" / "+s.rows.length+" bệnh nhân trong nhóm theo dõi vô sinh. Kết quả tìm theo họ tên, tên đăng nhập hoặc số điện thoại."
-   :"Có "+s.rows.length+" bệnh nhân trong nhóm theo dõi vô sinh. Gõ không dấu cũng tìm được.";
-  if(count&&q&&rows.length===0)count.textContent="Không tìm thấy bệnh nhân phù hợp. Thử họ tên không dấu, tên đăng nhập hoặc số điện thoại.";
-  if(profile&&!s.selected)profile.replaceChildren();
-  list.hidden=false;
-  if(!rows.length){
-   const empty=document.createElement("p");empty.className="muted";empty.textContent=s.rows.length?"Không tìm thấy bệnh nhân phù hợp.":"Chưa có hồ sơ vô sinh.";
-   list.append(empty);
-  }else{
-   rows.forEach(r=>{
-    const card=document.createElement("article");card.className="specialtyPatientCard";
-    const details=document.createElement("details");details.className="specialtyPatientCardDetails";
-    const summary=document.createElement("summary");
-    const heading=document.createElement("strong");heading.textContent=r.patient_name||r.username||"Chưa có họ tên";
-    const meta=document.createElement("small");meta.textContent=(r.username?"Tên đăng nhập: "+r.username+" · ":"")+(r.record_code||"Chưa có mã hồ sơ")+" · "+(r.phone||"Chưa có số điện thoại")+" · "+(r.status||"Đang theo dõi");
-    summary.append(heading,meta);
-    const body=document.createElement("div");body.className="specialtyPatientCardBody";
-    const grid=document.createElement("div");grid.className="specialtyInfo";
-    c.fields.forEach(key=>{
-     const cell=document.createElement("div"),label=document.createElement("small"),value=document.createElement("strong");
-     label.textContent=c.labels[key]||key;
-     let shown=r[key];
-     if(key==="date_of_birth")shown=dateText(shown);
-     if(key==="patient_name"||key==="partner_name")shown=upperName(shown||"");
-     value.textContent=shown==null||shown===""?"Chưa cập nhật":String(shown);
-     cell.append(label,value);grid.append(cell);
-    });
-    const bmiCell=document.createElement("div"),bmiLabel=document.createElement("small"),bmiValue=document.createElement("strong");
-    bmiLabel.textContent="Chỉ số BMI";
-    const height=Number(r.height_cm),weight=Number(r.current_weight_kg);
-    bmiValue.textContent=height>0&&weight>0?(weight/Math.pow(height/100,2)).toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg/m²":"Chưa đủ dữ liệu";
-    bmiCell.append(bmiLabel,bmiValue);grid.insertBefore(bmiCell,grid.children[2]||null);
-    const open=document.createElement("button");open.type="button";open.className="primary";open.textContent="Mở lịch sử khám và xét nghiệm";
-    open.addEventListener("click",()=>openRecord("infertility",r.id));
-    body.append(grid,open);details.append(summary,body);card.append(details);list.append(card);
-   });
-  }
-  return;
- }
- const select=$("gynecologyPatientSelect"),count=$("gynecologyPatientSearchCount"),profile=$("gynecologyPatientProfile");
- list.hidden=false;
+ const c=configs[kind],s=state[kind];
+ const search=$(c.search),list=$(c.list);
+ const count=$(kind==="infertility"?"infertilityPatientSearchCount":"gynecologyPatientSearchCount");
+ const select=$(kind==="infertility"?"infertilityPatientSelect":"gynecologyPatientSelect");
+ const profile=$(kind==="infertility"?"infertilityPatientProfile":"gynecologyPatientProfile");
+ const q=normalizeSpecialtySearch(search?.value||"");
  const terms=q.split(/\s+/).filter(Boolean);
- const rows=s.rows.filter(r=>{
-  const haystack=normalizeSpecialtySearch([r.record_code,r.patient_name,r.phone].filter(Boolean).join(" "));
+ const rows=(s.rows||[]).filter(r=>{
+  const haystack=normalizeSpecialtySearch([
+   r.patient_name,r.username,r.record_code,r.phone,r.status
+  ].filter(Boolean).join(" "));
   return terms.every(term=>haystack.includes(term));
- }).sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
- if(select){select.replaceChildren();select.add(new Option("— Chọn bệnh nhân —",""));rows.forEach(r=>select.add(new Option((r.patient_name||"Chưa có họ tên")+" · "+(r.record_code||"Chưa có mã hồ sơ")+(r.phone?" · "+r.phone:""),r.id)));select.value=s.selected?.id||"";}
- if(count)count.textContent=q?"Tìm thấy "+rows.length+" / "+s.rows.length+" hồ sơ phụ khoa. Có thể tìm theo họ tên, mã hồ sơ hoặc số điện thoại.":"Có "+s.rows.length+" hồ sơ trong nhóm theo dõi phụ khoa. Gõ không dấu cũng tìm được.";
- if(count&&q&&!rows.length)count.textContent="Không tìm thấy hồ sơ phù hợp. Thử họ tên không dấu, mã hồ sơ hoặc số điện thoại.";
+ }).sort((a,b)=>new Date(b.account_created_at||b.updated_at||0)-new Date(a.account_created_at||a.updated_at||0));
+
+ // Keep all three UI surfaces in sync from the same filtered result.
+ if(count){
+  count.textContent=q
+   ?"Tìm thấy "+rows.length+" / "+s.rows.length+(kind==="infertility"?" bệnh nhân vô sinh.":" hồ sơ phụ khoa.")
+   :"Có "+s.rows.length+(kind==="infertility"?" bệnh nhân trong nhóm theo dõi vô sinh.":" hồ sơ trong nhóm theo dõi phụ khoa.");
+  if(q&&!rows.length)count.textContent="Không tìm thấy bệnh nhân phù hợp. Thử họ tên không dấu, mã hồ sơ hoặc số điện thoại.";
+ }
+ if(select){
+  const previous=s.selected?.id||select.value||"";
+  select.replaceChildren(new Option("— Chọn bệnh nhân —",""));
+  rows.forEach(r=>{
+   const name=r.patient_name||r.username||"Chưa có họ tên";
+   const code=r.username||r.record_code||"Chưa có mã hồ sơ";
+   select.add(new Option(name+" · "+code+(r.phone?" · "+r.phone:""),r.id));
+  });
+  select.value=rows.some(r=>r.id===previous)?previous:"";
+ }
  if(profile&&!s.selected)profile.replaceChildren();
- if(!rows.length){const p=document.createElement("p");p.className="muted";p.textContent=s.rows.length?"Không tìm thấy bệnh nhân phù hợp.":"Chưa có hồ sơ phụ khoa. Bấm “Tạo tài khoản mới” để bắt đầu.";list.append(p);return;}
+ if(!list)return;
+ list.replaceChildren();
+ list.hidden=false;
+ if(!rows.length){
+  const empty=document.createElement("p");empty.className="muted";
+  empty.textContent=s.rows.length?"Không tìm thấy bệnh nhân phù hợp.":(kind==="infertility"?"Chưa có hồ sơ vô sinh.":"Chưa có hồ sơ phụ khoa.");
+  list.append(empty);return;
+ }
  rows.forEach(r=>{
-  const card=document.createElement("article");card.className="specialtyRecordCard";
-  const text=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");
-  strong.textContent=r.patient_name||"Chưa có họ tên";small.textContent=(r.record_code||"Chưa có mã hồ sơ")+" · "+(r.phone||"Chưa có số điện thoại")+" · "+(r.status||"Đang theo dõi");
-  text.append(strong,small);const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="Mở hồ sơ";button.addEventListener("click",()=>openRecord(kind,r.id));
-  card.append(text,button);list.append(card);
+  const card=document.createElement("article");
+  if(kind==="infertility"){
+   card.className="specialtyPatientCard";
+   const details=document.createElement("details");details.className="specialtyPatientCardDetails";
+   const summary=document.createElement("summary");
+   const heading=document.createElement("strong");heading.textContent=r.patient_name||r.username||"Chưa có họ tên";
+   const meta=document.createElement("small");meta.textContent=(r.username?"Tên đăng nhập: "+r.username+" · ":"")+(r.record_code||"Chưa có mã hồ sơ")+" · "+(r.phone||"Chưa có số điện thoại")+" · "+(r.status||"Đang theo dõi");
+   summary.append(heading,meta);
+   const body=document.createElement("div");body.className="specialtyPatientCardBody";
+   const grid=document.createElement("div");grid.className="specialtyInfo";
+   c.fields.forEach(key=>{
+    const cell=document.createElement("div"),label=document.createElement("small"),value=document.createElement("strong");
+    label.textContent=c.labels[key]||key;
+    let shown=r[key];
+    if(key==="date_of_birth")shown=dateText(shown);
+    if(key==="patient_name"||key==="partner_name")shown=upperName(shown||"");
+    value.textContent=shown==null||shown===""?"Chưa cập nhật":String(shown);
+    cell.append(label,value);grid.append(cell);
+   });
+   const bmiCell=document.createElement("div"),bmiLabel=document.createElement("small"),bmiValue=document.createElement("strong");
+   bmiLabel.textContent="Chỉ số BMI";
+   const height=Number(r.height_cm),weight=Number(r.current_weight_kg);
+   bmiValue.textContent=height>0&&weight>0?(weight/Math.pow(height/100,2)).toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg/m²":"Chưa đủ dữ liệu";
+   bmiCell.append(bmiLabel,bmiValue);grid.insertBefore(bmiCell,grid.children[2]||null);
+   const open=document.createElement("button");open.type="button";open.className="primary";open.textContent="Mở lịch sử khám và xét nghiệm";
+   open.addEventListener("click",()=>openRecord(kind,r.id));
+   body.append(grid,open);details.append(summary,body);card.append(details);
+  }else{
+   card.className="specialtyRecordCard";
+   const text=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+   name.textContent=r.patient_name||"Chưa có họ tên";
+   meta.textContent=(r.record_code||"Chưa có mã hồ sơ")+" · "+(r.phone||"Chưa có số điện thoại")+" · "+(r.status||"Đang theo dõi");
+   text.append(name,meta);
+   const open=document.createElement("button");open.type="button";open.className="secondary";open.textContent="Mở hồ sơ";
+   open.addEventListener("click",()=>openRecord(kind,r.id));
+   card.append(text,open);
+  }
+  list.append(card);
  });
 }
 async function openRecord(kind,id){
