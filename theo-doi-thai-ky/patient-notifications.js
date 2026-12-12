@@ -75,12 +75,13 @@ function draw(){
  items.forEach(row=>{
   const b=document.createElement("button");b.type="button";b.className="patientNotificationItem"+(row.read_at?"":" is-unread");b.dataset.id=row.id;
   const type=row.notification_type==="weekly_schedule"?"LỊCH KHÁM TUẦN NÀY":row.notification_type==="pregnancy_milestone"?"MỐC THAI KỲ":row.notification_type==="calendar_reminder"?"LỊCH VẠN NIÊN":row.notification_type==="appointment"?"LỊCH HẸN":"PHÒNG KHÁM";
-  b.innerHTML='<span class="patientNotificationType">'+esc(type)+'</span><strong>'+esc(row.title)+'</strong><span>'+esc(row.body)+'</span><small>'+(row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleDateString("vi-VN"))+'</small>';list.append(b);
+  const body=row.notification_type==="weekly_schedule"?"Lịch khám tuần này":row.body;
+  b.innerHTML='<span class="patientNotificationType">'+esc(type)+'</span><strong>'+esc(row.title)+'</strong><span>'+esc(body)+'</span><small>'+(row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleDateString("vi-VN"))+'</small>';list.append(b);
  });
 }
 async function refresh(){
  if(!userId)return;
- const {data,error}=await db.from("patient_notifications").select("id,event_key,notification_type,title,body,event_date,target,read_at,created_at").eq("patient_user_id",userId).eq("notification_type","weekly_schedule").order("created_at",{ascending:false}).limit(30);
+ const {data,error}=await db.from("patient_notifications").select("id,event_key,notification_type,title,body,event_date,target,read_at,created_at").eq("patient_user_id",userId).in("notification_type",["weekly_schedule","calendar_reminder"]).order("created_at",{ascending:false}).limit(60);
  if(error){console.warn("Không tải được thông báo bệnh nhân:",error);const l=$("patientNotificationList");if(l)l.textContent="Chưa tải được thông báo. Vui lòng thử lại.";return;}
  items=data||[];draw();
 }
@@ -150,9 +151,9 @@ async function checkCalendar(){
 }
 async function initialize(id){
  if(!id||userId===id||!ensureUI())return;userId=id;showBell();
- await checkSchedule();
+ await Promise.allSettled([checkSchedule(),checkCalendar()]);
  await refresh();
- if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await checkSchedule();await refresh();}},180000);
+ if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await Promise.allSettled([checkSchedule(),checkCalendar()]);await refresh();}},180000);
 }
 document.addEventListener("DOMContentLoaded",async()=>{
  ensureUI();
@@ -164,6 +165,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
   if(data?.session?.user?.app_metadata?.role==="patient")await initialize(data.session.user.id);
  }catch(error){console.warn("Không đọc được phiên thông báo:",error);}
  document.addEventListener("visibilitychange",()=>{
-  if(!document.hidden&&userId){checkSchedule();refresh();}
+  if(!document.hidden&&userId){Promise.allSettled([checkSchedule(),checkCalendar()]).then(refresh);}
  });
 });
