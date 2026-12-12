@@ -95,59 +95,49 @@ async function refreshSpecialtyCounts(){
 }
 async function loadRows(kind){
  const c=configs[kind],s=state[kind],status=$(c.status),list=$(c.list);
+ const count=$(kind==="infertility"?"infertilityPatientSearchCount":"gynecologyPatientSearchCount");
+ const select=$(kind==="infertility"?"infertilityPatientSelect":"gynecologyPatientSelect");
  $(c.detail).hidden=true;s.selected=null;
- if(!await isAdmin()){status.textContent="Chỉ tài khoản quản trị của phòng khám mới được truy cập khu vực này.";list.replaceChildren();return;}
- status.textContent="Đang tải hồ sơ…";list.replaceChildren();
- const {data,error}=await db.from(c.table).select("*").order("updated_at",{ascending:false});
- if(error){status.textContent="Không tải được hồ sơ. Vui lòng thử Làm mới. ("+error.code+")";console.error("Lỗi tải danh sách "+kind,error);return;}
- s.rows=data||[];
- if(kind==="infertility"){
-  const searchCount=$("infertilityPatientSearchCount");
-  if(searchCount)searchCount.textContent="Có "+s.rows.length+" bệnh nhân trong nhóm theo dõi vô sinh. Gõ họ tên, tên đăng nhập hoặc số điện thoại để tìm.";
-  const patientSelect=$("infertilityPatientSelect");
-  if(patientSelect){patientSelect.replaceChildren();patientSelect.add(new Option("— Chọn bệnh nhân —",""));s.rows.forEach(r=>{const label=(r.patient_name||"Chưa có họ tên")+" · "+(r.record_code||"Chưa có mã hồ sơ")+(r.phone?" · "+r.phone:"");patientSelect.add(new Option(label,r.id));});}
+ if(!await isAdmin()){
+  status.textContent="Chỉ tài khoản quản trị của phòng khám mới được truy cập khu vực này.";
+  if(list){list.replaceChildren();list.hidden=true;}
+  if(count)count.textContent="Không thể tải danh sách khi chưa xác thực quyền quản trị.";
+  return;
  }
- const badge=$(kind==="infertility"?"infertilityPatientCount":"gynecologyPatientCount");if(badge)badge.textContent=String(s.rows.length);
- if(kind==="infertility")renderRows(kind);
+ status.textContent="Đang tải hồ sơ…";
+ if(count)count.textContent="Đang tải danh sách bệnh nhân…";
+ if(select)select.replaceChildren(new Option("Đang tải danh sách…",""));
+ if(list){list.replaceChildren();list.hidden=false;}
+ const {data,error}=await db.from(c.table).select("*").order("updated_at",{ascending:false});
+ if(error){
+  status.textContent="Không tải được hồ sơ. Vui lòng thử Làm mới. ("+error.code+")";
+  if(count)count.textContent="Không tải được danh sách bệnh nhân. Vui lòng bấm Làm mới.";
+  if(select)select.replaceChildren(new Option("Không tải được danh sách",""));
+  console.error("Lỗi tải danh sách "+kind,error);return;
+ }
+ s.rows=data||[];
+ // Infertility records may keep account identity in profiles; merge it before rendering.
  if(kind==="infertility"){
   const linkedIds=[...new Set(s.rows.map(r=>r.patient_user_id).filter(Boolean))];
   if(linkedIds.length){
    const {data:profiles,error:profilesError}=await db.from("profiles").select("user_id,username,display_name,phone,created_at").in("user_id",linkedIds);
-   if(profilesError){console.error("Không tải được thông tin tài khoản trong danh sách vô sinh:",profilesError);}
+   if(profilesError)console.error("Không tải được thông tin tài khoản trong danh sách vô sinh:",profilesError);
    else{
     const byId=new Map((profiles||[]).map(p=>[p.user_id,p]));
     s.rows=s.rows.map(r=>{const p=byId.get(r.patient_user_id);return p?{...r,username:p.username||"",patient_name:r.patient_name||p.display_name||"",phone:r.phone||p.phone||"",account_created_at:p.created_at||""}:r;});
    }
   }
  }
- renderRows(kind);
- if(kind==="gynecology"){
-  const search=$("gynecologySearch"),count=$("gynecologyPatientSearchCount"),select=$("gynecologyPatientSelect");
-  const terms=normalizeSpecialtySearch(search?.value||"").split(/\s+/).filter(Boolean);
-  const filtered=s.rows.filter(r=>{
-   const haystack=normalizeSpecialtySearch([r.patient_name,r.record_code,r.phone].filter(Boolean).join(" "));
-   return terms.every(term=>haystack.includes(term));
-  });
-  if(select){
-   select.replaceChildren();
-   select.add(new Option("— Chọn bệnh nhân —",""));
-   filtered.forEach(r=>select.add(new Option((r.patient_name||"Chưa có họ tên")+" · "+(r.record_code||"Chưa có mã hồ sơ")+(r.phone?" · "+r.phone:""),r.id)));
-   select.value=s.selected?.id||"";
-  }
-  if(count)count.textContent=terms.length?"Tìm thấy "+filtered.length+" / "+s.rows.length+" hồ sơ phụ khoa.":"Có "+s.rows.length+" hồ sơ trong nhóm theo dõi phụ khoa.";
-  if(list)list.hidden=false;
-  if(list&&!list.children.length&&filtered.length){
-   filtered.forEach(r=>{
-    const card=document.createElement("article");card.className="specialtyRecordCard";
-    const text=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
-    name.textContent=r.patient_name||"Chưa có họ tên";meta.textContent=(r.record_code||"Chưa có mã hồ sơ")+" · "+(r.phone||"Chưa có số điện thoại");
-    text.append(name,meta);const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="Mở hồ sơ";button.addEventListener("click",()=>openRecord("gynecology",r.id));card.append(text,button);list.append(card);
-   });
-  }
+ const badge=$(kind==="infertility"?"infertilityPatientCount":"gynecologyPatientCount");
+ if(badge)badge.textContent=String(s.rows.length);
+ try{
+  renderRows(kind);
+  status.textContent="Có "+s.rows.length+(kind==="infertility"?" hồ sơ trong nhóm theo dõi vô sinh.":" hồ sơ trong nhóm theo dõi phụ khoa.");
+ }catch(renderError){
+  status.textContent="Đã tải "+s.rows.length+" hồ sơ nhưng không thể hiển thị danh sách. Vui lòng làm mới.";
+  if(count)count.textContent="Lỗi hiển thị danh sách: "+(renderError?.message||"không xác định");
+  console.error("Lỗi hiển thị danh sách "+kind,renderError);
  }
- status.textContent="Có "+s.rows.length+" hồ sơ trong nhóm theo dõi.";
- const searchCount=kind==="infertility"?$("infertilityPatientSearchCount"):null;
- if(searchCount&&!s.rows.length)searchCount.textContent="Chưa có hồ sơ vô sinh. Bấm “Tạo tài khoản mới” để bắt đầu.";
 }
 function normalizeSpecialtySearch(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLocaleLowerCase("vi").trim();
