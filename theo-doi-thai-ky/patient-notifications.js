@@ -80,7 +80,7 @@ function draw(){
 }
 async function refresh(){
  if(!userId)return;
- const {data,error}=await db.from("patient_notifications").select("id,event_key,notification_type,title,body,event_date,target,read_at,created_at").eq("patient_user_id",userId).order("created_at",{ascending:false}).limit(60);
+ const {data,error}=await db.from("patient_notifications").select("id,event_key,notification_type,title,body,event_date,target,read_at,created_at").eq("patient_user_id",userId).eq("notification_type","weekly_schedule").order("created_at",{ascending:false}).limit(30);
  if(error){console.warn("Không tải được thông báo bệnh nhân:",error);const l=$("patientNotificationList");if(l)l.textContent="Chưa tải được thông báo. Vui lòng thử lại.";return;}
  items=data||[];draw();
 }
@@ -105,10 +105,9 @@ async function checkSchedule(){
  try{
   const response=await fetch("https://tufzlxfrtdhestbemcly.supabase.co/rest/v1/site_content_public?id=eq.1&select=content",{cache:"no-store",headers:{apikey:"sb_publishable_gsKYsz40vs6iyWqkb6zyqg_OwoM8k87",Authorization:"Bearer sb_publishable_gsKYsz40vs6iyWqkb6zyqg_OwoM8k87"}});
   if(!response.ok)return;
-  const rows=await response.json(),clinic=rows?.[0]?.content?.clinic||{},src=String(clinic.weeklyScheduleImage||"").trim();
+  const rows=await response.json(),src=String(rows?.[0]?.content?.clinic?.weeklyScheduleImage||"").trim();
   if(!src)return;
-  const label=String(clinic.hours||"").split("\\n").find(x=>/lịch khám/i.test(x))||"Phòng khám đã đăng tải lịch khám tuần mới.";
-  await add({event_key:"weekly-schedule:"+src,type:"weekly_schedule",title:"Lịch khám tuần này đã được cập nhật",body:label,date:today(),target:"weeklySchedule"});
+  await add({event_key:"weekly-schedule:"+src,type:"weekly_schedule",title:"Lịch khám tuần này đã được cập nhật",body:"Lịch khám tuần này",date:today(),target:"weeklySchedule"});
  }catch(e){console.warn("Không kiểm tra được lịch khám tuần này:",e);}
 }
 async function checkMilestones(){
@@ -151,9 +150,9 @@ async function checkCalendar(){
 }
 async function initialize(id){
  if(!id||userId===id||!ensureUI())return;userId=id;showBell();
- await Promise.allSettled([checkSchedule(),checkMilestones(),checkAppointments(),checkCalendar()]);
+ await checkSchedule();
  await refresh();
- if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await Promise.allSettled([checkSchedule(),checkAppointments(),checkCalendar()]);await refresh();}},180000);
+ if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await checkSchedule();await refresh();}},180000);
 }
 document.addEventListener("DOMContentLoaded",async()=>{
  ensureUI();
