@@ -701,7 +701,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
    <h2>Chọn bệnh nhân</h2>
    <label>Tìm bệnh nhân<input id="gynecologySearch" type="search" placeholder="Nhập họ tên, mã hồ sơ hoặc số điện thoại…" autocomplete="off" aria-describedby="gynecologyPatientSearchCount"></label>
    <p id="gynecologyPatientSearchCount" class="patientSearchCount" aria-live="polite">Đang tải danh sách bệnh nhân…</p>
-   <label>Chọn đúng hồ sơ<select id="gynecologyPatientSelect"><option value="">— Nhập từ khóa để tìm bệnh nhân —</option></select></label>
+   <label>Chọn đúng hồ sơ<select id="gynecologyPatientSelect"><option value="">— Chọn bệnh nhân —</option></select></label>
    <div id="gynecologyPatientProfile" class="profileSummary"></div>
    <div id="gynecologyRecords" class="specialtyRecordList" hidden></div>
    <button id="gynecologyRefresh" type="button" class="secondary">Làm mới danh sách</button>
@@ -917,7 +917,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 @media(max-width:560px){.patientBodyMetricsReadOnly{grid-template-columns:1fr 1fr}}
 </style>
 
-<script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261212-gynecology-shared-calendar-v1"></script><script type="module" src="patient-notifications.js?v=20261212-weekly-calendar-v4"></script><script type="module" src="specialty-tracking-admin.js?v=20261212-gynecology-admin-layout-v5"></script>
+<script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261212-gynecology-shared-calendar-v1"></script><script type="module" src="patient-notifications.js?v=20261212-weekly-calendar-v4"></script><script type="module" src="specialty-tracking-admin.js?v=20261212-gynecology-admin-layout-v6"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
