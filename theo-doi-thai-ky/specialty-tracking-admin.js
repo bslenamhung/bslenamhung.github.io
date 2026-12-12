@@ -188,6 +188,7 @@ function renderRows(kind){
   return;
  }
  const select=$("gynecologyPatientSelect"),count=$("gynecologyPatientSearchCount"),profile=$("gynecologyPatientProfile");
+ list.hidden=false;
  const terms=q.split(/\s+/).filter(Boolean);
  const rows=s.rows.filter(r=>{
   const haystack=normalizeSpecialtySearch([r.record_code,r.patient_name,r.phone].filter(Boolean).join(" "));
