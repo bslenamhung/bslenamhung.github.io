@@ -58,11 +58,12 @@ function formatViDateInput(input){
  const digits=String(input.value||"").replace(/\\D/g,"").slice(0,8);
  input.value=digits.length>4?digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4):digits.length>2?digits.slice(0,2)+"/"+digits.slice(2):digits;
 }
+const DATE_FIELDS=new Set(["date_of_birth","last_menstrual_period","visit_date","follow_up_date"]);
 function setFormValues(form,row,fields){
- fields.forEach(k=>{const el=form.elements.namedItem(k);if(el)el.value=k==="date_of_birth"?isoDateToVi(row?.[k]??""):(k==="patient_name"||k==="partner_name")?upperName(row?.[k]??""):(row?.[k]??"");});
+ fields.forEach(k=>{const el=form.elements.namedItem(k);if(el)el.value=DATE_FIELDS.has(k)?isoDateToVi(row?.[k]??""):(k==="patient_name"||k==="partner_name")?upperName(row?.[k]??""):(row?.[k]??"");});
 }
 function getFormValues(form,fields){
- const out={};fields.forEach(k=>{const el=form.elements.namedItem(k);if(el){const raw=el.value.trim();out[k]=raw===""?null:["date_of_birth","visit_date","follow_up_date"].includes(k)?viDateToIso(raw):raw;}});
+ const out={};fields.forEach(k=>{const el=form.elements.namedItem(k);if(el){const raw=el.value.trim();out[k]=raw===""?null:DATE_FIELDS.has(k)?viDateToIso(raw):raw;}});
  return out;
 }
 function infoGrid(target,row,labels,fields){
@@ -71,7 +72,7 @@ function infoGrid(target,row,labels,fields){
   const box=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");
   small.textContent=labels[k]||k;
   const value=row[k];
-  strong.textContent=k==="bmi"?((Number(row.current_weight_kg)>0&&Number(row.height_cm)>0)?(Number(row.current_weight_kg)/Math.pow(Number(row.height_cm)/100,2)).toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg/m²":"Chưa đủ dữ liệu"):(k==="date_of_birth"||k==="last_menstrual_period")?dateText(value):(value??"Chưa cập nhật");
+  strong.textContent=k==="bmi"?((Number(row.current_weight_kg)>0&&Number(row.height_cm)>0)?(Number(row.current_weight_kg)/Math.pow(Number(row.height_cm)/100,2)).toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg/m²":"Chưa đủ dữ liệu"):DATE_FIELDS.has(k)?dateText(value):(value??"Chưa cập nhật");
   box.append(small,strong);target.append(box);
  });
 }
@@ -225,7 +226,7 @@ async function loadVisits(kind,id){
 async function saveRecord(kind,event){
  event.preventDefault();const c=configs[kind],s=state[kind],form=$(c.form),status=$(c.status);
  if(!await isAdmin()){status.textContent="Phiên quản trị không hợp lệ. Vui lòng đăng nhập lại.";return;}
- const dobField=form.elements.namedItem("date_of_birth");const rawDob=dobField?.value.trim()||"";if(kind==="infertility"&&rawDob&&(rawDob.length!==10||!viDateToIso(rawDob))){status.textContent="Ngày sinh không hợp lệ. Vui lòng nhập đủ dd/mm/yyyy.";dobField?.focus();return;}const values=getFormValues(form,c.fields);values.patient_name=upperName(values.patient_name);if("partner_name" in values)values.partner_name=upperName(values.partner_name);if(!values.patient_name){status.textContent="Vui lòng nhập họ tên bệnh nhân.";return;}
+ const dateErrors=c.fields.filter(k=>DATE_FIELDS.has(k)).map(k=>({key:k,field:form.elements.namedItem(k),value:form.elements.namedItem(k)?.value.trim()||""})).find(x=>x.value&&!viDateToIso(x.value));if(dateErrors){status.textContent=(c.labels[dateErrors.key]||"Ngày tháng")+" không hợp lệ. Vui lòng nhập đủ dd/mm/yyyy.";dateErrors.field?.focus();return;}const values=getFormValues(form,c.fields);values.patient_name=upperName(values.patient_name);if("partner_name" in values)values.partner_name=upperName(values.partner_name);if(!values.patient_name){status.textContent="Vui lòng nhập họ tên bệnh nhân.";return;}
  const {data:auth}=await db.auth.getUser();const payload={...values,updated_at:new Date().toISOString()};
  let query,createdUsername="",createdUserId="";
  const linkingExistingInfertility=kind==="infertility"&&!!s.editingId&&!s.selected?.patient_user_id;
@@ -411,6 +412,9 @@ function init(kind){
   const back=document.createElement("button");back.type="button";back.className="secondary specialtyBackToList";back.textContent="← Quay lại danh sách";
   back.addEventListener("click",()=>{$(c.detail).hidden=true;s.selected=null;$(c.list).scrollIntoView({behavior:"smooth",block:"start"});});
   detailHead.append(back);
+ }
+ if(kind==="gynecology"){
+  ["gynecologyDateOfBirth","gynecologyLastMenstrualPeriod","gynecologyVisitDate","gynecologyFollowUpDate"].forEach(id=>window.initBsHungDateCalendar?.(id));
  }
  if(kind==="infertility"){
   // Date input formatting and calendar are handled only by the shared
