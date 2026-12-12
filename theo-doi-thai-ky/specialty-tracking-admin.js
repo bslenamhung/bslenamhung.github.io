@@ -123,7 +123,7 @@ async function loadRows(kind){
  renderRows(kind);
  if(kind==="gynecology"){
   const search=$("gynecologySearch"),count=$("gynecologyPatientSearchCount"),select=$("gynecologyPatientSelect");
-  const terms=normalizeSpecialtySearch(search?.value||"").split(/\\s+/).filter(Boolean);
+  const terms=normalizeSpecialtySearch(search?.value||"").split(/\s+/).filter(Boolean);
   const filtered=s.rows.filter(r=>{
    const haystack=normalizeSpecialtySearch([r.patient_name,r.record_code,r.phone].filter(Boolean).join(" "));
    return terms.every(term=>haystack.includes(term));
