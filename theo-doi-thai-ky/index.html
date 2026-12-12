@@ -700,12 +700,6 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
    <div class="createPatientPanelHead"><h2>Tạo tài khoản bệnh nhân</h2><button id="gynecologyNew" class="primary createPatientToggle" type="button" aria-controls="gynecologyRecordForm" aria-expanded="false">＋ Tạo tài khoản mới</button></div>
   <form id="gynecologyRecordForm" class="specialtyForm" hidden>
   <h3 id="gynecologyFormTitle">Tạo hồ sơ phụ khoa mới</h3>
-  <div id="gynecologyLoginFields" class="gynecologyLoginFields">
-   <h4>Tài khoản đăng nhập bệnh nhân</h4>
-   <label>Tên đăng nhập *<input id="gynecologyUsername" name="login_username" type="text" minlength="4" maxlength="32" autocomplete="off" placeholder="Ví dụ: nguyenvana" required></label>
-   <label>Mật khẩu *<input id="gynecologyPassword" name="login_password" type="text" value="abcd" minlength="8" maxlength="128" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="abcd + nhập thêm (tối thiểu 8 ký tự)" required></label>
-   <p>Bệnh nhân dùng tên đăng nhập và mật khẩu này để đăng nhập cổng theo dõi. Hãy ghi lại và bàn giao mật khẩu riêng cho bệnh nhân.</p>
-  </div>
   <h4>Thông tin hành chính</h4>
   <div class="specialtyFields">
    <label>Họ tên bệnh nhân *<input name="patient_name" required maxlength="160"></label>
@@ -727,6 +721,12 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
    <label>Kế hoạch điều trị<textarea name="treatment_plan" rows="2"></textarea></label>
    <label>Trạng thái<select name="status"><option>Đang theo dõi</option><option>Đang điều trị</option><option>Tạm ngưng</option><option>Đã kết thúc</option></select></label>
    <label>Ghi chú<textarea name="notes" rows="2"></textarea></label>
+  </div>
+  <div id="gynecologyLoginFields" class="gynecologyLoginFields">
+   <h4>Tài khoản đăng nhập bệnh nhân</h4>
+   <label>Tên đăng nhập *<input id="gynecologyUsername" name="login_username" type="text" minlength="4" maxlength="32" autocomplete="off" placeholder="Ví dụ: nguyenvana" required></label>
+   <label>Mật khẩu *<input id="gynecologyPassword" name="login_password" type="text" value="abcd" minlength="8" maxlength="128" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="abcd + nhập thêm (tối thiểu 8 ký tự)" required></label>
+   <p>Bệnh nhân dùng tên đăng nhập và mật khẩu này để đăng nhập cổng theo dõi. Hãy ghi lại và bàn giao mật khẩu riêng cho bệnh nhân.</p>
   </div>
   <div class="specialtyActions"><button class="primary" type="submit">Lưu hồ sơ</button><button id="gynecologyCancel" class="secondary" type="button">Đóng</button></div>
  </form>
