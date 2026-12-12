@@ -1,3 +1,5 @@
+create extension if not exists pg_cron with schema pg_catalog;
+create extension if not exists pg_net with schema extensions;
 -- BS HUNG PWA push delivery infrastructure. Additive/idempotent; no patient rows are deleted.
 create table if not exists public.patient_push_subscriptions (
   id uuid primary key default gen_random_uuid(),
