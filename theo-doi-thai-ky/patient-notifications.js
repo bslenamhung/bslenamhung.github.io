@@ -176,17 +176,15 @@ function vaccineDateFromBirth(birth,months,days=0){
  base.setUTCDate(base.getUTCDate()+days);return base.toISOString().slice(0,10);
 }
 const normalizeVaccineText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
-function vaccineRecordCovers(item,records,dueDate){
- const expectedDose=normalizeVaccineText(item.dose),expectedNumbers=expectedDose.match(/\d+/g)||[];
+function vaccineRecordCovers(item,records){
+ const expectedDose=normalizeVaccineText(item.dose),expectedNumbers=expectedDose.match(/\d+/g)||[],singleDose=["bcg","hepb0"].includes(item.key);
  return records.some(row=>{
   const actualName=normalizeVaccineText(row.vaccine_name);
   if(!item.aliases.some(alias=>actualName.includes(normalizeVaccineText(alias))))return false;
-  if(row.status==="administered"){
-   if(["bcg","hepb0"].includes(item.key))return true;
-   const actualDose=normalizeVaccineText(row.dose_label),actualNumbers=actualDose.match(/\d+/g)||[];
-   return actualDose&&(actualDose.includes(expectedDose)||expectedDose.includes(actualDose)||(expectedNumbers.length&&actualNumbers.length&&expectedNumbers[0]===actualNumbers[0]));
-  }
-  if(row.status==="planned")return Boolean(row.planned_date);
+  const actualDose=normalizeVaccineText(row.dose_label),actualNumbers=actualDose.match(/\d+/g)||[];
+  const doseMatches=singleDose||(actualDose&&(actualDose.includes(expectedDose)||expectedDose.includes(actualDose)||(expectedNumbers.length&&actualNumbers.length&&expectedNumbers[0]===actualNumbers[0])));
+  if(row.status==="administered")return Boolean(doseMatches);
+  if(row.status==="planned")return Boolean(row.planned_date&&doseMatches);
   return false;
  });
 }
@@ -223,7 +221,7 @@ async function checkBirthdateVaccineSchedule(){
  const start=today(),end=iso(addDays(new Date(),7)),history=records||[];
  for(const item of BIRTH_VACCINE_SCHEDULE){
   const date=vaccineDateFromBirth(birth,item.ageMonths,item.offsetDays);
-  if(date<start||date>end||vaccineRecordCovers(item,history,date))continue;
+  if(date<start||date>end||vaccineRecordCovers(item,history))continue;
   const diff=Math.round((Date.parse(date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);
   await add({event_key:"vaccine-birthdate:"+birth+":"+item.key,type:"vaccine_reminder",title:"Sắp đến mốc tiêm chủng của bé",body:item.name+" · "+item.dose+". "+(diff===0?"Đến mốc hôm nay.":"Còn "+diff+" ngày đến mốc dự kiến.")+" Ngày được tính từ ngày sinh đã lưu; vui lòng xác nhận lịch thực tế với cơ sở tiêm chủng.",date,target:"postpartum"});
  }
