@@ -875,6 +875,11 @@
       "desc": "phẫu thuật lấy thai, phẫu thuật u xơ, phẫu thuật u nang,... ",
       "icon": "🔪",
       "name": "Phẫu thuật"
+    },
+    {
+      "desc": "Hướng dẫn ăn bổ sung",
+      "icon": "🥣",
+      "name": "DINH DƯỠNG MẸ VÀ BÉ"
     }
   ]
 }
