@@ -189,18 +189,21 @@ function vaccineRecordCovers(item,records){
  });
 }
 async function checkAppointments(){
- const start=today(),end=iso(addDays(new Date(),7));
+ const start=today();
  const [visits,vaccines,maternal,latestMeasurement]=await Promise.all([
-  db.from("fetal_weight_records").select("follow_up_date").eq("patient_user_id",userId).not("follow_up_date","is",null).gte("follow_up_date",start).lte("follow_up_date",end),
+  db.from("fetal_weight_records").select("follow_up_date").eq("patient_user_id",userId).not("follow_up_date","is",null).eq("follow_up_date",start),
   db.from("patient_vaccination_records").select("id,vaccine_name,dose_label,status,planned_date,administered_date").eq("patient_user_id",userId),
-  db.from("patient_postpartum_profiles").select("maternal_follow_up_date,birth_date").eq("patient_user_id",userId).maybeSingle(),
+  db.from("patient_postpartum_profiles").select("birth_date").eq("patient_user_id",userId).maybeSingle(),
   db.from("patient_postpartum_measurements").select("measured_on,weight_kg,length_cm,created_at").eq("patient_user_id",userId).order("created_at",{ascending:false}).limit(1).maybeSingle()
  ]);
- for(const row of visits.data||[]){const diff=Math.round((Date.parse(row.follow_up_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"follow-up:"+row.follow_up_date,type:"appointment",title:"Nhắc lịch tái khám",body:diff===0?"Hôm nay là ngày tái khám.":"Bạn có lịch tái khám sau "+diff+" ngày.",date:row.follow_up_date,target:"weeklySchedule"});}
- for(const row of vaccines.data||[]){if(row.status!=="planned"||!row.planned_date||row.planned_date<start||row.planned_date>end)continue;const diff=Math.round((Date.parse(row.planned_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"vaccine:"+row.id,type:"vaccine_reminder",title:"Nhắc lịch tiêm chủng của bé",body:(row.vaccine_name||"Vắc xin")+(row.dose_label?" · "+row.dose_label:"")+(diff===0?" — đến lịch hôm nay.":" — còn "+diff+" ngày."),date:row.planned_date,target:"postpartum"});}
- const maternalDate=maternal.data?.maternal_follow_up_date;
- if(maternalDate&&maternalDate>=start&&maternalDate<=end){const diff=Math.round((Date.parse(maternalDate+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"postpartum-maternal-followup:"+maternalDate,type:"postpartum_followup",title:"Nhắc lịch khám lại sau sinh của mẹ",body:diff===0?"Hôm nay mẹ đến lịch khám lại.":"Mẹ có lịch khám lại sau "+diff+" ngày.",date:maternalDate,target:"postpartum"});}
- const latest=latestMeasurement.data,birthDate=maternal.data?.birth_date;
+ for(const row of visits.data||[]){await add({event_key:"follow-up:"+row.follow_up_date,type:"appointment",title:"Hôm nay là lịch tái khám",body:"Hôm nay bạn có lịch tái khám. Vui lòng đến khám theo lịch hẹn.",date:row.follow_up_date,target:"weeklySchedule"});}
+ for(const row of vaccines.data||[]){if(row.status!=="planned"||!row.planned_date||row.planned_date<start||row.planned_date>iso(addDays(new Date(),7)))continue;const diff=Math.round((Date.parse(row.planned_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"vaccine:"+row.id,type:"vaccine_reminder",title:"Nhắc lịch tiêm chủng của bé",body:(row.vaccine_name||"Vắc xin")+(row.dose_label?" · "+row.dose_label:"")+(diff===0?" — đến lịch hôm nay.":" — còn "+diff+" ngày."),date:row.planned_date,target:"postpartum"});}
+ const birthDate=maternal.data?.birth_date;
+ if(birthDate){
+  const postpartumDueDate=iso(addMonths(new Date(birthDate+"T12:00:00"),1));
+  if(postpartumDueDate===start)await add({event_key:"postpartum-maternal-followup:"+birthDate,type:"postpartum_followup",title:"Đến lịch khám hậu sản 1 tháng",body:"Bé đã tròn 1 tháng kể từ ngày sinh. Mẹ vui lòng đến khám hậu sản theo lịch hoặc liên hệ phòng khám để được hướng dẫn.",date:postpartumDueDate,target:"postpartum"});
+ }
+ const latest=latestMeasurement.data;
  const currentMeasurementKey=latest?.created_at?"postpartum-measurement:"+latest.created_at:null;
  const {data:oldMeasurementReminders}=await db.from("patient_notifications").select("id,event_key").eq("patient_user_id",userId).eq("notification_type","postpartum_measurement_reminder").is("read_at",null);
  for(const old of oldMeasurementReminders||[]){if(old.event_key!==currentMeasurementKey)await db.from("patient_notifications").update({read_at:new Date().toISOString()}).eq("id",old.id).eq("patient_user_id",userId).is("read_at",null);}
