@@ -175,15 +175,15 @@ function vaccineDateFromBirth(birth,months,days=0){
  const [y,m,d]=birth.split("-").map(Number),target=m-1+months,year=y+Math.floor(target/12),month=((target%12)+12)%12,last=new Date(Date.UTC(year,month+1,0)).getUTCDate(),base=new Date(Date.UTC(year,month,Math.min(d,last)));
  base.setUTCDate(base.getUTCDate()+days);return base.toISOString().slice(0,10);
 }
-const normalizeVaccineText=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
+const normalizeVaccineText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
 function vaccineRecordCovers(item,records,dueDate){
- const expectedDose=normalizeVaccineText(item.dose),expectedNumbers=expectedDose.match(/\\d+/g)||[];
+ const expectedDose=normalizeVaccineText(item.dose),expectedNumbers=expectedDose.match(/\d+/g)||[];
  return records.some(row=>{
   const actualName=normalizeVaccineText(row.vaccine_name);
   if(!item.aliases.some(alias=>actualName.includes(normalizeVaccineText(alias))))return false;
   if(row.status==="administered"){
    if(["bcg","hepb0"].includes(item.key))return true;
-   const actualDose=normalizeVaccineText(row.dose_label),actualNumbers=actualDose.match(/\\d+/g)||[];
+   const actualDose=normalizeVaccineText(row.dose_label),actualNumbers=actualDose.match(/\d+/g)||[];
    return actualDose&&(actualDose.includes(expectedDose)||expectedDose.includes(actualDose)||(expectedNumbers.length&&actualNumbers.length&&expectedNumbers[0]===actualNumbers[0]));
   }
   if(row.status==="planned")return Boolean(row.planned_date);
@@ -218,7 +218,7 @@ async function checkAppointments(){
 }
 async function checkBirthdateVaccineSchedule(){
  const {data:profile}=await db.from("patient_postpartum_profiles").select("birth_date").eq("patient_user_id",userId).maybeSingle();
- const birth=profile?.birth_date;if(!birth||!/^\\d{4}-\\d{2}-\\d{2}$/.test(birth))return;
+ const birth=profile?.birth_date;if(!birth||!/^\d{4}-\d{2}-\d{2}$/.test(birth))return;
  const {data:records}=await db.from("patient_vaccination_records").select("vaccine_name,dose_label,status,planned_date,administered_date").eq("patient_user_id",userId);
  const start=today(),end=iso(addDays(new Date(),7)),history=records||[];
  for(const item of BIRTH_VACCINE_SCHEDULE){
