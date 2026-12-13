@@ -210,9 +210,9 @@ async function checkAppointments(){
   const enteredAt=new Date(latest.created_at||latest.measured_on+"T12:00:00");
   const dueDate=iso(addMonths(enteredAt,1));
   const maxAgeDate=iso(addMonths(new Date(birthDate+"T12:00:00"),24));
-  if(dueDate>=start&&dueDate<=end&&dueDate<=maxAgeDate){
+  if(dueDate<=start&&dueDate<=maxAgeDate){
    const enteredDate=iso(enteredAt);
-   await add({event_key:currentMeasurementKey,type:"postpartum_measurement_reminder",title:"Đến lịch cập nhật cân nặng và chiều cao của bé",body:"Đã 1 tháng kể từ lần nhập số liệu gần nhất ("+dateVi(enteredDate)+"). Mẹ vui lòng cập nhật cân nặng và chiều dài của bé.",date:dueDate,target:"postpartum"});
+   await add({event_key:currentMeasurementKey,type:"postpartum_measurement_reminder",title:"Đến lịch cập nhật cân nặng và chiều cao của bé",body:"Đã đến hạn cập nhật sau 1 tháng kể từ lần nhập số liệu gần nhất ("+dateVi(enteredDate)+"). Mẹ vui lòng cập nhật cân nặng và chiều dài của bé.",date:dueDate,target:"postpartum"});
   }
  }
 }
@@ -255,7 +255,7 @@ async function initialize(id){
  if(!id||userId===id||!ensureUI())return;userId=id;showBell();
  await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments(),checkBirthdateVaccineSchedule()]);
  await refresh();
- if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments()]);await refresh();}},180000);
+ if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments(),checkBirthdateVaccineSchedule()]);await refresh();}},180000);
 }
 document.addEventListener("DOMContentLoaded",async()=>{
  ensureUI();
@@ -267,6 +267,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
   if(data?.session?.user?.app_metadata?.role==="patient")await initialize(data.session.user.id);
  }catch(error){console.warn("Không đọc được phiên thông báo:",error);}
  document.addEventListener("visibilitychange",()=>{
-  if(!document.hidden&&userId){Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments()]).then(refresh);}
+  if(!document.hidden&&userId){Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments(),checkBirthdateVaccineSchedule()]).then(refresh);}
  });
 });
