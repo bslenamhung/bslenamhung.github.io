@@ -7,6 +7,7 @@ const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);x.setDate(x.getDate()+n);return x;};
+const addMonths=(d,n)=>{const first=new Date(d.getFullYear(),d.getMonth()+n,1,12);const last=new Date(first.getFullYear(),first.getMonth()+1,0,12).getDate();return new Date(first.getFullYear(),first.getMonth(),Math.min(d.getDate(),last),12);};
 const dateVi=v=>v?new Date(v+"T12:00:00").toLocaleDateString("vi-VN"):"";
 function injectStyle(){
  if($("patient-notification-style"))return;
@@ -102,7 +103,7 @@ function draw(){
  if(!items.length){const p=document.createElement("p");p.className="patientNotificationEmpty";p.textContent="Chưa có thông báo mới.";list.append(p);return;}
  items.forEach(row=>{
   const b=document.createElement("button");b.type="button";b.className="patientNotificationItem"+(row.read_at?"":" is-unread");b.dataset.id=row.id;
-  const type=row.notification_type==="weekly_schedule"?"LỊCH KHÁM TUẦN NÀY":row.notification_type==="pregnancy_milestone"?"MỐC THAI KỲ":row.notification_type==="calendar_reminder"?"LỊCH VẠN NIÊN":row.notification_type==="appointment"?"LỊCH HẸN":row.notification_type==="doctor_message"?"BÁC SĨ NHẮN TIN":row.notification_type==="postpartum_followup"?"LỊCH KHÁM LẠI CỦA MẸ":row.notification_type==="vaccine_reminder"?"LỊCH TIÊM CHỦNG":"PHÒNG KHÁM";
+  const type=row.notification_type==="weekly_schedule"?"LỊCH KHÁM TUẦN NÀY":row.notification_type==="pregnancy_milestone"?"MỐC THAI KỲ":row.notification_type==="calendar_reminder"?"LỊCH VẠN NIÊN":row.notification_type==="appointment"?"LỊCH HẸN":row.notification_type==="doctor_message"?"BÁC SĨ NHẮN TIN":row.notification_type==="postpartum_followup"?"LỊCH KHÁM LẠI CỦA MẸ":row.notification_type==="vaccine_reminder"?"LỊCH TIÊM CHỦNG":row.notification_type==="postpartum_measurement_reminder"?"CẬP NHẬT CHỈ SỐ CỦA BÉ":"PHÒNG KHÁM";
   const body=row.notification_type==="weekly_schedule"?"":row.body;
   b.innerHTML='<span class="patientNotificationType">'+esc(type)+'</span><strong>'+esc(row.title)+'</strong>'+(body?'<span>'+esc(body)+'</span>':"")+'<small>'+(row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleDateString("vi-VN"))+'</small>';list.append(b);
  });
@@ -150,16 +151,82 @@ async function checkMilestones(){
  const list=[["06-08",6,8,"6–8 tuần: xác định vị trí, số lượng và khả năng sống của thai"],["09-10",9,10,"9–10 tuần: kiểm tra tim thai và xét nghiệm đầu thai kỳ"],["11-13",11,13,"11 tuần đến 13 tuần 6 ngày: sàng lọc quý I"],["18-22",18,22,"18–22 tuần: siêu âm hình thái thai nhi"],["24-28",24,28,"24–28 tuần: sàng lọc đái tháo đường thai kỳ"],["29-33",29,33,"29–33 tuần: theo dõi thai máy và khám thai"],["35-38",35,38,"35–38 tuần: khám thai, CTG và sàng lọc GBS"]];
  for(const [key,start,end,label] of list){if(ga>=start*7-7&&ga<=end*7+6)await add({event_key:"pregnancy-milestone:"+due.replaceAll("-","")+":"+key,type:"pregnancy_milestone",title:"Sắp đến mốc khám thai quan trọng",body:label+". Mẹ vui lòng xem lịch và liên hệ phòng khám để được hướng dẫn.",date:iso(addDays(now,Math.max(0,start*7-ga))),target:"weeklySchedule"});}
 }
+const BIRTH_VACCINE_SCHEDULE=[
+ {key:"bcg",ageMonths:0,offsetDays:0,name:"BCG — phòng bệnh lao",dose:"1 liều sơ sinh",aliases:["bcg","lao"]},
+ {key:"hepb0",ageMonths:0,offsetDays:0,name:"Viêm gan B (VGB)",dose:"Mũi sơ sinh (mũi 0)",aliases:["viem gan b","vgb"]},
+ {key:"pent1",ageMonths:2,offsetDays:0,name:"DPT-VGB-Hib",dose:"Mũi 1",aliases:["dpt-vgb-hib","5 trong 1","pentaxim","hexaxim","infanrix"]},
+ {key:"opv1",ageMonths:2,offsetDays:0,name:"Bại liệt uống (OPV)",dose:"Lần 1",aliases:["opv","bai liet uong"]},
+ {key:"rota1",ageMonths:2,offsetDays:0,name:"Rota",dose:"Lần 1",aliases:["rota","rotavin","rotarix","rotateq"]},
+ {key:"pent2",ageMonths:3,offsetDays:0,name:"DPT-VGB-Hib",dose:"Mũi 2",aliases:["dpt-vgb-hib","5 trong 1","pentaxim","hexaxim","infanrix"]},
+ {key:"opv2",ageMonths:3,offsetDays:0,name:"Bại liệt uống (OPV)",dose:"Lần 2",aliases:["opv","bai liet uong"]},
+ {key:"rota2",ageMonths:3,offsetDays:0,name:"Rota",dose:"Lần 2",aliases:["rota","rotavin","rotarix","rotateq"]},
+ {key:"pent3",ageMonths:4,offsetDays:0,name:"DPT-VGB-Hib",dose:"Mũi 3",aliases:["dpt-vgb-hib","5 trong 1","pentaxim","hexaxim","infanrix"]},
+ {key:"opv3",ageMonths:4,offsetDays:0,name:"Bại liệt uống (OPV)",dose:"Lần 3",aliases:["opv","bai liet uong"]},
+ {key:"ipv1",ageMonths:5,offsetDays:0,name:"Bại liệt tiêm (IPV)",dose:"Mũi 1",aliases:["ipv","bai liet tiem"]},
+ {key:"measles1",ageMonths:9,offsetDays:0,name:"Sởi",dose:"Mũi 1",aliases:["soi"]},
+ {key:"ipv2",ageMonths:9,offsetDays:0,name:"Bại liệt tiêm (IPV)",dose:"Mũi 2",aliases:["ipv","bai liet tiem"]},
+ {key:"jev1",ageMonths:12,offsetDays:0,name:"Viêm não Nhật Bản",dose:"Mũi 1",aliases:["viem nao nhat ban","jev"]},
+ {key:"jev2",ageMonths:12,offsetDays:7,name:"Viêm não Nhật Bản",dose:"Mũi 2",aliases:["viem nao nhat ban","jev"]},
+ {key:"dpt4",ageMonths:18,offsetDays:0,name:"DPT",dose:"Mũi 4 / nhắc lại",aliases:["dpt","bach hau uon van ho ga"]},
+ {key:"mr",ageMonths:18,offsetDays:0,name:"Sởi–Rubella (MR)",dose:"Mũi TCMR",aliases:["soi-rubella","mr"]},
+ {key:"jev3",ageMonths:24,offsetDays:0,name:"Viêm não Nhật Bản",dose:"Mũi 3",aliases:["viem nao nhat ban","jev"]}
+];
+function vaccineDateFromBirth(birth,months,days=0){
+ const [y,m,d]=birth.split("-").map(Number),target=m-1+months,year=y+Math.floor(target/12),month=((target%12)+12)%12,last=new Date(Date.UTC(year,month+1,0)).getUTCDate(),base=new Date(Date.UTC(year,month,Math.min(d,last)));
+ base.setUTCDate(base.getUTCDate()+days);return base.toISOString().slice(0,10);
+}
+const normalizeVaccineText=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
+function vaccineRecordCovers(item,records,dueDate){
+ const expectedDose=normalizeVaccineText(item.dose),expectedNumbers=expectedDose.match(/\\d+/g)||[];
+ return records.some(row=>{
+  const actualName=normalizeVaccineText(row.vaccine_name);
+  if(!item.aliases.some(alias=>actualName.includes(normalizeVaccineText(alias))))return false;
+  if(row.status==="administered"){
+   if(["bcg","hepb0"].includes(item.key))return true;
+   const actualDose=normalizeVaccineText(row.dose_label),actualNumbers=actualDose.match(/\\d+/g)||[];
+   return actualDose&&(actualDose.includes(expectedDose)||expectedDose.includes(actualDose)||(expectedNumbers.length&&actualNumbers.length&&expectedNumbers[0]===actualNumbers[0]));
+  }
+  if(row.status==="planned")return Boolean(row.planned_date);
+  return false;
+ });
+}
 async function checkAppointments(){
  const start=today(),end=iso(addDays(new Date(),7));
- const [visits,vaccines,maternal]=await Promise.all([
+ const [visits,vaccines,maternal,latestMeasurement]=await Promise.all([
   db.from("fetal_weight_records").select("follow_up_date").eq("patient_user_id",userId).not("follow_up_date","is",null).gte("follow_up_date",start).lte("follow_up_date",end),
-  db.from("patient_vaccination_records").select("id,vaccine_name,dose_label,planned_date").eq("patient_user_id",userId).eq("status","planned").not("planned_date","is",null).gte("planned_date",start).lte("planned_date",end),
-  db.from("patient_postpartum_profiles").select("maternal_follow_up_date").eq("patient_user_id",userId).not("maternal_follow_up_date","is",null).gte("maternal_follow_up_date",start).lte("maternal_follow_up_date",end).maybeSingle()
+  db.from("patient_vaccination_records").select("id,vaccine_name,dose_label,status,planned_date,administered_date").eq("patient_user_id",userId),
+  db.from("patient_postpartum_profiles").select("maternal_follow_up_date,birth_date").eq("patient_user_id",userId).maybeSingle(),
+  db.from("patient_postpartum_measurements").select("measured_on,weight_kg,length_cm,created_at").eq("patient_user_id",userId).order("created_at",{ascending:false}).limit(1).maybeSingle()
  ]);
  for(const row of visits.data||[]){const diff=Math.round((Date.parse(row.follow_up_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"follow-up:"+row.follow_up_date,type:"appointment",title:"Nhắc lịch tái khám",body:diff===0?"Hôm nay là ngày tái khám.":"Bạn có lịch tái khám sau "+diff+" ngày.",date:row.follow_up_date,target:"weeklySchedule"});}
- for(const row of vaccines.data||[]){const diff=Math.round((Date.parse(row.planned_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"vaccine:"+row.id,type:"vaccine_reminder",title:"Nhắc lịch tiêm chủng của bé",body:(row.vaccine_name||"Vắc xin")+(row.dose_label?" · "+row.dose_label:"")+(diff===0?" — đến lịch hôm nay.":" — còn "+diff+" ngày."),date:row.planned_date,target:"postpartum"});}
- const maternalDate=maternal.data?.maternal_follow_up_date;if(maternalDate){const diff=Math.round((Date.parse(maternalDate+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"postpartum-maternal-followup:"+maternalDate,type:"postpartum_followup",title:"Nhắc lịch khám lại sau sinh của mẹ",body:diff===0?"Hôm nay mẹ đến lịch khám lại.":"Mẹ có lịch khám lại sau "+diff+" ngày.",date:maternalDate,target:"postpartum"});}
+ for(const row of vaccines.data||[]){if(row.status!=="planned"||!row.planned_date||row.planned_date<start||row.planned_date>end)continue;const diff=Math.round((Date.parse(row.planned_date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"vaccine:"+row.id,type:"vaccine_reminder",title:"Nhắc lịch tiêm chủng của bé",body:(row.vaccine_name||"Vắc xin")+(row.dose_label?" · "+row.dose_label:"")+(diff===0?" — đến lịch hôm nay.":" — còn "+diff+" ngày."),date:row.planned_date,target:"postpartum"});}
+ const maternalDate=maternal.data?.maternal_follow_up_date;
+ if(maternalDate&&maternalDate>=start&&maternalDate<=end){const diff=Math.round((Date.parse(maternalDate+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);await add({event_key:"postpartum-maternal-followup:"+maternalDate,type:"postpartum_followup",title:"Nhắc lịch khám lại sau sinh của mẹ",body:diff===0?"Hôm nay mẹ đến lịch khám lại.":"Mẹ có lịch khám lại sau "+diff+" ngày.",date:maternalDate,target:"postpartum"});}
+ const latest=latestMeasurement.data,birthDate=maternal.data?.birth_date;
+ const currentMeasurementKey=latest?.created_at?"postpartum-measurement:"+latest.created_at:null;
+ const {data:oldMeasurementReminders}=await db.from("patient_notifications").select("id,event_key").eq("patient_user_id",userId).eq("notification_type","postpartum_measurement_reminder").is("read_at",null);
+ for(const old of oldMeasurementReminders||[]){if(old.event_key!==currentMeasurementKey)await db.from("patient_notifications").update({read_at:new Date().toISOString()}).eq("id",old.id).eq("patient_user_id",userId).is("read_at",null);}
+ if(latest&&birthDate&&(latest.weight_kg!==null||latest.length_cm!==null)){
+  const enteredAt=new Date(latest.created_at||latest.measured_on+"T12:00:00");
+  const dueDate=iso(addMonths(enteredAt,1));
+  const maxAgeDate=iso(addMonths(new Date(birthDate+"T12:00:00"),24));
+  if(dueDate>=start&&dueDate<=end&&dueDate<=maxAgeDate){
+   const enteredDate=iso(enteredAt);
+   await add({event_key:currentMeasurementKey,type:"postpartum_measurement_reminder",title:"Đến lịch cập nhật cân nặng và chiều cao của bé",body:"Đã 1 tháng kể từ lần nhập số liệu gần nhất ("+dateVi(enteredDate)+"). Mẹ vui lòng cập nhật cân nặng và chiều dài của bé.",date:dueDate,target:"postpartum"});
+  }
+ }
+}
+async function checkBirthdateVaccineSchedule(){
+ const {data:profile}=await db.from("patient_postpartum_profiles").select("birth_date").eq("patient_user_id",userId).maybeSingle();
+ const birth=profile?.birth_date;if(!birth||!/^\\d{4}-\\d{2}-\\d{2}$/.test(birth))return;
+ const {data:records}=await db.from("patient_vaccination_records").select("vaccine_name,dose_label,status,planned_date,administered_date").eq("patient_user_id",userId);
+ const start=today(),end=iso(addDays(new Date(),7)),history=records||[];
+ for(const item of BIRTH_VACCINE_SCHEDULE){
+  const date=vaccineDateFromBirth(birth,item.ageMonths,item.offsetDays);
+  if(date<start||date>end||vaccineRecordCovers(item,history,date))continue;
+  const diff=Math.round((Date.parse(date+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000);
+  await add({event_key:"vaccine-birthdate:"+birth+":"+item.key,type:"vaccine_reminder",title:"Sắp đến mốc tiêm chủng của bé",body:item.name+" · "+item.dose+". "+(diff===0?"Đến mốc hôm nay.":"Còn "+diff+" ngày đến mốc dự kiến.")+" Ngày được tính từ ngày sinh đã lưu; vui lòng xác nhận lịch thực tế với cơ sở tiêm chủng.",date,target:"postpartum"});
+ }
 }
 // Thuật toán đổi âm-dương dùng cùng công thức của Lịch vạn niên trong cổng bệnh nhân.
 const jd=(d,m,y)=>{const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3,j=d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;return j<2299161?d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-32083:j;};
@@ -186,7 +253,7 @@ async function checkCalendar(){
 }
 async function initialize(id){
  if(!id||userId===id||!ensureUI())return;userId=id;showBell();
- await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments()]);
+ await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments(),checkBirthdateVaccineSchedule()]);
  await refresh();
  if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments()]);await refresh();}},180000);
 }
