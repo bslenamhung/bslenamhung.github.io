@@ -1105,36 +1105,37 @@ document.addEventListener("DOMContentLoaded",function(){
  let menstrualUserId=null, menstrualChannel=null, menstrualSyncBusy=false;
  const menstrualClient=()=>window.__BSHUNG_SUPABASE_CLIENT__||null;
  function persistMenstrualLocal(){pruneOldDays();try{localStorage.setItem(storageKey,JSON.stringify(markedDays));return true;}catch(e){return false;}}
+ async function loadLatestMenstrualSnapshot(userId){
+   const client=menstrualClient();if(!client||!userId)return;
+   const {data,error}=await client.from("patient_menstrual_days")
+     .select("period_date,created_at").eq("patient_user_id",userId)
+     .order("created_at",{ascending:false}).limit(500);
+   if(error)throw error;
+   const rows=data||[];
+   const latestTime=rows.length?new Date(rows[0].created_at).getTime():0;
+   // Các ngày được nhập trong cùng một phiên (tối đa 15 phút) được xem là một lần nhập.
+   const latestRows=latestTime?rows.filter(row=>latestTime-new Date(row.created_at).getTime()<=15*60*1000):[];
+   markedDays={};
+   latestRows.forEach(row=>{markedDays[row.period_date]=true;});
+   persistMenstrualLocal();
+   renderCalendar();
+   byId("menstrualSavedStatus").textContent="Đã tải lần nhập gần nhất từ Supabase";
+ }
  async function syncMenstrualFromCloud(userId){
    const client=menstrualClient();if(!client||!userId||menstrualSyncBusy)return;
    menstrualSyncBusy=true;menstrualUserId=userId;
-   const cutoff=dateKey(new Date(now.getFullYear(),now.getMonth()-11,1));
    try{
-     const {data,error}=await client.from("patient_menstrual_days").select("period_date").eq("patient_user_id",userId).gte("period_date",cutoff);
-     if(error)throw error;
-     const cloudDates=new Set((data||[]).map(row=>row.period_date));
-     const localDates=Object.keys(markedDays).filter(key=>markedDays[key]&&key>=cutoff);
-     const missing=localDates.filter(key=>!cloudDates.has(key));
-     if(missing.length){
-       const {error:insertError}=await client.from("patient_menstrual_days").insert(missing.map(period_date=>({patient_user_id:userId,period_date})));
-       if(insertError)throw insertError;
-     }
-     (data||[]).forEach(row=>{markedDays[row.period_date]=true;});
-     persistMenstrualLocal();
-     if(legacyStorageKey!==storageKey){try{localStorage.removeItem(legacyStorageKey);}catch(_){}}
-     renderCalendar();
-     byId("menstrualSavedStatus").textContent="Đã đồng bộ dữ liệu trên Supabase";
+     // Supabase là nguồn dữ liệu duy nhất: không ghép ngày cũ từ localStorage lên máy chủ.
+     await loadLatestMenstrualSnapshot(userId);
      if(menstrualChannel)await client.removeChannel(menstrualChannel);
      menstrualChannel=client.channel("menstrual-days-"+userId)
-       .on("postgres_changes",{event:"*",schema:"public",table:"patient_menstrual_days",filter:"patient_user_id=eq."+userId},payload=>{
-         const row=payload.new&&payload.new.period_date?payload.new:payload.old;
-         if(!row||!row.period_date)return;
-         if(payload.eventType==="DELETE")delete markedDays[row.period_date];else markedDays[row.period_date]=true;
-         persistMenstrualLocal();renderCalendar();
+       .on("postgres_changes",{event:"*",schema:"public",table:"patient_menstrual_days",filter:"patient_user_id=eq."+userId},async()=>{
+         try{await loadLatestMenstrualSnapshot(userId);}
+         catch(error){console.error("Không tải lại được lần nhập kinh nguyệt mới nhất:",error);}
        }).subscribe();
    }catch(error){
      console.error("Không đồng bộ được nhật ký kinh nguyệt:",error);
-     byId("menstrualSavedStatus").textContent="Chưa đồng bộ được; dữ liệu vẫn lưu trên thiết bị";
+     byId("menstrualSavedStatus").textContent="Chưa tải được dữ liệu mới nhất từ Supabase";
    }finally{menstrualSyncBusy=false;}
  }
  async function saveDays(changedDate,wasMarked){
@@ -1156,12 +1157,8 @@ document.addEventListener("DOMContentLoaded",function(){
    const uid=event.detail&&event.detail.userId;
    if(!uid||uid===menstrualUserId)return;
    const accountKey="bsHungMenstrualDays:user:"+uid;
-   try{
-     const accountDays=JSON.parse(localStorage.getItem(accountKey)||"null");
-     if(accountDays&&typeof accountDays==="object"){markedDays=accountDays;}
-     else{const legacyDays=JSON.parse(localStorage.getItem(legacyStorageKey)||"{}")||{};markedDays=legacyDays;}
-     storageKey=accountKey;
-   }catch(storageError){console.warn("Không đọc được nhật ký cũ trên thiết bị:",storageError);storageKey=accountKey;}
+   // Không khôi phục cache cũ khi đăng nhập; chờ tải snapshot mới nhất từ Supabase.
+   markedDays={};storageKey=accountKey;
    syncMenstrualFromCloud(uid);
  });
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&menstrualUserId)syncMenstrualFromCloud(menstrualUserId);});
