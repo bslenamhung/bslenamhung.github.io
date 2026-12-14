@@ -351,7 +351,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
   <a class="patientAreaSwitchLink" id="openPostpartumInline" href="#postpartumInlinePanel"><span class="areaSwitchIcon" aria-hidden="true">♥</span><span>Theo dõi sau sinh</span></a>
   <a class="patientAreaSwitchLink" id="openMenstrualCycle" href="#menstrualCyclePanel"><span class="areaSwitchIcon" aria-hidden="true">▦</span><span>Tính chu kỳ kinh</span></a>
   <a class="patientAreaSwitchLink" id="openGynecologyPanel" href="#gynecologyPanel"><span class="areaSwitchIcon" aria-hidden="true">✚</span><span>Bệnh lý phụ khoa</span></a>
-  <a class="patientAreaSwitchLink patientAreaExternalLink" href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer" aria-label="Mở cửa hàng Mẹ và Bé trong tab mới"><span class="areaSwitchIcon" aria-hidden="true">🛒</span><span>Cửa hàng Mẹ &amp; Bé</span></a>
+  <a class="patientAreaSwitchLink patientShopOpen" href="#patientKnowledgePanel" aria-label="Mở cửa hàng Mẹ và Bé trong ứng dụng"><span class="areaSwitchIcon" aria-hidden="true">🛒</span><span>Cửa hàng Mẹ &amp; Bé</span></a>
   <a class="patientAreaSwitchLink patientDoctorOpen" href="#patientKnowledgePanel" aria-label="Mở website BS Lê Nam Hùng trong ứng dụng"><span class="areaSwitchIcon" aria-hidden="true">📚</span><span>BS Lê Nam Hùng</span></a>
  </nav>
  <div id="pregnancyTracking">
@@ -1072,7 +1072,7 @@ document.addEventListener("DOMContentLoaded",function(){
  }
  links.forEach(a=>a.addEventListener("click",function(e){
    if(a.classList.contains("patientAreaExternalLink"))return;
-   if(a.classList.contains("patientDoctorOpen")){e.preventDefault();e.stopImmediatePropagation();document.querySelector('#patientBottomNav button[data-target="knowledge"]')?.click();return;}
+   if(a.classList.contains("patientDoctorOpen")||a.classList.contains("patientShopOpen")){e.preventDefault();e.stopImmediatePropagation();document.querySelector('#patientBottomNav button[data-target="knowledge"]')?.click();return;}
    e.preventDefault();e.stopImmediatePropagation();
    const key=a.id==="openPostpartumInline"?"postpartum":a.id==="openMenstrualCycle"?"menstrual":a.id==="openGynecologyPanel"?"gynecology":"pregnancy";
    showArea(key);
