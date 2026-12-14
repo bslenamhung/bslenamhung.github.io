@@ -303,14 +303,22 @@ function pregnancyWeightGainGuidance(bmi,gaWeeks) {
  return {category,total,weekly,current,gaWeeks};
 }
 const kgText=n=>Number(n).toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1})+" kg";
+function maternalDateToISO(value){
+ const raw=String(value||"").trim(),m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw);
+ if(!m)return "";
+ const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]),d=new Date(Date.UTC(year,month-1,day));
+ return year>=1900&&year<=2100&&d.getUTCFullYear()===year&&d.getUTCMonth()===month-1&&d.getUTCDate()===day?year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"):"";
+}
+function maternalISOToDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(String(value||""))?value.slice(8,10)+"/"+value.slice(5,7)+"/"+value.slice(0,4):"";}
+
 async function loadMaternalWeightEntries() {
  const dateInput=$("maternalWeightDate"),typeInput=$("maternalPregnancyType");
- if(dateInput&&!dateInput.value)dateInput.value=todayLocal();
+ if(dateInput&&!dateInput.value)dateInput.value=maternalISOToDate(todayLocal());
  const {data,error}=await db.from("patient_weight_entries").select("id,measured_on,weight_kg,pregnancy_type").eq("patient_user_id",user.id).order("measured_on",{ascending:false});
  if(error){console.error("Không tải được lịch sử cân nặng của mẹ:",error);fail("maternalWeightMessage","Chưa tải được lịch sử cân nặng. Vui lòng tải lại trang.");return;}
  const entries=data||[],today=todayLocal();
  const latest=entries[0];
- $("maternalWeightDate").value=today;
+ $("maternalWeightDate").value=maternalISOToDate(today);
  $("maternalWeightKg").value=latest&&latest.measured_on===today?String(latest.weight_kg):"";
  $("maternalPregnancyType").value=latest?.pregnancy_type||"singleton";
  renderMaternalWeightAdvice(entries);
@@ -340,7 +348,7 @@ function renderMaternalWeightAdvice(entries=[]) {
  const box=$("maternalWeightAdvice");if(!box)return;
  box.replaceChildren();
  const heading=document.createElement("h3");heading.textContent="Tư vấn tăng cân";box.append(heading);
- const weight=Number($("maternalWeightKg").value),date=$("maternalWeightDate").value||todayLocal(),type=$("maternalPregnancyType").value;
+ const weight=Number($("maternalWeightKg").value),date=maternalDateToISO($("maternalWeightDate").value)||todayLocal(),type=$("maternalPregnancyType").value;
  const prep=Number(profile?.pre_pregnancy_weight_kg),bmi=prePregnancyBmi(profile?.pre_pregnancy_weight_kg,profile?.height_cm);
  const g=profile?.due_date?gestationAt(profile.due_date,date):null;
  const p=text=>{const el=document.createElement("p");el.textContent=text;box.append(el);return el;};
@@ -366,7 +374,8 @@ $("maternalWeightDate")?.addEventListener("change",()=>renderMaternalWeightAdvic
 $("maternalPregnancyType")?.addEventListener("change",()=>renderMaternalWeightAdvice());
 $("maternalWeightForm")?.addEventListener("submit",async e=>{
  e.preventDefault();fail("maternalWeightMessage","");
- const weight=Number($("maternalWeightKg").value),measured_on=$("maternalWeightDate").value||todayLocal(),pregnancy_type=$("maternalPregnancyType").value;
+ const weight=Number($("maternalWeightKg").value),dateRaw=$("maternalWeightDate").value.trim(),measured_on=dateRaw?maternalDateToISO(dateRaw):todayLocal(),pregnancy_type=$("maternalPregnancyType").value;
+ if(dateRaw&&!measured_on){fail("maternalWeightMessage","Ngày cân không hợp lệ. Vui lòng nhập theo dd/mm/yyyy.");return;}
  if(!Number.isFinite(weight)||weight<20||weight>300){fail("maternalWeightMessage","Cân nặng phải từ 20 đến 300 kg.");return;}
  if(measured_on>todayLocal()){fail("maternalWeightMessage","Ngày cân không thể ở tương lai.");return;}
  const button=$("saveMaternalWeight");button.disabled=true;const old=button.textContent;button.textContent="Đang lưu…";
