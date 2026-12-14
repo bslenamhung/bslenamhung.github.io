@@ -231,6 +231,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 .birthdayPatientCard h4{margin:0;color:#843651;font-size:15px}
 .birthdayPatientMeta{display:grid;gap:4px;color:#665c64;font-size:13px;line-height:1.5}
 .birthdayCoupon{align-self:start;padding:8px 10px;border:1px dashed #b84e79;border-radius:9px;background:#fff4f8;color:#963d64;font-weight:800;font-size:12px;white-space:nowrap}
+.birthdayCouponWrap{display:flex;flex-direction:column;align-items:flex-start;gap:7px}.birthdayCouponCopy{padding:7px 10px;border:1px solid #ead1dc;border-radius:9px;background:#fff;color:#963d64;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.birthdayCouponCopy:disabled{opacity:.55;cursor:wait}
 .birthdayEmpty{padding:18px;text-align:center;color:#756a75;background:#fff8fb;border-radius:12px}
 @media(max-width:520px){.birthdaySummaryGrid{gap:8px}.birthdaySummaryCard{padding:14px}.birthdayPatientCard{grid-template-columns:1fr}.birthdayCoupon{justify-self:start}}
 </style>
@@ -946,7 +947,7 @@ form#gynecologyRecordForm.specialtyForm[hidden]{display:none}
 </style>
 
 <script type="module" src="patient-orders.js?v=20261207-shop-bottom-v2"></script><script type="module" src="app-centiles-fix.js?v=20261214-birthday-nav-v1"></script><script type="module" src="patient-notifications.js?v=20261213-reminders-v4"></script><script type="module" src="specialty-tracking-admin.js?v=20261212-infertility-form-flat-v15"></script>
-<script type="module" src="birthday-reminder-admin.js?v=20261214-birthday-v3"></script>
+<script type="module" src="birthday-reminder-admin.js?v=20261214-birthday-v4"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
