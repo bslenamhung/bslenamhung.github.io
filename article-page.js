@@ -170,12 +170,15 @@ function normalizeArticleTextPage(s){
 function stripDuplicateLeadingTitlePage(content,title,seoTitle=''){
  let out=String(content||'');
  const targets=new Set([normalizeArticleTextPage(title),normalizeArticleTextPage(seoTitle)].filter(Boolean));
- // Remove repeated title headings/blocks only when they occur at the beginning of the article body.
- for(let i=0;i<3;i++){
+ // Ignore blank editor paragraphs before checking for a duplicated article title.
+ for(let i=0;i<8;i++){
+   const empty=out.match(/^\s*<p\b[^>]*>(?:\s|&nbsp;|&#160;|<br\s*\/?\s*>)*<\/p>\s*/i);
+   if(empty){out=out.slice(empty[0].length);continue;}
    const m=out.match(/^\s*<(h[1-6]|p|div|section|article|strong|b)\b[^>]*>([\s\S]*?)<\/\1>\s*/i);
    if(!m) break;
    const text=normalizeArticleTextPage(m[2]);
-   if(targets.has(text)) out=out.slice(m[0].length); else break;
+   if(targets.has(text)){out=out.slice(m[0].length);continue;}
+   break;
  }
  return out;
 }
