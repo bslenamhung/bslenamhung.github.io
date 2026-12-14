@@ -64,7 +64,6 @@ async function loadBirthdayPatients() {
   const mothers=birthdayRows.filter(r=>!isChild(r)).length,children=birthdayRows.filter(isChild).length;
   $("birthdayReminderStatus").textContent="Đã tải "+birthdayRows.length+" ngày sinh: "+mothers+" mẹ và "+children+" bé. Mỗi dịp sinh nhật có mã ưu đãi riêng trong năm "+n.year+".";
 }
-}
 async function ensureCoupon(key,year) {
   const {data,error}=await db.rpc("issue_birthday_discount_coupon",{p_patient_key:key,p_birthday_year:year});
   if(error)throw new Error(error.message);
