@@ -53,11 +53,17 @@ async function loadBirthdayPatients() {
     map.set(key,{patient_key:key,person_type:"child",name:parent?.name&&parent.name!=="Chưa cập nhật"?"Con của "+parent.name:"Con của bệnh nhân",address:parent?.address||"",phone:parent?.phone||"",date_of_birth:row.birth_date,birthday_month:dob.month,birthday_day:dob.day,due_date:null,child_status:row.status});
   });
   birthdayRows=[...map.values()].map(row=>({...row,gestational_age:gestationalText(row.due_date)}));
-  const n=today(), month=birthdayRows.filter(r=>r.birthday_month===n.month), todayRows=month.filter(r=>r.birthday_day===n.day);
-  $("birthdayTodayCount").textContent=String(todayRows.length);
-  $("birthdayMonthCount").textContent=String(month.length);
-  const mothers=birthdayRows.filter(r=>r.person_type!=="child").length,children=birthdayRows.filter(r=>r.person_type==="child").length;
+  const n=today(), isChild=r=>r.person_type==="child", isToday=r=>r.birthday_month===n.month&&r.birthday_day===n.day, isMonth=r=>r.birthday_month===n.month;
+  const groups={
+    motherToday:birthdayRows.filter(r=>!isChild(r)&&isToday(r)),
+    childToday:birthdayRows.filter(r=>isChild(r)&&isToday(r)),
+    motherMonth:birthdayRows.filter(r=>!isChild(r)&&isMonth(r)),
+    childMonth:birthdayRows.filter(r=>isChild(r)&&isMonth(r))
+  };
+  Object.entries(groups).forEach(([key,rows])=>{const el=$("birthdayCount_"+key);if(el)el.textContent=String(rows.length);});
+  const mothers=birthdayRows.filter(r=>!isChild(r)).length,children=birthdayRows.filter(isChild).length;
   $("birthdayReminderStatus").textContent="Đã tải "+birthdayRows.length+" ngày sinh: "+mothers+" mẹ và "+children+" bé. Mỗi dịp sinh nhật có mã ưu đãi riêng trong năm "+n.year+".";
+}
 }
 async function ensureCoupon(key,year) {
   const {data,error}=await db.rpc("issue_birthday_discount_coupon",{p_patient_key:key,p_birthday_year:year});
@@ -65,10 +71,12 @@ async function ensureCoupon(key,year) {
   return data;
 }
 function showBirthdayList(mode) {
-  const n=today(), rows=birthdayRows.filter(r=>r.birthday_month===n.month&&(mode==="month"||r.birthday_day===n.day)).sort((a,b)=>a.birthday_day-b.birthday_day||a.name.localeCompare(b.name,"vi"));
-  $("birthdayListTitle").textContent=mode==="today"?"🎉 Danh sách sinh nhật hôm nay":"🎂 Danh sách sinh nhật tháng này";
+  const n=today(), childMode=mode.startsWith("child"), period=mode.endsWith("Today")?"today":"month";
+  const rows=birthdayRows.filter(r=>(r.person_type==="child")===childMode&&r.birthday_month===n.month&&(period==="month"||r.birthday_day===n.day)).sort((a,b)=>a.birthday_day-b.birthday_day||a.name.localeCompare(b.name,"vi"));
+  const groupLabel=childMode?"bé":"mẹ";
+  $("birthdayListTitle").textContent=period==="today"?"🎉 Sinh nhật "+groupLabel+" hôm nay":"🎂 Sinh nhật "+groupLabel+" tháng này";
   const target=$("birthdayPatientList"); target.replaceChildren(); $("birthdayListPanel").hidden=false;
-  if(!rows.length){const empty=document.createElement("div");empty.className="birthdayEmpty";empty.textContent=mode==="today"?"Hôm nay chưa có bệnh nhân nào sinh nhật.":"Tháng này chưa có bệnh nhân nào sinh nhật.";target.append(empty);return;}
+  if(!rows.length){const empty=document.createElement("div");empty.className="birthdayEmpty";empty.textContent=period==="today"?"Hôm nay chưa có "+groupLabel+" nào sinh nhật.":"Tháng này chưa có "+groupLabel+" nào sinh nhật.";target.append(empty);return;}
   rows.forEach(row=>{
     const card=document.createElement("article");card.className="birthdayPatientCard";
     const details=document.createElement("div"),name=document.createElement("h4"),meta=document.createElement("div");
@@ -105,6 +113,5 @@ async function openBirthdayPanel(){
 }
 $("toggleBirthdayReminder")?.addEventListener("click",openBirthdayPanel);
 $("refreshBirthdayReminder")?.addEventListener("click",refreshBirthdayData);
-$("birthdayTodayCard")?.addEventListener("click",()=>showBirthdayList("today"));
-$("birthdayMonthCard")?.addEventListener("click",()=>showBirthdayList("month"));
+["motherToday","childToday","motherMonth","childMonth"].forEach(key=>$("birthdayCard_"+key)?.addEventListener("click",()=>showBirthdayList(key)));
 $("birthdayListBack")?.addEventListener("click",()=>$("birthdayListPanel").hidden=true);
