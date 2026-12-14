@@ -214,6 +214,7 @@ async function loadPatientDetail(person,birthProfile,box){
  const motherSummary=document.createElement("div");motherSummary.className="patient-detail-summary";
  const motherFields=[
   ["Họ và tên",patient.display_name||patient.username],
+  ["Tên đăng nhập",patient.username||"Chưa cập nhật"],
   ["Ngày sinh",patient.date_of_birth?vi(patient.date_of_birth):"Chưa cập nhật"],
   ["Số điện thoại",patient.phone||"Chưa cập nhật"],
   ["Địa chỉ",patient.address||"Chưa cập nhật"],
