@@ -38,18 +38,26 @@ async function loadBirthdayPatients() {
   const results=await Promise.all([
     db.from("profiles").select("user_id,display_name,phone,address,date_of_birth,due_date"),
     db.from("infertility_patient_records").select("id,patient_user_id,patient_name,phone,address,date_of_birth"),
-    db.from("gynecology_patient_records").select("id,patient_user_id,patient_name,phone,address,date_of_birth")
+    db.from("gynecology_patient_records").select("id,patient_user_id,patient_name,phone,address,date_of_birth"),
+    db.from("patient_postpartum_profiles").select("patient_user_id,birth_date,status")
   ]);
-  const names=["hồ sơ bệnh nhân","hồ sơ vô sinh","hồ sơ phụ khoa"];
+  const names=["hồ sơ bệnh nhân","hồ sơ vô sinh","hồ sơ phụ khoa","hồ sơ sau sinh của bé"];
   results.forEach((result,i)=>{
     if(result.error)throw new Error("Không tải được "+names[i]+": "+result.error.message);
-    (result.data||[]).forEach(row=>addOrMerge(map,row,["profile","infertility","gynecology"][i]));
+    if(i<3)(result.data||[]).forEach(row=>addOrMerge(map,row,["profile","infertility","gynecology"][i]));
+  });
+  (results[3].data||[]).forEach(row=>{
+    const dob=isoParts(row.birth_date);
+    if(!row.patient_user_id||!dob||dob.month<1||dob.month>12||dob.day<1||dob.day>31)return;
+    const parent=map.get("user:"+row.patient_user_id),key="child:"+row.patient_user_id;
+    map.set(key,{patient_key:key,person_type:"child",name:parent?.name&&parent.name!=="Chưa cập nhật"?"Con của "+parent.name:"Con của bệnh nhân",address:parent?.address||"",phone:parent?.phone||"",date_of_birth:row.birth_date,birthday_month:dob.month,birthday_day:dob.day,due_date:null,child_status:row.status});
   });
   birthdayRows=[...map.values()].map(row=>({...row,gestational_age:gestationalText(row.due_date)}));
   const n=today(), month=birthdayRows.filter(r=>r.birthday_month===n.month), todayRows=month.filter(r=>r.birthday_day===n.day);
   $("birthdayTodayCount").textContent=String(todayRows.length);
   $("birthdayMonthCount").textContent=String(month.length);
-  $("birthdayReminderStatus").textContent="Đã tải "+birthdayRows.length+" hồ sơ có ngày sinh. Mỗi bệnh nhân được cấp một mã ưu đãi riêng trong năm "+n.year+".";
+  const mothers=birthdayRows.filter(r=>r.person_type!=="child").length,children=birthdayRows.filter(r=>r.person_type==="child").length;
+  $("birthdayReminderStatus").textContent="Đã tải "+birthdayRows.length+" ngày sinh: "+mothers+" mẹ và "+children+" bé. Mỗi dịp sinh nhật có mã ưu đãi riêng trong năm "+n.year+".";
 }
 async function ensureCoupon(key,year) {
   const {data,error}=await db.rpc("issue_birthday_discount_coupon",{p_patient_key:key,p_birthday_year:year});
@@ -65,7 +73,7 @@ function showBirthdayList(mode) {
     const card=document.createElement("article");card.className="birthdayPatientCard";
     const details=document.createElement("div"),name=document.createElement("h4"),meta=document.createElement("div");
     name.textContent=row.name;meta.className="birthdayPatientMeta";
-    ["Ngày sinh: "+viDate(row.date_of_birth),"Địa chỉ: "+(row.address||"Chưa cập nhật"),"Số điện thoại: "+(row.phone||"Chưa cập nhật"),...(row.gestational_age?["Tuổi thai: "+row.gestational_age]:[])].forEach(value=>{const line=document.createElement("span");line.textContent=value;meta.append(line);});
+    ["Đối tượng: "+(row.person_type==="child"?"Sinh nhật bé":"Sinh nhật mẹ"),"Ngày sinh: "+viDate(row.date_of_birth),"Địa chỉ: "+(row.address||"Chưa cập nhật"),"Số điện thoại: "+(row.phone||"Chưa cập nhật"),...(row.gestational_age?["Tuổi thai: "+row.gestational_age]:[])].forEach(value=>{const line=document.createElement("span");line.textContent=value;meta.append(line);});
     details.append(name,meta);
     const couponWrap=document.createElement("div");couponWrap.className="birthdayCouponWrap";
     const coupon=document.createElement("span");coupon.className="birthdayCoupon";coupon.textContent="Đang tạo mã…";
