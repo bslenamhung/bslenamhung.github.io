@@ -1029,7 +1029,7 @@ body:has(#loginView:not([hidden])) #floatingPatientQaButton{
   .loginCardReal{padding:20px 14px 17px!important;border-radius:21px!important}
   .loginCardReal h2{font-size:27px!important;margin-bottom:13px!important}
   .loginFormReal{gap:10px!important}
-  .loginFieldReal{min-height:54px!important;padding:0 10px!important;gap:9px!important}
+  .loginFieldReal{min-height:48px!important;padding:0 10px!important;gap:9px!important}
   .loginFieldReal input{font-size:13px!important}
   .loginPasswordToggle{flex-basis:30px!important;width:30px!important}
   .loginRememberReal{font-size:11px!important;gap:8px!important}
@@ -2031,7 +2031,7 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 #patientView .patientAreaSwitchFour .patientAreaSwitchLink.active .areaSwitchIcon{background:#f8e2eb}
 #patientView .patientAreaSwitchFour a:nth-child(5) .areaSwitchIcon{background:#fff0e3;color:#bd783c;font-size:25px}
 #patientView .patientAreaSwitchFour a:nth-child(6) .areaSwitchIcon{background:#eaf2ff;color:#3975bf;font-size:25px}
-#patientView .patientAreaSwitchFour .patientIllustrationIcon{flex:0 0 54px!important;width:54px!important;height:54px!important;border-radius:16px!important;padding:3px;box-sizing:border-box}
+#patientView .patientAreaSwitchFour .patientIllustrationIcon{flex:0 0 48px!important;width:48px!important;height:48px!important;border-radius:16px!important;padding:3px;box-sizing:border-box}
 #patientView .patientAreaSwitchFour .patientIllustrationIcon svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
 #patientView .patientAreaSwitchFour .pregnancyIllustration{background:#FCEAF1!important}
 #patientView .patientAreaSwitchFour .babyIllustration{background:#E8F6F1!important}
