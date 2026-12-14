@@ -1,0 +1,86 @@
+const db = window.__BSHUNG_SUPABASE_CLIENT__;
+const $ = id => document.getElementById(id);
+const admin = async () => {
+  if (!db) return false;
+  const { data, error } = await db.auth.getSession();
+  return !error && data?.session?.user?.app_metadata?.role === "admin";
+};
+const isoParts = value => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
+  return m ? { year:+m[1], month:+m[2], day:+m[3] } : null;
+};
+const viDate = value => {
+  const p = isoParts(value);
+  return p ? String(p.day).padStart(2,"0")+"/"+String(p.month).padStart(2,"0")+"/"+p.year : "Chưa cập nhật";
+};
+const today = () => { const n=new Date(); return {year:n.getFullYear(),month:n.getMonth()+1,day:n.getDate()}; };
+let birthdayRows = [];
+function gestationalText(dueDate) {
+  const p=isoParts(dueDate); if(!p)return "";
+  const due=new Date(p.year,p.month-1,p.day,12), now=new Date(); now.setHours(12,0,0,0);
+  const ageDays=280-Math.floor((due-now)/86400000);
+  if(ageDays<0||ageDays>294)return "";
+  return Math.floor(ageDays/7)+" tuần "+(ageDays%7)+" ngày";
+}
+function addOrMerge(map,row,source) {
+  const dob=isoParts(row.date_of_birth); if(!dob||dob.month<1||dob.month>12||dob.day<1||dob.day>31)return;
+  const key=row.patient_user_id?"user:"+row.patient_user_id:row.user_id?"user:"+row.user_id:source+":"+row.id;
+  const current=map.get(key)||{patient_key:key,name:"Chưa cập nhật",address:"",phone:"",date_of_birth:row.date_of_birth,due_date:null,birthday_month:dob.month,birthday_day:dob.day};
+  current.name=row.display_name||row.patient_name||current.name;
+  current.address=row.address||current.address; current.phone=row.phone||current.phone;
+  current.date_of_birth=row.date_of_birth||current.date_of_birth; current.due_date=row.due_date||current.due_date;
+  map.set(key,current);
+}
+async function loadBirthdayPatients() {
+  $("birthdayReminderStatus").textContent="Đang tải hồ sơ sinh nhật…";
+  if(!await admin())throw new Error("Chỉ tài khoản quản trị mới được xem danh sách này.");
+  const map=new Map();
+  const results=await Promise.all([
+    db.from("profiles").select("user_id,display_name,phone,address,date_of_birth,due_date"),
+    db.from("infertility_patient_records").select("id,patient_user_id,patient_name,phone,address,date_of_birth"),
+    db.from("gynecology_patient_records").select("id,patient_user_id,patient_name,phone,address,date_of_birth")
+  ]);
+  const names=["hồ sơ bệnh nhân","hồ sơ vô sinh","hồ sơ phụ khoa"];
+  results.forEach((result,i)=>{
+    if(result.error)throw new Error("Không tải được "+names[i]+": "+result.error.message);
+    (result.data||[]).forEach(row=>addOrMerge(map,row,["profile","infertility","gynecology"][i]));
+  });
+  birthdayRows=[...map.values()].map(row=>({...row,gestational_age:gestationalText(row.due_date)}));
+  const n=today(), month=birthdayRows.filter(r=>r.birthday_month===n.month), todayRows=month.filter(r=>r.birthday_day===n.day);
+  $("birthdayTodayCount").textContent=String(todayRows.length);
+  $("birthdayMonthCount").textContent=String(month.length);
+  $("birthdayReminderStatus").textContent="Đã tải "+birthdayRows.length+" hồ sơ có ngày sinh. Mỗi bệnh nhân được cấp một mã ưu đãi riêng trong năm "+n.year+".";
+}
+async function ensureCoupon(key,year) {
+  const {data,error}=await db.rpc("issue_birthday_discount_coupon",{p_patient_key:key,p_birthday_year:year});
+  if(error)throw new Error(error.message);
+  return data;
+}
+function showBirthdayList(mode) {
+  const n=today(), rows=birthdayRows.filter(r=>r.birthday_month===n.month&&(mode==="month"||r.birthday_day===n.day)).sort((a,b)=>a.birthday_day-b.birthday_day||a.name.localeCompare(b.name,"vi"));
+  $("birthdayListTitle").textContent=mode==="today"?"🎉 Danh sách sinh nhật hôm nay":"🎂 Danh sách sinh nhật tháng này";
+  const target=$("birthdayPatientList"); target.replaceChildren(); $("birthdayListPanel").hidden=false;
+  if(!rows.length){const empty=document.createElement("div");empty.className="birthdayEmpty";empty.textContent=mode==="today"?"Hôm nay chưa có bệnh nhân nào sinh nhật.":"Tháng này chưa có bệnh nhân nào sinh nhật.";target.append(empty);return;}
+  rows.forEach(row=>{
+    const card=document.createElement("article");card.className="birthdayPatientCard";
+    const details=document.createElement("div"),name=document.createElement("h4"),meta=document.createElement("div");
+    name.textContent=row.name;meta.className="birthdayPatientMeta";
+    ["Ngày sinh: "+viDate(row.date_of_birth),"Địa chỉ: "+(row.address||"Chưa cập nhật"),"Số điện thoại: "+(row.phone||"Chưa cập nhật"),...(row.gestational_age?["Tuổi thai: "+row.gestational_age]:[])].forEach(value=>{const line=document.createElement("span");line.textContent=value;meta.append(line);});
+    details.append(name,meta);
+    const coupon=document.createElement("div");coupon.className="birthdayCoupon";coupon.textContent="Đang tạo mã…";card.append(details,coupon);target.append(card);
+    ensureCoupon(row.patient_key,n.year).then(code=>{coupon.textContent=code+" · Giảm 50.000đ";coupon.title="Mã riêng, không trùng lặp";}).catch(err=>{coupon.textContent="Chưa cấp được mã";coupon.title=err.message;console.error(err);});
+  });
+}
+async function refreshBirthdayData(){ $("birthdayListPanel").hidden=true;try{await loadBirthdayPatients();}catch(err){$("birthdayReminderStatus").textContent="Không tải được danh sách: "+err.message;console.error(err);} }
+async function openBirthdayPanel(){
+  if(!await admin()){alert("Khu vực này chỉ dành cho tài khoản quản trị.");return;}
+  ["pregnancyAdmin","adminDueDatePanel","postpartumAdminPanel","registrationApprovalPanel","infertilityAdminPanel","gynecologyAdminPanel","patientAccessStatsPanel","birthdayReminderPanel"].forEach(id=>{const el=$(id);if(el)el.hidden=id!=="birthdayReminderPanel";});
+  document.querySelectorAll(".adminAreaSwitch .patientAreaSwitchLink").forEach(el=>el.classList.toggle("active",el.id==="toggleBirthdayReminder"));
+  $("toggleBirthdayReminder").setAttribute("aria-expanded","true");
+  await refreshBirthdayData();
+}
+$("toggleBirthdayReminder")?.addEventListener("click",openBirthdayPanel);
+$("refreshBirthdayReminder")?.addEventListener("click",refreshBirthdayData);
+$("birthdayTodayCard")?.addEventListener("click",()=>showBirthdayList("today"));
+$("birthdayMonthCard")?.addEventListener("click",()=>showBirthdayList("month"));
+$("birthdayListBack")?.addEventListener("click",()=>$("birthdayListPanel").hidden=true);
