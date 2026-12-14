@@ -199,6 +199,18 @@ function youtubeVideoIdPage(url){
    const p=u.pathname.split('/').filter(Boolean);if(['shorts','embed','live'].includes(p[0]))return (p[1]||'').slice(0,20);
   }}catch(e){} return '';
 }
+function wrapArticleTables(root){
+ root.querySelectorAll('.article-full table').forEach(table=>{
+   if(table.parentElement?.classList.contains('article-table-wrap'))return;
+   const frame=document.createElement('div');
+   frame.className='article-table-wrap';
+   frame.setAttribute('role','region');
+   frame.setAttribute('aria-label','Bảng dữ liệu, có thể vuốt ngang để xem đầy đủ');
+   frame.setAttribute('tabindex','0');
+   table.parentNode.insertBefore(frame,table);
+   frame.appendChild(table);
+ });
+}
 function renderArticleVideoPage(a){
  const id=youtubeVideoIdPage(a?.videoUrl||a?.video||''); if(!id)return '';
  return `<div class="article-video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${escPage(id)}" title="${escPage(a?.title||'Video bài viết')}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
@@ -230,7 +242,7 @@ function setMeta(a){
  const normalizedRequestedSlug=decodeURIComponent(requestedSlug).toLowerCase();
  const a=list.find(x=>x&&x.published!==false&&(articleIdPage(x)===id||String(x.id||'')===id||(requestedSlug&&articleSlugPage(x).toLowerCase()===normalizedRequestedSlug)));
  if(!a){root.innerHTML='<div class="empty"><h2>Không tìm thấy bài viết</h2><p>Bài viết có thể đã được thay đổi hoặc đường dẫn không còn hợp lệ.</p><p><a class="btn primary" href="index.html#articles">← Quay lại bài viết</a></p></div>';return}
- const publishedDate=formatPublishedDate(a); const coverImage=String(a.image||a.seoImage||'').trim(); const cleanContent=linkifyArticleContentPage(stripDuplicateLeadingTitlePage(a.content,a.title,a.seoTitle)); setMeta(a); root.innerHTML=`<article><div class="article-tag">${escPage(a.specialty||'')}</div><h1>${escPage(a.title||'')}</h1>${coverImage?`<img class="article-page-cover" src="${escPage(coverImage)}" alt="${escPage(a.title||'')}" loading="eager">`:''}${renderArticleVideoPage(a)}<p class="article-page-desc">${escPage(a.desc||'')}</p><div class="article-full">${cleanContent}</div>${publishedDate?`<div class="article-published-date">📅 Ngày xuất bản: <strong>${publishedDate}</strong></div>`:''}<p style="margin-top:32px"><a class="btn secondary" href="index.html#articles">← Xem các bài viết khác</a></p>${renderRelatedPage(a,list)}</article>`;
+ const publishedDate=formatPublishedDate(a); const coverImage=String(a.image||a.seoImage||'').trim(); const cleanContent=linkifyArticleContentPage(stripDuplicateLeadingTitlePage(a.content,a.title,a.seoTitle)); setMeta(a); root.innerHTML=`<article><div class="article-tag">${escPage(a.specialty||'')}</div><h1>${escPage(a.title||'')}</h1>${coverImage?`<img class="article-page-cover" src="${escPage(coverImage)}" alt="${escPage(a.title||'')}" loading="eager">`:''}${renderArticleVideoPage(a)}<p class="article-page-desc">${escPage(a.desc||'')}</p><div class="article-full">${cleanContent}</div>${publishedDate?`<div class="article-published-date">📅 Ngày xuất bản: <strong>${publishedDate}</strong></div>`:''}<p style="margin-top:32px"><a class="btn secondary" href="index.html#articles">← Xem các bài viết khác</a></p>${renderRelatedPage(a,list)}</article>`; wrapArticleTables(root);
  normalizeNumberedArticleHeadings(root);
  recordArticleViewPage(a);
 })();
