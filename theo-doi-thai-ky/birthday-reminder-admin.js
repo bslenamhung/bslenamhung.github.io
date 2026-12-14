@@ -74,9 +74,7 @@ function showBirthdayList(mode) {
 async function refreshBirthdayData(){ $("birthdayListPanel").hidden=true;try{await loadBirthdayPatients();}catch(err){$("birthdayReminderStatus").textContent="Không tải được danh sách: "+err.message;console.error(err);} }
 async function openBirthdayPanel(){
   if(!await admin()){alert("Khu vực này chỉ dành cho tài khoản quản trị.");return;}
-  ["pregnancyAdmin","adminDueDatePanel","postpartumAdminPanel","registrationApprovalPanel","infertilityAdminPanel","gynecologyAdminPanel","patientAccessStatsPanel","birthdayReminderPanel"].forEach(id=>{const el=$(id);if(el)el.hidden=id!=="birthdayReminderPanel";});
-  document.querySelectorAll(".adminAreaSwitch .patientAreaSwitchLink").forEach(el=>el.classList.toggle("active",el.id==="toggleBirthdayReminder"));
-  $("toggleBirthdayReminder").setAttribute("aria-expanded","true");
+  if(typeof window.showAdminView==="function") window.showAdminView("birthday");
   await refreshBirthdayData();
 }
 $("toggleBirthdayReminder")?.addEventListener("click",openBirthdayPanel);
