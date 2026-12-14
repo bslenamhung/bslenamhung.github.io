@@ -116,6 +116,9 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView.patient-knowledge-mode> :not(#patientKnowledgePanel):not(#patientBottomNav){display:none!important}
 #patientKnowledgePanel{padding:16px 14px 110px;min-height:calc(100vh - 160px);background:#fff}
 #patientKnowledgePanel[hidden]{display:none!important}
+#patientView.patient-embedded-site-mode> :not(#patientKnowledgePanel):not(#patientBottomNav){display:none!important}
+#patientView.patient-embedded-site-mode #patientKnowledgePanel{display:block!important;padding:0 0 100px;min-height:calc(100vh - 80px)}
+#patientView.patient-embedded-site-mode #patientKnowledgePanel iframe{display:block;width:100%;height:calc(100vh - 90px)!important;min-height:650px;border:0;background:#fff}
 </style><style id="perp-calendar-order-style">#patientDigitalPanel .perp-today-summary{border:1px solid #eadde4;border-radius:20px;padding:16px;margin:14px 0 20px;background:#fff}#patientDigitalPanel .perp-today-summary>h3,#patientDigitalPanel .perp-calendar-order-title{color:#984568;margin:0 0 12px;font-size:18px;font-weight:800}#patientDigitalPanel .perp-calendar-order-title{margin:18px 0 12px}#patientDigitalPanel .perp-today-summary .perp-info-section{margin-top:14px}#patientDigitalPanel .perp-today-summary .perp-goodbad{margin-top:14px}</style>
 <style id="patient-digital-tools-visibility-fix">
 /* Chỉ hiển thị 6 công cụ khi người dùng đang ở Nho y lý số và đã mở Lịch vạn niên. */
@@ -1072,7 +1075,7 @@ document.addEventListener("DOMContentLoaded",function(){
  }
  links.forEach(a=>a.addEventListener("click",function(e){
    if(a.classList.contains("patientAreaExternalLink"))return;
-   if(a.classList.contains("patientDoctorOpen")||a.classList.contains("patientShopOpen")){e.preventDefault();e.stopImmediatePropagation();const knowledge=document.getElementById("patientKnowledgePanel");const knowledgeFrame=knowledge?.querySelector("iframe");if(knowledgeFrame){const destination=a.classList.contains("patientShopOpen")?"https://bslenamhung.github.io/san-pham-me-va-be/":"https://bslenamhung.github.io/";if(knowledgeFrame.getAttribute("src")!==destination)knowledgeFrame.src=destination;}document.querySelector('#patientBottomNav button[data-target="knowledge"]')?.click();return;}
+   if(a.classList.contains("patientDoctorOpen")||a.classList.contains("patientShopOpen")){e.preventDefault();e.stopImmediatePropagation();const patientView=document.getElementById("patientView"),knowledge=document.getElementById("patientKnowledgePanel"),knowledgeFrame=knowledge?.querySelector("iframe");if(patientView&&knowledge&&knowledgeFrame){const destination=a.classList.contains("patientShopOpen")?"https://bslenamhung.github.io/san-pham-me-va-be/":"https://bslenamhung.github.io/";patientView.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");patientView.classList.add("patient-embedded-site-mode");["patientDigitalPanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});knowledge.hidden=false;if(knowledgeFrame.getAttribute("src")!==destination)knowledgeFrame.src=destination;const nav=document.getElementById("patientBottomNav");if(nav)nav.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.target==="home"));window.scrollTo({top:0,behavior:"smooth"});}return;}
    e.preventDefault();e.stopImmediatePropagation();
    const key=a.id==="openPostpartumInline"?"postpartum":a.id==="openMenstrualCycle"?"menstrual":a.id==="openGynecologyPanel"?"gynecology":"pregnancy";
    showArea(key);
@@ -1335,10 +1338,10 @@ document.addEventListener("DOMContentLoaded",function(){
   view.classList.remove("perp-calendar-open");
   if(target!=="assistant")closeAi();
   setActive(target);
-  if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode");["patientDigitalPanel","patientKnowledgePanel"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");["patientDigitalPanel","patientKnowledgePanel"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
   if(target==="assistant"){openAi();return;}
   if(target==="profile"){
-   const view=document.getElementById("patientView");if(view){view.classList.remove("patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode");view.classList.add("patient-personal-mode");}
+   const view=document.getElementById("patientView");if(view){view.classList.remove("patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-personal-mode");}
    ["patientDigitalPanel","patientKnowledgePanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
    if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);
    const d=document.getElementById("patientProfileDisclosure");if(d)d.open=true;
@@ -1347,7 +1350,7 @@ document.addEventListener("DOMContentLoaded",function(){
    const t=d||document.getElementById("patientName");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;
   }
   if(target==="digital"){
-   const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode");
+   const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");
    if(view)view.classList.add("patient-digital-mode");
    const digital=document.getElementById("patientDigitalPanel");if(digital)digital.hidden=false;
    const grid=document.getElementById("digitalGrid");if(grid)grid.hidden=false;
@@ -1361,7 +1364,7 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   if(target==="weeklySchedule"){
    const view=document.getElementById("patientView");
-   if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode");
+   if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");
    ["patientDigitalPanel","patientKnowledgePanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
    const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;
    if(typeof window.showPatientArea==="function")window.showPatientArea("pregnancy",false);
@@ -1373,7 +1376,7 @@ document.addEventListener("DOMContentLoaded",function(){
    requestAnimationFrame(()=>requestAnimationFrame(reveal));return;
   }
   if(target==="knowledge"){
-   const view=document.getElementById("patientView");view.classList.remove("patient-personal-mode","patient-digital-mode","patient-weekly-mode");view.classList.add("patient-knowledge-mode");
+   const view=document.getElementById("patientView");view.classList.remove("patient-personal-mode","patient-digital-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-knowledge-mode");
    const knowledge=document.getElementById("patientKnowledgePanel");if(knowledge){knowledge.hidden=false;const f=knowledge.querySelector("iframe");if(f.getAttribute("src")==="about:blank")f.src="https://bslenamhung.github.io/";}
    window.scrollTo({top:0,behavior:"smooth"});return;
   }
