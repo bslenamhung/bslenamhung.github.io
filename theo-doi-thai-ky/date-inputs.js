@@ -69,8 +69,10 @@ function initDateFields(){
   input.setAttribute("inputmode","numeric");
   input.setAttribute("maxlength","10");
   if(!input.placeholder)input.placeholder="dd/mm/yyyy";
-  input.addEventListener("input",()=>formatInput(input));
-  input.addEventListener("blur",()=>{if(input.value.trim()&&!parseDMY(input.value))input.setCustomValidity("Nhập ngày hợp lệ theo dd/mm/yyyy.");else input.setCustomValidity("");});
+  if(!CUSTOM_CALENDAR_IDS.has(id)){
+   input.addEventListener("input",()=>formatInput(input));
+   input.addEventListener("blur",()=>{if(input.value.trim()&&!parseDMY(input.value))input.setCustomValidity("Nhập ngày hợp lệ theo dd/mm/yyyy.");else input.setCustomValidity("");});
+  }
   if(!CUSTOM_CALENDAR_IDS.has(id)){
    const popup=$("calendar-"+id);
    if(popup)initPicker(input,trigger,popup);
