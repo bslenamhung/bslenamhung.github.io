@@ -371,7 +371,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
  <section class="panel pregnancyTestsPanel"><h2>Phiếu xét nghiệm</h2><div id="patientTestGallery" class="testGallery"></div><p id="patientTestsEmpty" class="emptyInline">Chưa có phiếu xét nghiệm được cập nhật.</p></section>
  <section id="maternalWeightSection" class="panel maternalWeightPanel pregnancyDetailSection" hidden><h2>Phần 2 · Theo dõi trọng lượng mẹ</h2><p class="muted">Bạn có thể tự nhập cân nặng sau mỗi lần cân. Hệ thống lưu lịch sử riêng trong tài khoản của bạn và đối chiếu với BMI trước mang thai, tuổi thai.</p>
  <form id="maternalWeightForm" class="maternalWeightForm">
-  <label>Ngày cân<input id="maternalWeightDate" type="date" required></label>
+  <label>Ngày cân (dd/mm/yyyy)<span class="dateControl"><input id="maternalWeightDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" autocomplete="off" maxlength="10" required><button type="button" class="calendarToggle" data-calendar="maternalWeightDate" aria-label="Chọn ngày cân">▦</button></span><span id="calendar-maternalWeightDate" class="dateCalendar" hidden></span></label>
   <label>Cân nặng hiện tại (kg)<input id="maternalWeightKg" type="number" min="20" max="300" step="0.1" required placeholder="Ví dụ: 56,0"></label>
   <label>Loại thai kỳ<select id="maternalPregnancyType" required><option value="singleton">Đơn thai</option><option value="multiple">Song thai / đa thai</option></select></label>
   <button id="saveMaternalWeight" type="submit" class="primary">Lưu cân nặng và xem tư vấn</button>
@@ -626,7 +626,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 <form id="vaccineForm" class="formgrid vaccineForm">
 <label>Tên vắc xin<input id="vaccineName" maxlength="160" required placeholder="Nhập theo sổ tiêm"></label><label>Mũi / liều<input id="vaccineDose" maxlength="80" placeholder="Ví dụ: Mũi 1, nhắc lại"></label>
 <label>Trạng thái<select id="vaccineStatus"><option value="planned">Lịch hẹn / dự kiến tiêm</option><option value="administered">Đã tiêm</option></select></label>
-<label id="vaccinePlannedWrap">Ngày hẹn tiêm<input id="vaccinePlannedDate" type="date"></label><label id="vaccineAdministeredWrap" hidden>Ngày đã tiêm<input id="vaccineAdministeredDate" type="date"></label>
+<label id="vaccinePlannedWrap">Ngày hẹn tiêm (dd/mm/yyyy)<span class="dateControl"><input id="vaccinePlannedDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" autocomplete="off" maxlength="10"><button type="button" class="calendarToggle" data-calendar="vaccinePlannedDate" aria-label="Chọn ngày hẹn tiêm">▦</button></span><span id="calendar-vaccinePlannedDate" class="dateCalendar" hidden></span></label><label id="vaccineAdministeredWrap" hidden>Ngày đã tiêm (dd/mm/yyyy)<span class="dateControl"><input id="vaccineAdministeredDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" autocomplete="off" maxlength="10"><button type="button" class="calendarToggle" data-calendar="vaccineAdministeredDate" aria-label="Chọn ngày đã tiêm">▦</button></span><span id="calendar-vaccineAdministeredDate" class="dateCalendar" hidden></span></label>
 <label>Nơi tiêm<input id="vaccineProvider" maxlength="160" placeholder="Tên cơ sở tiêm chủng"></label><label>Số lô vắc xin (nếu có)<input id="vaccineBatch" maxlength="100" placeholder="Ghi theo sổ tiêm"></label>
 <label style="grid-column:1/-1">Ghi chú<textarea id="vaccineNotes" rows="2" maxlength="1500" placeholder="Ghi chú theo sổ tiêm hoặc lịch hẹn"></textarea></label>
 <div class="vaccineActions"><button class="btn" id="vaccineSaveButton" type="submit">Lưu mũi tiêm</button><button class="btn secondary" id="vaccineCancelEdit" type="button" hidden>Hủy sửa</button></div></form>
@@ -973,6 +973,7 @@ form#gynecologyRecordForm.specialtyForm[hidden]{display:none}
 })();
 </script>
 <script type="module" src="postpartum.js?v=20261212-maternal-followup-v1"></script>
+<script type="module" src="date-inputs.js?v=20261214-dmy-unified-v1"></script>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
  const grid=document.querySelector(".pregnancyFeatureGrid");
