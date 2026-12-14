@@ -438,7 +438,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
     <div class="menstrualCalendarLegend"><span><i class="legendPeriod"></i> Ngày có kinh</span><span><i class="legendPredictedPeriod"></i> Kỳ kinh tiếp theo dự kiến</span><span><i class="legendFertile"></i> Khoảng dễ thụ thai</span><span><i class="legendOvulation"></i> Ngày rụng trứng</span><span><i class="legendToday"></i> Hôm nay</span></div>
     <div class="menstrualCalendarSummary" id="menstrualCalendarSummary" aria-live="polite">Chưa đánh dấu ngày hành kinh nào.</div>
   </section>
-  <div class="patientNewAreaHeading menstrualAutoHeading"><span class="eyebrow">DỰ ĐOÁN TỪ NHẬT KÝ</span><h2>Tính chu kỳ kinh</h2><p class="muted">Hệ thống bắt đầu dự đoán khi có ít nhất 2 chu kỳ hoàn chỉnh (3 lần bắt đầu kỳ kinh), chu kỳ đều 28–30 ngày; lấy trung bình tối đa 3 chu kỳ gần nhất và dự kiến 3 kỳ kinh tiếp theo.</p></div>
+  <div class="patientNewAreaHeading menstrualAutoHeading"><span class="eyebrow">DỰ ĐOÁN TỪ NHẬT KÝ</span><h2>Tính chu kỳ kinh</h2><p class="muted">Có 1 chu kỳ hoàn chỉnh: dự đoán theo chu kỳ đó. Có 2 chu kỳ: tính trung bình 2 chu kỳ. Có từ 3 chu kỳ trở lên: tính trung bình 3 chu kỳ gần nhất. Chỉ dự đoán khi chu kỳ đều 28–30 ngày; ngày rụng trứng và khoảng dễ thụ thai được tính tương ứng.</p></div>
   <div id="menstrualCycleResult" class="menstrualCycleResult" aria-live="polite">
     <h3>Kết quả ước tính</h3>
     <div class="menstrualCycleResultGrid">
@@ -1220,9 +1220,9 @@ document.addEventListener("DOMContentLoaded",function(){
    const recentDurations=episodes.slice(-3).map(e=>e.length);
    const avgDuration=recentDurations.length?Math.round(recentDurations.reduce((a,b)=>a+b,0)/recentDurations.length):null;
    setEstimate("periodDurationEstimate",avgDuration?avgDuration+" ngày":"");
-   if(intervals.length<2){
+   if(intervals.length<1){
      ["averageCycleEstimate","nextPeriodEstimate","nextThreePeriodsEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
-     byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 3 ngày bắt đầu của 3 kỳ kinh khác nhau (tương ứng 2 chu kỳ hoàn chỉnh) trước khi dự đoán.";
+     byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 2 ngày bắt đầu của 2 kỳ kinh khác nhau để có 1 chu kỳ hoàn chỉnh trước khi dự đoán.";
      return;
    }
    const avgCycle=Math.round(intervals.reduce((a,b)=>a+b,0)/intervals.length);
