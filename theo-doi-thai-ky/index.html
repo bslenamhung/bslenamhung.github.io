@@ -1229,11 +1229,7 @@ document.addEventListener("DOMContentLoaded",function(){
    setEstimate("averageCycleEstimate",avgCycle+" ngày");
    const lastStart=starts[starts.length-1];
    const regularCycles=intervals.every(days=>days>=28&&days<=30);
-   if(!regularCycles){
-     ["nextPeriodEstimate","nextThreePeriodsEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
-     byId("menstrualCycleStatus").textContent="Đã có đủ dữ liệu nhưng chu kỳ chưa nằm ổn định trong khoảng 28–30 ngày. Hệ thống vẫn lưu lịch sử và độ dài trung bình, nhưng chưa hiển thị dự đoán ngày kinh, rụng trứng hoặc khoảng dễ thụ thai.";
-     return;
-   }
+   // Vẫn dự đoán khi chu kỳ ngoài 28–30 ngày; hiển thị cảnh báo độ tin cậy thay vì xóa kết quả.
    for(let n=1;n<=3;n++){
      const start=addDays(lastStart,avgCycle*n);
      predictedStarts.push(start);
@@ -1247,7 +1243,12 @@ document.addEventListener("DOMContentLoaded",function(){
    setEstimate("ovulationEstimate",fmt(ovulation));
    setEstimate("fertileWindowEstimate",fmt(addDays(ovulation,-5))+" – "+fmt(addDays(ovulation,1)));
    fertileStartKey=dateKey(addDays(ovulation,-5));fertileEndKey=dateKey(addDays(ovulation,1));ovulationKey=dateKey(ovulation);
-   byId("menstrualCycleStatus").textContent="Đã tính trung bình "+intervals.length+" chu kỳ gần nhất"+". Lịch dự kiến hiển thị 3 kỳ kinh tiếp theo; kết quả sẽ tự cập nhật khi bệnh nhân ghi nhận thêm ngày hành kinh.";
+   const reliability=intervals.length===1
+     ?"Đây là dự đoán sơ bộ từ 1 chu kỳ hoàn chỉnh."
+     :regularCycles
+       ?"Các chu kỳ gần đây ổn định trong khoảng 28–30 ngày."
+       :"Chu kỳ chưa ổn định trong khoảng 28–30 ngày; các ngày dự kiến có độ tin cậy thấp hơn và có thể thay đổi.";
+   byId("menstrualCycleStatus").textContent="Đã tính từ "+intervals.length+" chu kỳ gần nhất. "+reliability+" Hệ thống hiển thị 3 kỳ kinh tiếp theo và sẽ tự cập nhật khi có dữ liệu mới. Ngày rụng trứng và khoảng dễ thụ thai chỉ là ước tính.";
  }
  renderMonths();renderCalendar();
 });
