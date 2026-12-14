@@ -261,9 +261,7 @@ async function checkCalendar(){
  const fixed={"01-01":"Tết Dương lịch","02-03":"Ngày thành lập Đảng","03-08":"Ngày Quốc tế Phụ nữ","03-26":"Ngày thành lập Đoàn","04-30":"Ngày Giải phóng miền Nam","05-01":"Ngày Quốc tế Lao động","06-01":"Ngày Quốc tế Thiếu nhi","07-27":"Ngày Thương binh - Liệt sĩ","08-19":"Ngày Cách mạng tháng Tám","09-02":"Ngày Quốc khánh","10-20":"Ngày Phụ nữ Việt Nam","11-20":"Ngày Nhà giáo Việt Nam","12-22":"Ngày thành lập Quân đội Nhân dân Việt Nam","12-24":"Lễ Giáng sinh"};
  for(let i=0;i<=7;i++){
   const d=addDays(new Date(),i),date=iso(d),md=date.slice(5),l=lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
-  for(const x of solar.filter(x=>(x.monthDay||(x.date||"").slice(5))===md))await add({event_key:"calendar:solar:"+x.id+":"+date,type:"calendar_reminder",title:"Ngày nhắc quan trọng trong Lịch vạn niên",body:x.text+(i===0?" — hôm nay.":" — ngày "+dateVi(date)+"."),date,target:"calendar"});
-  const lmd=pad(l[1])+"-"+pad(l[0]);
-  for(const x of lunarItems.filter(x=>(x.monthDay||(x.date||"").slice(5))===lmd))await add({event_key:"calendar:lunar:"+x.id+":"+date,type:"calendar_reminder",title:"Ngày âm lịch quan trọng",body:x.text+" ("+l[0]+"/"+l[1]+" âm lịch).",date,target:"calendar"});
+  // Ngày tự thêm do máy chủ tạo thông báo; không tạo bản sao ở trình duyệt.
   if(fixed[md])await add({event_key:"calendar:fixed:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến ngày kỷ niệm",body:fixed[md],date,target:"calendar"});
   if(l[0]===1&&l[1]===1)await add({event_key:"calendar:lunar-new-year:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Tết Nguyên đán",body:"Ngày mùng 1 tháng Giêng âm lịch.",date,target:"calendar"});
   if(l[0]===10&&l[1]===3)await add({event_key:"calendar:hung-kings:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Giỗ Tổ Hùng Vương",body:"Ngày mùng 10 tháng 3 âm lịch.",date,target:"calendar"});
