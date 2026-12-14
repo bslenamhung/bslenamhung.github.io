@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const db = window.__BSHUNG_SUPABASE_CLIENT__ || createClient("https://ckwhjyzomppsdplnkdeq.supabase.co","sb_publishable_FmJK_HkQxhoQ04dIzI1mCg_eupXeR48");
 const $ = id => document.getElementById(id);
-let userId=null, items=[], opened=false, poll=null;
+let userId=null, items=[], opened=false, poll=null, notificationChannel=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
@@ -253,7 +253,12 @@ async function checkCalendar(){
  }
 }
 async function initialize(id){
- if(!id||userId===id||!ensureUI())return;userId=id;showBell();
+ if(!id||userId===id||!ensureUI())return;
+ if(notificationChannel){db.removeChannel(notificationChannel);notificationChannel=null;}
+ userId=id;showBell();
+ notificationChannel=db.channel("patient-notifications:"+id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"patient_notifications",filter:"patient_user_id=eq."+id},()=>{if(userId===id)refresh();})
+  .subscribe(status=>{if(status==="SUBSCRIBED"&&userId===id)refresh();});
  await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments(),checkBirthdateVaccineSchedule()]);
  await refresh();
  if(poll)clearInterval(poll);poll=setInterval(async()=>{if(!document.hidden&&userId){await Promise.allSettled([checkSchedule(),checkCalendar(),checkAppointments(),checkBirthdateVaccineSchedule()]);await refresh();}},180000);
