@@ -1914,13 +1914,11 @@ img{max-width:100%}
 /* Fallback for article pages not yet regenerated with the wrapper. */
 .article-full { max-width: 100%; min-width: 0; }
 .article-full table {
-  display: block !important;
+  display: table !important;
   width: max-content !important;
   min-width: 100% !important;
   max-width: none !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
+  overflow: visible !important;
   border-collapse: collapse !important;
   table-layout: auto !important;
 }
@@ -1955,3 +1953,29 @@ img{max-width:100%}
 /* Cover images on related article cards */
 .related-card-image{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:10px;margin:0 0 14px;background:#f4f6f8}
 @media(max-width:700px){.related-card-image{aspect-ratio:16/9;border-radius:8px;margin-bottom:8px}}
+
+/* Keep wide article tables inside their own swipeable frame so they never
+   enlarge the page viewport or shrink the entire article on mobile. */
+.article-table-wrap{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  margin:1em 0;
+  touch-action:pan-x pan-y;
+}
+.article-table-wrap>table{
+  display:table !important;
+  width:max-content !important;
+  min-width:100% !important;
+  max-width:none !important;
+}
+@media(max-width:600px){
+  .article-table-wrap th,.article-table-wrap td{min-width:120px}
+  .article-table-wrap th:first-child,.article-table-wrap td:first-child{min-width:110px}
+}
