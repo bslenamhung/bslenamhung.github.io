@@ -2029,6 +2029,8 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 #patientView .patientAreaSwitchFour a:nth-child(3) .areaSwitchIcon{background:#f0e9fc;color:#8056b5}
 #patientView .patientAreaSwitchFour a:nth-child(4) .areaSwitchIcon{background:#e8f0ff;color:#3975bf}
 #patientView .patientAreaSwitchFour .patientAreaSwitchLink.active .areaSwitchIcon{background:#f8e2eb}
+#patientView .patientAreaSwitchFour a:nth-child(5) .areaSwitchIcon{background:#fff0e3;color:#bd783c;font-size:25px}
+#patientView .patientAreaSwitchFour a:nth-child(6) .areaSwitchIcon{background:#eaf2ff;color:#3975bf;font-size:25px}
 #patientView .patientNewAreaPanel{margin:18px 0 24px;padding:22px}
 #patientView .patientNewAreaHeading h2{margin:3px 0 7px;color:var(--ink);font-size:clamp(23px,5vw,30px)}
 #patientView .patientNewAreaHeading p{margin:0 0 18px}
