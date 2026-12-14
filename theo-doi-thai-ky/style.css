@@ -2241,3 +2241,13 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 }
 .newBabyBirthFields label{display:grid;gap:6px}
 .newBabyBirthFields small{color:#766b73;line-height:1.5}
+
+
+/* Nutrition article card shown before maternal weight tracking section. */
+.pregnancyNutritionCard{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:0 0 18px;padding:14px 15px;border:1px solid #e8c5d4;border-radius:15px;background:linear-gradient(135deg,#fff5f8,#fffafd);color:var(--ink);text-decoration:none;box-shadow:0 5px 18px #5a2b4108}
+.pregnancyNutritionCard:focus-visible,.pregnancyNutritionCard:hover{border-color:#bd6b8b;outline:2px solid #f3d3e1;outline-offset:1px}
+.pregnancyNutritionIcon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#f9e8ef;font-size:23px}
+.pregnancyNutritionText{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.pregnancyNutritionText strong{font-size:16px;line-height:1.35;color:var(--d)}
+.pregnancyNutritionText small{font-size:13px;line-height:1.5;color:var(--muted)}
+.pregnancyNutritionArrow{font-size:20px;color:var(--d);flex:0 0 auto}
