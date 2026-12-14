@@ -3,6 +3,27 @@ let client=null,D=structuredClone(DEFAULT),editingArticleIndex=-1,ARTICLE_VIEWS=
 const $=id=>document.getElementById(id);
 const cloneDefault=()=>JSON.parse(JSON.stringify(DEFAULT));
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+function normalizeArticleContentForSave(html,title){
+  const root=document.createElement('div');
+  root.innerHTML=String(html||'');
+  const normalize=s=>String(s||'').replace(/ |&nbsp;|&#160;/gi,' ').replace(/<[^>]*>/g,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim().toLocaleLowerCase('vi');
+  const target=normalize(title);
+  for(let i=0;i<20;i++){
+    const first=root.firstChild;
+    if(!first)break;
+    if(first.nodeType===Node.TEXT_NODE&&!first.textContent.trim()){first.remove();continue;}
+    if(first.nodeType!==Node.ELEMENT_NODE)break;
+    const tag=first.tagName;
+    const text=normalize(first.textContent||'');
+    const empty=['P','DIV','SECTION'].includes(tag)&&!text&&!first.querySelector('img,video,iframe,table,ul,ol');
+    if(empty){first.remove();continue;}
+    if(/^H[1-6]$/.test(tag)||tag==='P'){
+      if(target&&text===target){first.remove();continue;}
+    }
+    break;
+  }
+  return root.innerHTML.trim();
+}
 function articleId(a){if(a&&a.id)return String(a.id);const t=String(a?.title||'').trim();let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return 'legacy-'+(h>>>0).toString(36)}
 function ensureData(){const base=cloneDefault();D={...base,...D,site:{...base.site,...(D.site||{})},clinic:{...base.clinic,...(D.clinic||{})},specialties:Array.isArray(D.specialties)?D.specialties:[],services:Array.isArray(D.services)?D.services:[],articles:Array.isArray(D.articles)?D.articles:[]};D.clinic.images=Array.isArray(D.clinic.images)?D.clinic.images:['','','',''];D.clinic.weeklyScheduleImage=D.clinic.weeklyScheduleImage||'';if(D.clinic.zalo==='http://zaloapp.com/qr/p/quocjkn8vcrk')D.clinic.zalo='https://zalo.me/84946444812';D.site.bioImage=D.site.bioImage||'';D.site.careerImage=D.site.careerImage||'';D.site.expertiseImage=D.site.expertiseImage||'';D.site.researchImage=D.site.researchImage||'';D.services=D.services.map(x=>typeof x==='string'?{name:x,desc:'',published:true}:({...x,name:x.name||'Dịch vụ mới',desc:x.desc||'',published:x.published!==false}));D.articles=D.articles.map(x=>({...x,id:x.id||articleId(x),seoTitle:x.seoTitle||'',seoDescription:x.seoDescription||'',keywords:x.keywords||'',seoImage:x.seoImage||'',slug:x.slug||''}));}
 function setStatus(text,ok=true){const e=$('status');e.textContent=text;e.hidden=false;e.className='status '+(ok?'ok':'err');clearTimeout(setStatus.t);setStatus.t=setTimeout(()=>e.hidden=true,4200)}
@@ -241,7 +262,7 @@ async function saveArticleFromModal(){
     const current=editingArticleIndex>=0?D.articles[editingArticleIndex]:null;
     const title=$("editTitle").value.trim();
     if(!title){setStatus("Vui lòng nhập tiêu đề bài viết.",false);$("editTitle").focus();return;}
-    const content=$("editContent").innerHTML.trim();
+    const content=normalizeArticleContentForSave($("editContent").innerHTML,$("editTitle").value.trim());
     if(!content){setStatus("Vui lòng nhập nội dung bài viết.",false);$("editContent").focus();return;}
     const cover=$("editImage").value.trim();
     const published=$("editPublished").checked;
