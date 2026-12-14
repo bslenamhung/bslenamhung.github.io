@@ -166,7 +166,7 @@ async function checkSchedule(){
  }catch(e){console.warn("Không kiểm tra được lịch khám tuần này:",e);}
 }
 async function checkMilestones(){
- const due=window.bsHungPatientProfile?.dueDate;if(!due||!/^\\d{4}-\\d{2}-\\d{2}$/.test(due))return;
+ const due=window.bsHungPatientProfile?.dueDate;if(!due||!/^\d{4}-\d{2}-\d{2}$/.test(due))return;
  const [y,m,d]=due.split("-").map(Number),dueDate=new Date(y,m-1,d,12),now=new Date(),ga=280-Math.round((dueDate-new Date(now.getFullYear(),now.getMonth(),now.getDate(),12))/86400000);
  const list=[["06-08",6,8,"6–8 tuần: xác định vị trí, số lượng và khả năng sống của thai"],["09-10",9,10,"9–10 tuần: kiểm tra tim thai và xét nghiệm đầu thai kỳ"],["11-13",11,13,"11 tuần đến 13 tuần 6 ngày: sàng lọc quý I"],["18-22",18,22,"18–22 tuần: siêu âm hình thái thai nhi"],["24-28",24,28,"24–28 tuần: sàng lọc đái tháo đường thai kỳ"],["29-33",29,33,"29–33 tuần: theo dõi thai máy và khám thai"],["35-38",35,38,"35–38 tuần: khám thai, CTG và sàng lọc GBS"]];
  for(const [key,start,end,label] of list){if(ga>=start*7-7&&ga<=end*7+6)await add({event_key:"pregnancy-milestone:"+due.replaceAll("-","")+":"+key,type:"pregnancy_milestone",title:"Sắp đến mốc khám thai quan trọng",body:label+". Mẹ vui lòng xem lịch và liên hệ phòng khám để được hướng dẫn.",date:iso(addDays(now,Math.max(0,start*7-ga))),target:"weeklySchedule"});}
@@ -265,8 +265,8 @@ async function checkCalendar(){
  try{const {data}=await db.from("patient_postpartum_profiles").select("birth_date").eq("patient_user_id",userId).maybeSingle();childDob=data?.birth_date||"";}
  catch(error){console.warn("Chưa tải được ngày sinh của bé để thêm vào Lịch vạn niên:",error);}
  solar=solar.filter(x=>!["system-birthday-mother","system-birthday-child"].includes(String(x.id||"")));
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(dob))solar.push({id:"system-birthday-mother",monthDay:dob.slice(5),text:"🎂 Sinh nhật mẹ"});
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(childDob))solar.push({id:"system-birthday-child",monthDay:childDob.slice(5),text:"🎈 Sinh nhật bé"});
+ if(/^\d{4}-\d{2}-\d{2}$/.test(dob))solar.push({id:"system-birthday-mother",monthDay:dob.slice(5),text:"🎂 Sinh nhật mẹ"});
+ if(/^\d{4}-\d{2}-\d{2}$/.test(childDob))solar.push({id:"system-birthday-child",monthDay:childDob.slice(5),text:"🎈 Sinh nhật bé"});
  try{localStorage.setItem(solarKey,JSON.stringify(solar));}catch(error){console.warn("Không lưu được ngày sinh vào Lịch vạn niên:",error);}
  try{
   const signature=JSON.stringify({solar,lunarItems}),signatureKey="bsHungCalendarSyncSignature:"+userId,syncedAtKey="bsHungCalendarSyncAt:"+userId,lastSync=Number(localStorage.getItem(syncedAtKey)||0);
@@ -293,8 +293,8 @@ async function checkCalendar(){
   if(fixed[md])await add({event_key:"calendar:fixed:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến ngày kỷ niệm",body:fixed[md],date,target:"calendar"});
   if(l[0]===1&&l[1]===1)await add({event_key:"calendar:lunar-new-year:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Tết Nguyên đán",body:"Ngày mùng 1 tháng Giêng âm lịch.",date,target:"calendar"});
   if(l[0]===10&&l[1]===3)await add({event_key:"calendar:hung-kings:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Giỗ Tổ Hùng Vương",body:"Ngày mùng 10 tháng 3 âm lịch.",date,target:"calendar"});
-  if(dob&&/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)&&dob.slice(5)===md)await add({event_key:"calendar:birthday:mother:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến sinh nhật mẹ",body:"Ngày sinh của mẹ đã lưu trong hồ sơ cá nhân.",date,target:"calendar"});
-  if(childDob&&/^\\d{4}-\\d{2}-\\d{2}$/.test(childDob)&&childDob.slice(5)===md)await add({event_key:"calendar:birthday:child:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến sinh nhật bé",body:"Ngày sinh của bé đã lưu trong hồ sơ theo dõi sau sinh.",date,target:"calendar"});
+  if(dob&&/^\d{4}-\d{2}-\d{2}$/.test(dob)&&dob.slice(5)===md)await add({event_key:"calendar:birthday:mother:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến sinh nhật mẹ",body:"Ngày sinh của mẹ đã lưu trong hồ sơ cá nhân.",date,target:"calendar"});
+  if(childDob&&/^\d{4}-\d{2}-\d{2}$/.test(childDob)&&childDob.slice(5)===md)await add({event_key:"calendar:birthday:child:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến sinh nhật bé",body:"Ngày sinh của bé đã lưu trong hồ sơ theo dõi sau sinh.",date,target:"calendar"});
  }
 }
 async function initialize(id){
