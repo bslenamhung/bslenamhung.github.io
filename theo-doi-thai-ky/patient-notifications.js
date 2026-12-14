@@ -240,6 +240,24 @@ async function checkCalendar(){
  const solar=(()=>{try{return JSON.parse(localStorage.getItem("bsHungCalendarReminders:"+userId)||"[]");}catch{return[];}})();
  const lunarItems=(()=>{try{return JSON.parse(localStorage.getItem("bsHungLunarCalendarReminders:"+userId)||"[]");}catch{return[];}})();
  const dob=window.bsHungPatientProfile?.dateOfBirth||"";
+ try{
+  const signature=JSON.stringify({solar,lunarItems}),signatureKey="bsHungCalendarSyncSignature:"+userId,syncedAtKey="bsHungCalendarSyncAt:"+userId,lastSync=Number(localStorage.getItem(syncedAtKey)||0);
+  if(localStorage.getItem(signatureKey)!==signature||Date.now()-lastSync>43200000){
+   let deviceKey=localStorage.getItem("bsHungCalendarDevice:"+userId);
+   if(!deviceKey){deviceKey=crypto.randomUUID?crypto.randomUUID():"device-"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem("bsHungCalendarDevice:"+userId,deviceKey);}
+   const rows=[],activeKeys=[];
+   for(let i=0;i<=400;i++){
+    const d=addDays(new Date(),i),date=iso(d),l=lunar(d.getDate(),d.getMonth()+1,d.getFullYear()),solarMd=date.slice(5),lunarMd=pad(l[1])+"-"+pad(l[0]);
+    for(const x of solar.filter(x=>(x.monthDay||(x.date||"").slice(5))===solarMd)){const key="solar:"+String(x.id||solarMd);activeKeys.push(key);rows.push({patient_user_id:userId,device_key:deviceKey,reminder_key:key,calendar_type:"solar",title:String(x.text||"Ngày quan trọng"),event_date:date});}
+    for(const x of lunarItems.filter(x=>(x.monthDay||(x.date||"").slice(5))===lunarMd)){const key="lunar:"+String(x.id||lunarMd);activeKeys.push(key);rows.push({patient_user_id:userId,device_key:deviceKey,reminder_key:key,calendar_type:"lunar",title:String(x.text||"Ngày âm lịch quan trọng"),event_date:date});}
+   }
+   let syncError=null;
+   for(let i=0;i<rows.length;i+=400){const {error}=await db.from("patient_calendar_reminder_occurrences").upsert(rows.slice(i,i+400),{onConflict:"patient_user_id,device_key,reminder_key,event_date"});if(error){syncError=error;break;}}
+   if(!syncError){let deletion=db.from("patient_calendar_reminder_occurrences").delete().eq("patient_user_id",userId).eq("device_key",deviceKey);const keys=[...new Set(activeKeys)];if(keys.length)deletion=deletion.not("reminder_key","in","("+keys.map(k=>'"'+k.replace(/"/g,'\\"')+'"').join(",")+")");const {error}=await deletion;if(error)syncError=error;}
+   if(syncError)console.warn("Chưa đồng bộ được ngày tự thêm trong Lịch vạn niên:",syncError);
+   else{localStorage.setItem(signatureKey,signature);localStorage.setItem(syncedAtKey,String(Date.now()));}
+  }
+ }catch(error){console.warn("Không đồng bộ được lịch vạn niên lên máy chủ:",error);}
  const fixed={"01-01":"Tết Dương lịch","02-03":"Ngày thành lập Đảng","03-08":"Ngày Quốc tế Phụ nữ","03-26":"Ngày thành lập Đoàn","04-30":"Ngày Giải phóng miền Nam","05-01":"Ngày Quốc tế Lao động","06-01":"Ngày Quốc tế Thiếu nhi","07-27":"Ngày Thương binh - Liệt sĩ","08-19":"Ngày Cách mạng tháng Tám","09-02":"Ngày Quốc khánh","10-20":"Ngày Phụ nữ Việt Nam","11-20":"Ngày Nhà giáo Việt Nam","12-22":"Ngày thành lập Quân đội Nhân dân Việt Nam","12-24":"Lễ Giáng sinh"};
  for(let i=0;i<=7;i++){
   const d=addDays(new Date(),i),date=iso(d),md=date.slice(5),l=lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
@@ -268,6 +286,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  const view=$("patientView");
  if(view)new MutationObserver(showBell).observe(view,{attributes:true,attributeFilter:["hidden","style","class"]});
  window.addEventListener("bs-hung-patient-authenticated",event=>initialize(event.detail?.userId));
+ window.addEventListener("bs-hung-calendar-reminders-changed",()=>{if(userId){localStorage.removeItem("bsHungCalendarSyncSignature:"+userId);checkCalendar();}});
  try{
   const {data}=await db.auth.getSession();
   if(data?.session?.user?.app_metadata?.role==="patient")await initialize(data.session.user.id);
