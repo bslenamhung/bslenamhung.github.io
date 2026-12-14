@@ -1313,7 +1313,7 @@ document.addEventListener("DOMContentLoaded",function(){
    if(!data||data.type!=="openPostpartumArticle"||typeof data.url!=="string")return;
    let url;
    try{url=new URL(data.url,window.location.href);}catch(e){return;}
-   if(url.origin!==window.location.origin||!url.pathname.startsWith("/bai-viet/"))return;
+   if(url.origin!==window.location.origin||!(url.pathname.startsWith("/bai-viet/")||url.pathname==="/bai-viet.html"))return;
    openArticle(url.href,typeof data.title==="string"?data.title:"Bài viết hướng dẫn",null);
  });
  close.addEventListener("click",closeArticle);
