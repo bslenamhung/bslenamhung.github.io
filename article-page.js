@@ -201,14 +201,23 @@ function youtubeVideoIdPage(url){
 }
 function wrapArticleTables(root){
  root.querySelectorAll('.article-full table').forEach(table=>{
-   if(table.parentElement?.classList.contains('article-table-wrap'))return;
-   const frame=document.createElement('div');
-   frame.className='article-table-wrap';
-   frame.setAttribute('role','region');
-   frame.setAttribute('aria-label','Bảng dữ liệu, có thể vuốt ngang để xem đầy đủ');
-   frame.setAttribute('tabindex','0');
-   table.parentNode.insertBefore(frame,table);
-   frame.appendChild(table);
+   let frame=table.parentElement;
+   if(!frame?.classList.contains('article-table-wrap')){
+     frame=document.createElement('div');
+     frame.className='article-table-wrap';
+     frame.setAttribute('role','region');
+     frame.setAttribute('aria-label','Bảng dữ liệu, vuốt ngang để xem các cột còn lại');
+     frame.setAttribute('tabindex','0');
+     table.parentNode.insertBefore(frame,table);
+     frame.appendChild(table);
+   }
+   const rows=Array.from(table.rows||[]);
+   const columns=rows.reduce((max,row)=>Math.max(max,Array.from(row.cells||[]).reduce((sum,cell)=>sum+Math.max(1,Number(cell.colSpan)||1),0)),0);
+   const minWidth=Math.max(300,Math.min(1100,columns*145));
+   table.style.width='max-content';
+   table.style.minWidth=minWidth+'px';
+   table.style.maxWidth='none';
+   table.style.tableLayout='auto';
  });
 }
 function renderArticleVideoPage(a){
