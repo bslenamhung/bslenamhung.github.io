@@ -28,7 +28,15 @@ function addOrMerge(map,row,source) {
   const current=map.get(key)||{patient_key:key,name:"Chưa cập nhật",address:"",phone:"",date_of_birth:row.date_of_birth,due_date:null,birthday_month:dob.month,birthday_day:dob.day};
   current.name=row.display_name||row.patient_name||current.name;
   current.address=row.address||current.address; current.phone=row.phone||current.phone;
-  current.date_of_birth=row.date_of_birth||current.date_of_birth; current.due_date=row.due_date||current.due_date;
+  if(row.date_of_birth){
+    const mergedDob=isoParts(row.date_of_birth);
+    if(mergedDob&&mergedDob.month>=1&&mergedDob.month<=12&&mergedDob.day>=1&&mergedDob.day<=31){
+      current.date_of_birth=row.date_of_birth;
+      current.birthday_month=mergedDob.month;
+      current.birthday_day=mergedDob.day;
+    }
+  }
+  current.due_date=row.due_date||current.due_date;
   map.set(key,current);
 }
 async function loadBirthdayPatients() {
