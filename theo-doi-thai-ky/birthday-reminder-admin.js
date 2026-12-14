@@ -67,8 +67,26 @@ function showBirthdayList(mode) {
     name.textContent=row.name;meta.className="birthdayPatientMeta";
     ["Ngày sinh: "+viDate(row.date_of_birth),"Địa chỉ: "+(row.address||"Chưa cập nhật"),"Số điện thoại: "+(row.phone||"Chưa cập nhật"),...(row.gestational_age?["Tuổi thai: "+row.gestational_age]:[])].forEach(value=>{const line=document.createElement("span");line.textContent=value;meta.append(line);});
     details.append(name,meta);
-    const coupon=document.createElement("div");coupon.className="birthdayCoupon";coupon.textContent="Đang tạo mã…";card.append(details,coupon);target.append(card);
-    ensureCoupon(row.patient_key,n.year).then(code=>{coupon.textContent=code+" · Giảm 50.000đ";coupon.title="Mã riêng, không trùng lặp";}).catch(err=>{coupon.textContent="Chưa cấp được mã";coupon.title=err.message;console.error(err);});
+    const couponWrap=document.createElement("div");couponWrap.className="birthdayCouponWrap";
+    const coupon=document.createElement("span");coupon.className="birthdayCoupon";coupon.textContent="Đang tạo mã…";
+    const copy=document.createElement("button");copy.type="button";copy.className="birthdayCouponCopy";copy.textContent="📋 Sao chép";copy.disabled=true;
+    copy.addEventListener("click",async()=>{
+      const code=coupon.dataset.code;
+      if(!code)return;
+      try{
+        if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(code);
+        else{
+          const field=document.createElement("textarea");field.value=code;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();
+          const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("Trình duyệt không cho phép sao chép.");
+        }
+        copy.textContent="✓ Đã copy";
+        setTimeout(()=>{copy.textContent="📋 Sao chép";},1800);
+      }catch(error){copy.textContent="Không copy được";console.error(error);}
+    });
+    couponWrap.append(coupon,copy);card.append(details,couponWrap);target.append(card);
+    ensureCoupon(row.patient_key,n.year).then(code=>{
+      coupon.dataset.code=code;coupon.textContent=code+" · Giảm 50.000đ";coupon.title="Mã riêng, không trùng lặp";copy.disabled=false;
+    }).catch(err=>{coupon.textContent="Chưa cấp được mã";coupon.title=err.message;console.error(err);});
   });
 }
 async function refreshBirthdayData(){ $("birthdayListPanel").hidden=true;try{await loadBirthdayPatients();}catch(err){$("birthdayReminderStatus").textContent="Không tải được danh sách: "+err.message;console.error(err);} }
