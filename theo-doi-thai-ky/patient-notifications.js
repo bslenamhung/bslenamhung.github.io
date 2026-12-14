@@ -36,7 +36,7 @@ function injectStyle(){
  .patientNotificationType{font-size:10px;font-weight:800;letter-spacing:.04em;color:#a44870}
  .patientNotificationEmpty{padding:24px 12px;text-align:center;color:#817580;font-size:13px}
  .patientBirthdayCouponCode{display:block;padding:8px 10px;border:1px dashed #c46a91;border-radius:9px;background:#fff5f8;color:#843651;font-weight:700}
- .patientBirthdayCouponCopy{display:inline-flex;align-self:start;padding:8px 11px;border:1px solid #e6c5d4;border-radius:9px;background:#fff;color:#963d64;font-size:12px;font-weight:800;cursor:pointer}
+ .patientBirthdayCouponCopy{display:inline-flex;align-self:start;padding:8px 11px;border:1px solid #e6c5d4;border-radius:9px;background:#fff;color:#963d64;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
  .patientBirthdayCouponCopy:focus-visible{outline:2px solid #b84e79;outline-offset:2px}
 
  @media(max-width:600px){.portalNavWrap{gap:0}.patientNotificationBell{width:38px;height:42px}.patientNotificationPanel{right:8px;width:calc(100vw - 16px)}}
@@ -125,7 +125,7 @@ function draw(){
   const type=row.notification_type==="weekly_schedule"?"LỊCH KHÁM TUẦN NÀY":row.notification_type==="pregnancy_milestone"?"MỐC THAI KỲ":row.notification_type==="calendar_reminder"?"LỊCH VẠN NIÊN":row.notification_type==="appointment"?"LỊCH HẸN":row.notification_type==="doctor_message"?"BÁC SĨ NHẮN TIN":row.notification_type==="postpartum_followup"?"LỊCH KHÁM LẠI CỦA MẸ":row.notification_type==="vaccine_reminder"?"LỊCH TIÊM CHỦNG":row.notification_type==="postpartum_measurement_reminder"?"CẬP NHẬT CHỈ SỐ CỦA BÉ":row.notification_type==="birthday_gift"?"QUÀ SINH NHẬT":"PHÒNG KHÁM";
   const body=row.notification_type==="weekly_schedule"?"":row.body;
   const couponMatch=row.notification_type==="birthday_gift"?String(body||"").match(/Mã ưu đãi:\s*([A-Z0-9-]+)/i):null;
-  b.innerHTML='<span class="patientNotificationType">'+esc(type)+'</span><strong>'+esc(row.title)+'</strong>'+(body?'<span>'+esc(body)+'</span>':"")+(couponMatch?'<span class="patientBirthdayCouponCode">Mã của bạn: <strong>'+esc(couponMatch[1])+'</strong></span><span class="patientBirthdayCouponCopy" role="button" tabindex="0" data-copy-code="'+esc(couponMatch[1])+'">📋 Sao chép mã giảm giá 50.000đ</span>':"")+'<small>'+(row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleDateString("vi-VN"))+'</small>';list.append(b);
+  b.innerHTML='<span class="patientNotificationType">'+esc(type)+'</span><strong>'+esc(row.title)+'</strong>'+(body?'<span>'+esc(body)+'</span>':"")+(couponMatch?'<span class="patientBirthdayCouponCode">Mã của bạn: <strong>'+esc(couponMatch[1])+'</strong></span><button type="button" class="patientBirthdayCouponCopy" data-copy-code="'+esc(couponMatch[1])+'">📋 Sao chép mã giảm giá 50.000đ</button>':"")+'<small>'+(row.event_date?dateVi(row.event_date):new Date(row.created_at).toLocaleDateString("vi-VN"))+'</small>';list.append(b);
  });
 }
 async function syncAppBadge(count){
