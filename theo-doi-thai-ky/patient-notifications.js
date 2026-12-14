@@ -257,9 +257,17 @@ const m11=y=>{const k=Math.floor((jd(31,12,y)-2415021)/29.530588853),n=nm(k);ret
 const leapOffset=a=>{const k=Math.floor((a-2415021.076998695)/29.530588853+.5);let last=0,i=1,arc=sl(nm(k+i));do{last=arc;i++;arc=sl(nm(k+i));}while(arc!==last&&i<14);return i-1;};
 const lunar=(d,m,y)=>{const day=jd(d,m,y),k=Math.floor((day-2415021.076998695)/29.530588853);let n=nm(k+1);if(n>day)n=nm(k);let a=m11(y),b=a,ly;if(a>=n){ly=y;a=m11(y-1);}else{ly=y+1;b=m11(y+1);}const ld=day-n+1,diff=Math.floor((n-a)/29);let lm=diff+11,leap=0;if(b-a>365){const off=leapOffset(a);if(diff>=off){lm=diff+10;if(diff===off)leap=1;}}if(lm>12)lm-=12;if(lm>=11&&diff<4)ly--;return[ld,lm,ly,leap];};
 async function checkCalendar(){
- const solar=(()=>{try{return JSON.parse(localStorage.getItem("bsHungCalendarReminders:"+userId)||"[]");}catch{return[];}})();
+ const solarKey="bsHungCalendarReminders:"+userId;
+ let solar=(()=>{try{return JSON.parse(localStorage.getItem(solarKey)||"[]");}catch{return[];}})();
  const lunarItems=(()=>{try{return JSON.parse(localStorage.getItem("bsHungLunarCalendarReminders:"+userId)||"[]");}catch{return[];}})();
  const dob=window.bsHungPatientProfile?.dateOfBirth||"";
+ let childDob="";
+ try{const {data}=await db.from("patient_postpartum_profiles").select("birth_date").eq("patient_user_id",userId).maybeSingle();childDob=data?.birth_date||"";}
+ catch(error){console.warn("Chưa tải được ngày sinh của bé để thêm vào Lịch vạn niên:",error);}
+ solar=solar.filter(x=>!["system-birthday-mother","system-birthday-child"].includes(String(x.id||"")));
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(dob))solar.push({id:"system-birthday-mother",monthDay:dob.slice(5),text:"🎂 Sinh nhật mẹ"});
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(childDob))solar.push({id:"system-birthday-child",monthDay:childDob.slice(5),text:"🎈 Sinh nhật bé"});
+ try{localStorage.setItem(solarKey,JSON.stringify(solar));}catch(error){console.warn("Không lưu được ngày sinh vào Lịch vạn niên:",error);}
  try{
   const signature=JSON.stringify({solar,lunarItems}),signatureKey="bsHungCalendarSyncSignature:"+userId,syncedAtKey="bsHungCalendarSyncAt:"+userId,lastSync=Number(localStorage.getItem(syncedAtKey)||0);
   if(localStorage.getItem(signatureKey)!==signature||Date.now()-lastSync>43200000){
@@ -285,7 +293,8 @@ async function checkCalendar(){
   if(fixed[md])await add({event_key:"calendar:fixed:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến ngày kỷ niệm",body:fixed[md],date,target:"calendar"});
   if(l[0]===1&&l[1]===1)await add({event_key:"calendar:lunar-new-year:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Tết Nguyên đán",body:"Ngày mùng 1 tháng Giêng âm lịch.",date,target:"calendar"});
   if(l[0]===10&&l[1]===3)await add({event_key:"calendar:hung-kings:"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến Giỗ Tổ Hùng Vương",body:"Ngày mùng 10 tháng 3 âm lịch.",date,target:"calendar"});
-  if(dob&&/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)&&dob.slice(5)===md)await add({event_key:"calendar:birthday:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến sinh nhật của bạn",body:"Ngày sinh đã lưu trong hồ sơ cá nhân.",date,target:"calendar"});
+  if(dob&&/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)&&dob.slice(5)===md)await add({event_key:"calendar:birthday:mother:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến sinh nhật mẹ",body:"Ngày sinh của mẹ đã lưu trong hồ sơ cá nhân.",date,target:"calendar"});
+  if(childDob&&/^\\d{4}-\\d{2}-\\d{2}$/.test(childDob)&&childDob.slice(5)===md)await add({event_key:"calendar:birthday:child:"+md+":"+d.getFullYear(),type:"calendar_reminder",title:"Sắp đến sinh nhật bé",body:"Ngày sinh của bé đã lưu trong hồ sơ theo dõi sau sinh.",date,target:"calendar"});
  }
 }
 async function initialize(id){
