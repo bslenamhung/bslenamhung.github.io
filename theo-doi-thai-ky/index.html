@@ -1072,7 +1072,7 @@ document.addEventListener("DOMContentLoaded",function(){
  }
  links.forEach(a=>a.addEventListener("click",function(e){
    if(a.classList.contains("patientAreaExternalLink"))return;
-   if(a.classList.contains("patientDoctorOpen")||a.classList.contains("patientShopOpen")){e.preventDefault();e.stopImmediatePropagation();document.querySelector('#patientBottomNav button[data-target="knowledge"]')?.click();return;}
+   if(a.classList.contains("patientDoctorOpen")||a.classList.contains("patientShopOpen")){e.preventDefault();e.stopImmediatePropagation();const knowledge=document.getElementById("patientKnowledgePanel");const knowledgeFrame=knowledge?.querySelector("iframe");if(knowledgeFrame){const destination=a.classList.contains("patientShopOpen")?"https://bslenamhung.github.io/san-pham-me-va-be/":"https://bslenamhung.github.io/";if(knowledgeFrame.getAttribute("src")!==destination)knowledgeFrame.src=destination;}document.querySelector('#patientBottomNav button[data-target="knowledge"]')?.click();return;}
    e.preventDefault();e.stopImmediatePropagation();
    const key=a.id==="openPostpartumInline"?"postpartum":a.id==="openMenstrualCycle"?"menstrual":a.id==="openGynecologyPanel"?"gynecology":"pregnancy";
    showArea(key);
