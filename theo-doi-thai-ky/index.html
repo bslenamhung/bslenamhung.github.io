@@ -438,7 +438,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
     <div class="menstrualCalendarLegend"><span><i class="legendPeriod"></i> Ngày có kinh</span><span><i class="legendPredictedPeriod"></i> Kỳ kinh tiếp theo dự kiến</span><span><i class="legendFertile"></i> Khoảng dễ thụ thai</span><span><i class="legendOvulation"></i> Ngày rụng trứng</span><span><i class="legendToday"></i> Hôm nay</span></div>
     <div class="menstrualCalendarSummary" id="menstrualCalendarSummary" aria-live="polite">Chưa đánh dấu ngày hành kinh nào.</div>
   </section>
-  <div class="patientNewAreaHeading menstrualAutoHeading"><span class="eyebrow">DỰ ĐOÁN TỪ NHẬT KÝ</span><h2>Tính chu kỳ kinh</h2><p class="muted">Hệ thống bắt đầu tính khi có ít nhất 1 chu kỳ trọn vẹn, lấy trung bình tối đa 3 chu kỳ gần nhất và dự kiến 3 kỳ kinh tiếp theo.</p></div>
+  <div class="patientNewAreaHeading menstrualAutoHeading"><span class="eyebrow">DỰ ĐOÁN TỪ NHẬT KÝ</span><h2>Tính chu kỳ kinh</h2><p class="muted">Hệ thống bắt đầu dự đoán khi có ít nhất 2 chu kỳ hoàn chỉnh (3 lần bắt đầu kỳ kinh), chu kỳ đều 28–30 ngày; lấy trung bình tối đa 3 chu kỳ gần nhất và dự kiến 3 kỳ kinh tiếp theo.</p></div>
   <div id="menstrualCycleResult" class="menstrualCycleResult" aria-live="polite">
     <h3>Kết quả ước tính</h3>
     <div class="menstrualCycleResultGrid">
@@ -1113,11 +1113,10 @@ document.addEventListener("DOMContentLoaded",function(){
      .order("created_at",{ascending:false}).limit(500);
    if(error)throw error;
    const rows=data||[];
-   const latestTime=rows.length?new Date(rows[0].created_at).getTime():0;
-   // Các ngày được nhập trong cùng một phiên (tối đa 15 phút) được xem là một lần nhập.
-   const latestRows=latestTime?rows.filter(row=>latestTime-new Date(row.created_at).getTime()<=15*60*1000):[];
+   // Tải toàn bộ ngày hành kinh còn hiệu lực trong lịch sử, không giới hạn theo phiên nhập 15 phút.
+   // Mỗi thao tác thêm/xóa ngày đã được đồng bộ riêng lên Supabase.
    markedDays={};
-   latestRows.forEach(row=>{markedDays[row.period_date]=true;});
+   rows.forEach(row=>{if(row.period_date)markedDays[row.period_date]=true;});
    persistMenstrualLocal();
    renderCalendar();
    byId("menstrualSavedStatus").textContent="Đã tải lần nhập gần nhất từ Supabase";
@@ -1221,18 +1220,18 @@ document.addEventListener("DOMContentLoaded",function(){
    const recentDurations=episodes.slice(-3).map(e=>e.length);
    const avgDuration=recentDurations.length?Math.round(recentDurations.reduce((a,b)=>a+b,0)/recentDurations.length):null;
    setEstimate("periodDurationEstimate",avgDuration?avgDuration+" ngày":"");
-   if(intervals.length<1){
+   if(intervals.length<2){
      ["averageCycleEstimate","nextPeriodEstimate","nextThreePeriodsEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
-     byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 2 ngày bắt đầu của hai kỳ kinh khác nhau để có 1 chu kỳ trọn vẹn và bắt đầu tính toán.";
+     byId("menstrualCycleStatus").textContent="Cần ghi nhận ít nhất 3 ngày bắt đầu của 3 kỳ kinh khác nhau (tương ứng 2 chu kỳ hoàn chỉnh) trước khi dự đoán.";
      return;
    }
    const avgCycle=Math.round(intervals.reduce((a,b)=>a+b,0)/intervals.length);
    setEstimate("averageCycleEstimate",avgCycle+" ngày");
    const lastStart=starts[starts.length-1];
-   const canForecast=avgCycle>=21&&avgCycle<=45;
-   if(!canForecast){
+   const regularCycles=intervals.every(days=>days>=28&&days<=30);
+   if(!regularCycles){
      ["nextPeriodEstimate","nextThreePeriodsEstimate","ovulationEstimate","fertileWindowEstimate"].forEach(id=>setEstimate(id,""));
-     byId("menstrualCycleStatus").textContent="Đã tính được độ dài chu kỳ từ "+intervals.length+" chu kỳ gần nhất, nhưng độ dài trung bình nằm ngoài khoảng 21–45 ngày nên chưa đưa ra ngày dự kiến. Nên theo dõi thêm và cân nhắc thăm khám nếu tình trạng kéo dài.";
+     byId("menstrualCycleStatus").textContent="Đã có đủ dữ liệu nhưng chu kỳ chưa nằm ổn định trong khoảng 28–30 ngày. Hệ thống vẫn lưu lịch sử và độ dài trung bình, nhưng chưa hiển thị dự đoán ngày kinh, rụng trứng hoặc khoảng dễ thụ thai.";
      return;
    }
    for(let n=1;n<=3;n++){
