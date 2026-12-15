@@ -2077,6 +2077,9 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 #patientView .menstrualMonthChip.active{border-color:#b84e79;background:#b84e79;color:#fff}
 #patientView .menstrualCalendarMonthTitle{margin:6px 0 12px;text-align:center;color:#843651;font-size:17px;font-weight:800;text-transform:capitalize}
 #patientView .menstrualCalendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#patientView .menstrualCalendarGrid{transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity;}
+#patientView .menstrualCalendarGrid .menstrualDay,#patientView .menstrualCalendarGrid .menstrualWeekday{backface-visibility:hidden;}
+@media(prefers-reduced-motion:reduce){#patientView .menstrualCalendarGrid{will-change:auto;}}
 #patientView .menstrualWeekday{display:grid;place-items:center;padding:5px 0;color:#897986;font-size:12px;font-weight:800}
 #patientView .menstrualDayBlank{min-height:42px}
 #patientView .menstrualDay{position:relative;display:grid;place-items:center;min-width:0;min-height:42px;border:1px solid #f0e4ea;border-radius:12px;background:#fff;color:#382d36;font:inherit;font-size:14px;font-weight:650}
