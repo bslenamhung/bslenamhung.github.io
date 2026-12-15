@@ -250,7 +250,24 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 .birthdaySummaryGridFour .birthdaySummaryCard:active{transform:scale(.99)}
 @media(max-width:420px){.birthdaySummaryGridFour{gap:9px}.birthdaySummaryGridFour .birthdaySummaryCard{min-height:128px;padding:14px 12px;border-radius:15px}}
 </style>
-<style id="postpartum-patient-search-style">.postpartumPatientSearchLabel{display:block;margin:12px 0 6px;font-weight:700;color:#694658}.postpartumPatientSearch{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0 0 14px;padding:10px 13px;border:1px solid #e4d6df;border-radius:11px;background:#fff;color:#302630;font:inherit;font-size:14px;outline:none}.postpartumPatientSearch:focus{border-color:#b84e79;box-shadow:0 0 0 3px rgba(184,78,121,.12)}.postpartumPatientSearch::placeholder{color:#9b8d96}</style></head>
+<style id="postpartum-patient-search-style">.postpartumPatientSearchLabel{display:block;margin:12px 0 6px;font-weight:700;color:#694658}.postpartumPatientSearch{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0 0 14px;padding:10px 13px;border:1px solid #e4d6df;border-radius:11px;background:#fff;color:#302630;font:inherit;font-size:14px;outline:none}.postpartumPatientSearch:focus{border-color:#b84e79;box-shadow:0 0 0 3px rgba(184,78,121,.12)}.postpartumPatientSearch::placeholder{color:#9b8d96}</style><style id="patient-embedded-five-tab-layout-fix">
+/* Nội dung web/cửa hàng dừng đúng phía trên thanh điều hướng 5 mục cố định. */
+#patientView.patient-embedded-site-mode{padding-bottom:0!important}
+#patientView.patient-embedded-site-mode #patientKnowledgePanel{
+  min-height:calc(100dvh - 74px - env(safe-area-inset-bottom))!important;
+  height:calc(100dvh - 74px - env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;
+}
+#patientView.patient-embedded-site-mode #patientKnowledgePanel iframe{
+  height:calc(100dvh - 74px - env(safe-area-inset-bottom))!important;
+  min-height:calc(100dvh - 74px - env(safe-area-inset-bottom))!important;
+}
+#patientView.patient-embedded-site-mode #patientBottomNav{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  z-index:1000!important;
+}
+</style></head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
 <main>
@@ -1079,7 +1096,7 @@ document.addEventListener("DOMContentLoaded",function(){
  }
  links.forEach(a=>a.addEventListener("click",function(e){
    if(a.classList.contains("patientAreaExternalLink"))return;
-   if(a.classList.contains("patientDoctorOpen")||a.classList.contains("patientShopOpen")){e.preventDefault();e.stopImmediatePropagation();const patientView=document.getElementById("patientView"),knowledge=document.getElementById("patientKnowledgePanel"),knowledgeFrame=knowledge?.querySelector("iframe");if(patientView&&knowledge&&knowledgeFrame){const destination=a.classList.contains("patientShopOpen")?"https://bslenamhung.github.io/san-pham-me-va-be/":"https://bslenamhung.github.io/";patientView.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");patientView.classList.add("patient-embedded-site-mode");["patientDigitalPanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});knowledge.hidden=false;if(knowledgeFrame.getAttribute("src")!==destination)knowledgeFrame.src=destination;const nav=document.getElementById("patientBottomNav");if(nav)nav.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.target==="home"));window.scrollTo({top:0,behavior:"smooth"});}return;}
+   if(a.classList.contains("patientDoctorOpen")||a.classList.contains("patientShopOpen")){e.preventDefault();e.stopImmediatePropagation();const patientView=document.getElementById("patientView"),knowledge=document.getElementById("patientKnowledgePanel"),knowledgeFrame=knowledge?.querySelector("iframe");if(patientView&&knowledge&&knowledgeFrame){const destination=a.classList.contains("patientShopOpen")?"https://bslenamhung.github.io/san-pham-me-va-be/?embed=patient-nav-v2":"https://bslenamhung.github.io/";patientView.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");patientView.classList.add("patient-embedded-site-mode");["patientDigitalPanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});knowledge.hidden=false;if(knowledgeFrame.getAttribute("src")!==destination)knowledgeFrame.src=destination;const nav=document.getElementById("patientBottomNav");if(nav)nav.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.target==="home"));window.scrollTo({top:0,behavior:"smooth"});}return;}
    e.preventDefault();e.stopImmediatePropagation();
    const key=a.id==="openPostpartumInline"?"postpartum":a.id==="openMenstrualCycle"?"menstrual":a.id==="openGynecologyPanel"?"gynecology":"pregnancy";
    showArea(key);
