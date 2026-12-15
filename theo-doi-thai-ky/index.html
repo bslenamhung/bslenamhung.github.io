@@ -282,6 +282,38 @@ body:has(#patientView.patient-digital-mode)>footer{
   margin:0!important;
 }
 </style>
+<style id="patient-home-footer-nav-fix">
+/* Trang chủ bệnh nhân: cố định đầy đủ chữ ký phòng khám ngay trên thanh 5 mục. */
+body:has(#patientView:not([hidden]):not(.patient-digital-mode):not(.patient-personal-mode):not(.patient-knowledge-mode):not(.patient-weekly-mode):not(.patient-embedded-site-mode):not(.patient-ai-mode))>footer{
+  position:fixed!important;
+  left:0!important;right:0!important;
+  bottom:calc(74px + env(safe-area-inset-bottom))!important;
+  z-index:999!important;
+  width:100%!important;max-width:none!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  transform:none!important;
+  padding:14px 12px 14px!important;
+  gap:4px!important;
+  background:#fff!important;
+  border-top:1px solid #eadfe8!important;
+}
+body:has(#patientView:not([hidden]):not(.patient-digital-mode):not(.patient-personal-mode):not(.patient-knowledge-mode):not(.patient-weekly-mode):not(.patient-embedded-site-mode):not(.patient-ai-mode))>footer strong{
+  font-size:clamp(13px,3.5vw,18px)!important;
+  line-height:1.45!important;
+  text-align:center!important;
+}
+body:has(#patientView:not([hidden]):not(.patient-digital-mode):not(.patient-personal-mode):not(.patient-knowledge-mode):not(.patient-weekly-mode):not(.patient-embedded-site-mode):not(.patient-ai-mode))>footer span{
+  font-size:clamp(12px,3.2vw,16px)!important;
+  line-height:1.4!important;
+  text-align:center!important;
+}
+body:has(#patientView:not([hidden]):not(.patient-digital-mode):not(.patient-personal-mode):not(.patient-knowledge-mode):not(.patient-weekly-mode):not(.patient-embedded-site-mode):not(.patient-ai-mode))>footer small{
+  font-size:11px!important;
+  line-height:1.4!important;
+  text-align:center!important;
+}
+</style>
 </head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
