@@ -270,11 +270,6 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 </style><style id="hide-login-footer-while-patient-active">
 /* Không để chân trang màn hình đăng nhập xuất hiện phía trên thanh 5 mục khi bệnh nhân đã vào ứng dụng. */
 body:has(#patientView:not([hidden])) #loginView .loginFooterReal{display:none!important}
-</style><style id="balanced-clinic-footer-title">
-.loginFooterReal .clinicFooterTwoLine,
-footer .clinicFooterTwoLine{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;max-width:100%;text-align:center;line-height:1.45}
-.loginFooterReal .clinicFooterTwoLine span,
-footer .clinicFooterTwoLine span{display:block;width:100%;text-align:center}
 </style></head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
@@ -352,7 +347,7 @@ footer .clinicFooterTwoLine span{display:block;width:100%;text-align:center}
   </section>
   <footer class="loginFooterReal">
     <div class="loginFooterWave" aria-hidden="true"></div>
-    <strong class="clinicFooterTwoLine"><span>Phòng khám chuyên khoa phụ sản</span><span>Ths.BSNT Lê Nam Hùng</span></strong>
+    <strong>Phòng khám chuyên khoa phụ sản Ths.BSNT Lê Nam Hùng</strong>
     <span>Điều trị bằng tri thức, chăm sóc từ trái tim</span>
     <small>Thông tin hỗ trợ theo dõi, không thay thế đánh giá của bác sĩ.</small>
   </footer>
@@ -901,7 +896,7 @@ form#gynecologyRecordForm.specialtyForm[hidden]{display:none}
 @media(max-width:560px){.specialtyFields,.specialtyInfo{grid-template-columns:1fr}.specialtyToolbar>*{flex:1 1 100%}.specialtyRecordCard{align-items:flex-start}.specialtyRecordCard button{white-space:nowrap}}
 </style>
 <div id="globalMessage" class="toast" hidden role="status"></div>
-</main><footer><strong class="clinicFooterTwoLine"><span>Phòng khám chuyên khoa phụ sản</span><span>Ths.BSNT Lê Nam Hùng</span></strong><span>Điều trị bằng tri thức, chăm sóc từ trái tim</span><small>Thông tin hỗ trợ theo dõi, không thay thế đánh giá của bác sĩ.</small></footer>
+</main><footer><strong>Phòng khám chuyên khoa phụ sản Ths.BSNT Lê Nam Hùng</strong><span>Điều trị bằng tri thức, chăm sóc từ trái tim</span><small>Thông tin hỗ trợ theo dõi, không thay thế đánh giá của bác sĩ.</small></footer>
 <script>
 (function(){
  const button=document.getElementById('portalMenuToggle');
