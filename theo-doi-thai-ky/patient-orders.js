@@ -1,10 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
-
-const portal = createClient(
-  "https://ckwhjyzomppsdplnkdeq.supabase.co",
-  "sb_publishable_FmJK_HkQxhoQ04dIzI1mCg_eupXeR48",
-  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } },
-);
+// Reuse the portal-wide Supabase client. A second client on the same origin can race token refreshes.
+const portal = window.__BSHUNG_SUPABASE_CLIENT__;
+if (!portal) throw new Error("[Patient orders] Shared portal Supabase client is not initialized.");
 const shopUrl = "https://tufzlxfrtdhestbemcly.supabase.co/functions/v1/patient-shop-order-history";
 const shopKey = "sb_publishable_gsKYsz40vs6iyWqkb6zyqg_OwoM8k87";
 const disclosure = document.getElementById("patientOrdersDisclosure");
