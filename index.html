@@ -57,7 +57,13 @@
 .schedule-image-lightbox-close{position:absolute;top:12px;right:14px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:32px;line-height:1;cursor:pointer}
 .schedule-image-lightbox-hint{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;color:#fff;font-size:13px}
 body.schedule-lightbox-open{overflow:hidden}
-</style></head>
+</style><style id="patient-embedded-home-clean">
+/* Khi website được mở bên trong cổng bệnh nhân: bỏ khối địa chỉ/bản đồ và chân trang dư; thanh 5 mục nằm ở ứng dụng cha. */
+body.patient-embedded-home #clinic,
+body.patient-embedded-home>.site-footer{display:none!important}
+body.patient-embedded-home{padding-bottom:0!important}
+</style>
+<script>if(new URLSearchParams(location.search).get("embed")==="patient-nav-v3"){document.documentElement.classList.add("patient-embedded-home");document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("patient-embedded-home"));}</script></head>
 <body>
 <header class="site-header"><div class="container nav-wrap"><a class="brand" href="#home">BS <b>Lê Nam Hùng</b><span>Sản Phụ khoa - Vô sinh hiếm muộn</span></a><button class="nav-toggle" id="navToggle" type="button" aria-label="Mở menu điều hướng" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav"><a href="#home">Trang chủ</a><a href="#about">Về BS Lê Nam Hùng</a><a href="#specialties">Chuyên môn</a><a href="#clinic">Phòng khám</a><a href="bmi.html">Tính BMI</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/">Quầy thuốc mẹ và bé</a><a href="https://bslenamhung.github.io/theo-doi-thai-ky/" target="_blank" rel="noopener">Trang theo dõi mẹ và bé</a></nav></div></header>
 <main>
