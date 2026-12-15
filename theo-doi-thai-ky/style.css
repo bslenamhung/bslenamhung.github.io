@@ -2254,3 +2254,13 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 .pregnancyNutritionText strong{font-size:16px;line-height:1.35;color:var(--d)}
 .pregnancyNutritionText small{font-size:13px;line-height:1.5;color:var(--muted)}
 .pregnancyNutritionArrow{font-size:20px;color:var(--d);flex:0 0 auto}
+
+
+/* Patient home: bring the clinic footer closer to the six primary tiles on phones.
+   Keep the patient-view bottom padding intact so long pages remain clear of the fixed nav. */
+@media (max-width:720px){
+  main:has(#patientView:not([hidden])) + footer{
+    margin-top:-120px!important;
+    padding-top:14px!important;
+  }
+}
