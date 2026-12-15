@@ -371,6 +371,49 @@ body:has(#patientView.patient-personal-mode)>footer small{
   font-size:11px!important;line-height:1.4!important;
 }
 </style>
+<style id="patient-game-page-style">
+#patientView.patient-game-mode> :not(#patientGamePanel):not(#patientBottomNav){display:none!important}
+#patientView.patient-game-mode #patientGamePanel{display:block!important}
+#patientGamePanel{box-sizing:border-box;min-height:calc(100dvh - 92px - env(safe-area-inset-bottom));padding:16px 14px calc(108px + env(safe-area-inset-bottom));background:#fffafb;color:#342832}
+#patientGamePanel[hidden]{display:none!important}
+.patientGameHero{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:156px;padding:22px 20px;border-radius:24px;background:linear-gradient(120deg,#fde6ef 0%,#fff0f5 58%,#fce0ed 100%);overflow:hidden}
+.patientGameHeroCopy{min-width:0;position:relative;z-index:1}
+.patientGameEyebrow{font-size:10px;letter-spacing:.7px;font-weight:800;color:#a33e68}
+.patientGameHero h1{display:flex;align-items:center;gap:8px;margin:9px 0 7px;color:#d52f78;font-size:clamp(30px,8vw,42px);font-weight:900;line-height:1.1}
+.patientGameHero h1 svg{width:38px;height:38px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.patientGameHero p{margin:0;color:#a43d68;font-size:14px;font-weight:650}
+.patientGameMascot{font-size:76px;line-height:1;filter:drop-shadow(0 4px 3px rgba(160,70,110,.12));flex:none}
+.patientGameRewards{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:14px 0 22px;padding:14px;border:1px solid #f4dce7;border-radius:20px;background:#fff;box-shadow:0 3px 12px rgba(125,65,90,.04)}
+.patientGameRewardInfo{display:flex;align-items:center;gap:10px;min-width:0}
+.patientGameCoin{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;background:#fff1c8;color:#d89b19;font-size:25px;border:2px solid #f6d77e}
+.patientGameRewardInfo small{display:block;color:#79636f;font-size:12px}
+.patientGameRewardInfo strong{display:block;color:#a33e67;font-size:15px;margin-top:3px}
+.patientGameRewards>button{border:0;border-radius:13px;padding:10px 12px;background:#f8eaf0;color:#9c4267;font:inherit;font-size:13px;font-weight:750}
+.patientGameRewards>button:disabled{opacity:.75}
+.patientGameRewards>button span{font-size:22px;vertical-align:-2px;margin-left:3px}
+.patientGameRewards>p{grid-column:1/-1;margin:0;color:#897b84;font-size:11px;line-height:1.4}
+.patientGameSectionHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px}
+.patientGameSectionHeading h2,.patientGameLeaderboard h2{margin:0;color:#603746;font-size:17px;font-weight:850}
+.patientGameSectionHeading>span{color:#9b7184;font-size:12px}
+.patientGameGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.patientGameCard{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:13px 10px 14px;border:1px solid rgba(230,210,222,.75);border-radius:22px;overflow:hidden}
+.patientGameLucky{background:linear-gradient(155deg,#fff0d9,#fff8ed)}
+.patientGameGift{background:linear-gradient(155deg,#f5e5ff,#fbf3ff)}
+.patientGamePuzzle{background:linear-gradient(155deg,#e3f5ff,#f1faff)}
+.patientGameQuiz{background:linear-gradient(155deg,#ffe7f0,#fff3f7)}
+.patientGameArt{display:grid;place-items:center;width:100%;height:104px;font-size:66px;line-height:1}
+.patientGameCard h3{display:flex;align-items:center;justify-content:center;min-height:42px;width:100%;margin:2px 0 5px;padding:7px 5px;border-radius:14px;background:#e94383;color:#fff;font-size:14px;line-height:1.25;font-weight:850}
+.patientGameCard p{min-height:38px;margin:4px 0 10px;color:#4f424a;font-size:12px;line-height:1.45}
+.patientGameCard button{width:100%;max-width:150px;border:1px solid #e9a5c1;border-radius:20px;padding:8px 10px;background:#fff;color:#a74470;font:inherit;font-size:12px;font-weight:800}
+.patientGameCard button:disabled{opacity:.85}
+.patientGameLeaderboard{margin-top:18px;padding:15px;border:1px solid #f1dce6;border-radius:20px;background:#fff}
+.patientGameLeaderboardTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.patientGameLeaderboardTitle>span{color:#9b7184;font-size:11px;font-weight:700}
+.patientGameLeaderboard>p{margin:10px 0 0;color:#857780;font-size:12px;line-height:1.5}
+#patientView.patient-game-mode #patientBottomNav button[data-target="game"]{background:#fcecf3!important;color:#963d64!important}
+#patientView.patient-game-mode #patientBottomNav button[data-target="knowledge"]{background:transparent!important}
+@media(min-width:600px){#patientGamePanel{max-width:760px;margin:0 auto}.patientGameGrid{gap:16px}.patientGameCard{padding:18px}.patientGameArt{height:130px;font-size:78px}.patientGameCard h3{font-size:16px}.patientGameCard p{font-size:14px}}
+</style>
 </head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
@@ -601,6 +644,40 @@ body:has(#patientView.patient-personal-mode)>footer small{
 <section id="postpartumInlinePanel" class="panel" hidden style="padding:0;overflow:hidden"><iframe id="postpartumInlineFrame" title="Theo dõi sau sinh" src="about:blank" loading="lazy" style="display:block;width:100%;height:420px;border:0;background:transparent"></iframe></section>
 <section id="patientAiPanel" hidden aria-label="Trợ lý AI"><iframe id="patientAiFrame" title="Trợ lý hỏi đáp AI BS Hùng" src="about:blank" loading="lazy" style="width:100%;height:100%;border:0;display:block;background:#fff"></iframe></section>
 <section id="patientKnowledgePanel" hidden aria-label="Kiến thức"><iframe title="Kiến thức sức khỏe mẹ và bé" src="about:blank" loading="lazy" style="width:100%;height:calc(100vh - 170px);min-height:650px;border:0;background:#fff"></iframe></section>
+<section id="patientGamePanel" hidden aria-label="Khu trò chơi">
+ <header class="patientGameHero">
+  <div class="patientGameHeroCopy">
+   <span class="patientGameEyebrow">GÓC GIẢI TRÍ DÀNH CHO MẸ</span>
+   <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 8.2h9.6a4.3 4.3 0 0 1 4.1 5.6l-1 3.1a2.4 2.4 0 0 1-3.9 1l-2.1-1.8h-4l-2.1 1.8a2.4 2.4 0 0 1-3.9-1l-1-3.1a4.3 4.3 0 0 1 4.3-5.6Z"/><path d="M8 11v4M6 13h4M16 12h.01M18.5 14.5h.01"/></svg> Game</h1>
+   <p>Vừa chơi – Vừa học – Nhận quà</p>
+  </div>
+  <div class="patientGameMascot" aria-hidden="true">🤰</div>
+ </header>
+ <section class="patientGameRewards" aria-label="Điểm thưởng">
+  <div class="patientGameRewardInfo"><span class="patientGameCoin" aria-hidden="true">★</span><div><small>Điểm thưởng của bạn</small><strong>Đang chuẩn bị</strong></div></div>
+  <button type="button" disabled aria-disabled="true">🎁 Đổi quà <span>›</span></button>
+  <p>Điểm tích lũy và đổi quà sẽ được mở khi hệ thống trò chơi chính thức hoạt động.</p>
+ </section>
+ <div class="patientGameSectionHeading"><h2>Trò chơi dành cho mẹ</h2><span>4 trò chơi</span></div>
+ <div class="patientGameGrid">
+  <article class="patientGameCard patientGameLucky">
+   <div class="patientGameArt" aria-hidden="true">🎡</div><h3>Vòng quay may mắn</h3><p>Thử vận may với những phần quà thú vị.</p><button type="button" disabled aria-disabled="true">Sắp ra mắt</button>
+  </article>
+  <article class="patientGameCard patientGameGift">
+   <div class="patientGameArt" aria-hidden="true">🎁</div><h3>Hộp quà bí mật</h3><p>Mở hộp quà và khám phá bất ngờ.</p><button type="button" disabled aria-disabled="true">Sắp ra mắt</button>
+  </article>
+  <article class="patientGameCard patientGamePuzzle">
+   <div class="patientGameArt" aria-hidden="true">🧩</div><h3>Xếp hình Mẹ & Bé</h3><p>Ghép hình vui nhộn, rèn luyện trí nhớ.</p><button type="button" disabled aria-disabled="true">Sắp ra mắt</button>
+  </article>
+  <article class="patientGameCard patientGameQuiz">
+   <div class="patientGameArt" aria-hidden="true">📋</div><h3>Đố vui kiến thức</h3><p>Câu hỏi về thai kỳ, sau sinh và chăm sóc bé.</p><button type="button" disabled aria-disabled="true">Sắp ra mắt</button>
+  </article>
+ </div>
+ <section class="patientGameLeaderboard">
+  <div class="patientGameLeaderboardTitle"><h2>🏆 Bảng xếp hạng tuần</h2><span>Đang cập nhật</span></div>
+  <p>Bảng xếp hạng sẽ hiển thị khi hệ thống điểm thưởng được kích hoạt. Phòng khám sẽ công bố thể lệ và quà tặng tại đây.</p>
+ </section>
+</section>
 <section id="patientDigitalPanel" hidden aria-label="Nho y lý số">
  <header class="digitalHeader">
   <div class="digitalBrand"><h1>NHO Y LÝ SỐ</h1><p>Lịch pháp và tri thức phương Đông</p></div>
@@ -702,7 +779,7 @@ body:has(#patientView.patient-personal-mode)>footer small{
 </section>
 <nav id="patientBottomNav" class="patientBottomNav" aria-label="Điều hướng chính">
  <button type="button" class="active" data-target="home"><span>⌂</span><small>Trang chủ</small></button>
- <button type="button" data-target="knowledge"><span>📚</span><small>Kiến thức</small></button>
+ <button type="button" data-target="game" aria-label="Game"><span class="patientGameNavIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 8.2h9.6a4.3 4.3 0 0 1 4.1 5.6l-1 3.1a2.4 2.4 0 0 1-3.9 1l-2.1-1.8h-4l-2.1 1.8a2.4 2.4 0 0 1-3.9-1l-1-3.1a4.3 4.3 0 0 1 4.3-5.6Z"/><path d="M8 11v4M6 13h4M16 12h.01M18.5 14.5h.01"/></svg></span><small>Game</small></button>
  <button type="button" data-target="weeklySchedule"><span>🗓️</span><small>Lịch khám tuần này</small></button>
  <button type="button" data-target="digital"><span>🗂️</span><small>Nho y lý số</small></button>
  <button type="button" data-target="profile"><span>👤</span><small>Cá nhân</small></button>
@@ -1550,6 +1627,14 @@ document.addEventListener("DOMContentLoaded",function(){
    const weeklyPanel=document.getElementById("weeklyPatientSchedulePanel");
    const reveal=()=>{const targetPanel=weeklyPanel&&!weeklyPanel.hidden?weeklyPanel:section;if(targetPanel)targetPanel.scrollIntoView({behavior:"smooth",block:"start"});};
    requestAnimationFrame(()=>requestAnimationFrame(reveal));return;
+  }
+  if(target==="game"){
+   const view=document.getElementById("patientView");
+   if(view){view.classList.remove("patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-game-mode");}
+   ["patientDigitalPanel","patientKnowledgePanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
+   const game=document.getElementById("patientGamePanel");if(game)game.hidden=false;
+   const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;
+   window.scrollTo({top:0,behavior:"smooth"});return;
   }
   if(target==="knowledge"){
    const view=document.getElementById("patientView");view.classList.remove("patient-personal-mode","patient-digital-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-knowledge-mode");
