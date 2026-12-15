@@ -271,10 +271,16 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 /* Không để chân trang màn hình đăng nhập xuất hiện phía trên thanh 5 mục khi bệnh nhân đã vào ứng dụng. */
 body:has(#patientView:not([hidden])) #loginView .loginFooterReal{display:none!important}
 </style><style id="patient-digital-compact-footer-fix">
-/* Thu gọn vùng Nho y lý số để chân trang phòng khám nằm ngay sau các tiện ích,
-   không thay đổi các trang bệnh nhân khác hoặc thanh điều hướng cố định. */
+/* Chân trang phòng khám nằm sát phía trên thanh điều hướng 5 mục
+   khi bệnh nhân mở Nho y lý số; các tab khác giữ nguyên bố cục. */
 #patientView.patient-digital-mode{height:auto!important;min-height:0!important;padding-bottom:0!important}
 #patientView.patient-digital-mode #patientDigitalPanel{height:auto!important;min-height:0!important;padding-bottom:24px!important}
+body:has(#patientView.patient-digital-mode)>footer{
+  position:fixed!important;left:0!important;right:0!important;
+  bottom:calc(74px + env(safe-area-inset-bottom))!important;
+  z-index:999!important;width:100%!important;box-sizing:border-box!important;
+  margin:0!important;
+}
 </style>
 </head>
 <body>
