@@ -1277,7 +1277,7 @@ document.addEventListener("DOMContentLoaded",function(){
  }
  links.forEach(a=>a.addEventListener("click",function(e){
    if(a.classList.contains("patientAreaExternalLink"))return;
-   if(a.classList.contains("patientDoctorOpen")||a.classList.contains("patientShopOpen")){e.preventDefault();e.stopImmediatePropagation();const patientView=document.getElementById("patientView"),knowledge=document.getElementById("patientKnowledgePanel"),knowledgeFrame=knowledge?.querySelector("iframe");if(patientView&&knowledge&&knowledgeFrame){const destination=a.classList.contains("patientShopOpen")?"https://bslenamhung.github.io/san-pham-me-va-be/?embed=patient-nav-v2":"https://bslenamhung.github.io/?embed=patient-nav-v3";patientView.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");patientView.classList.add("patient-embedded-site-mode");["patientDigitalPanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});knowledge.hidden=false;if(knowledgeFrame.getAttribute("src")!==destination)knowledgeFrame.src=destination;const nav=document.getElementById("patientBottomNav");if(nav)nav.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.target==="home"));window.scrollTo({top:0,behavior:"smooth"});}return;}
+   if(a.classList.contains("patientDoctorOpen")||a.classList.contains("patientShopOpen")){e.preventDefault();e.stopImmediatePropagation();const patientView=document.getElementById("patientView"),knowledge=document.getElementById("patientKnowledgePanel"),knowledgeFrame=knowledge?.querySelector("iframe");if(patientView&&knowledge&&knowledgeFrame){const destination=a.classList.contains("patientShopOpen")?"https://bslenamhung.github.io/san-pham-me-va-be/?embed=patient-nav-v2":"https://bslenamhung.github.io/?embed=patient-nav-v3";patientView.classList.remove("patient-game-mode","patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");patientView.classList.add("patient-embedded-site-mode");["patientDigitalPanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});knowledge.hidden=false;if(knowledgeFrame.getAttribute("src")!==destination)knowledgeFrame.src=destination;const nav=document.getElementById("patientBottomNav");if(nav)nav.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.target==="home"));window.scrollTo({top:0,behavior:"smooth"});}return;}
    e.preventDefault();e.stopImmediatePropagation();
    const key=a.id==="openPostpartumInline"?"postpartum":a.id==="openMenstrualCycle"?"menstrual":a.id==="openGynecologyPanel"?"gynecology":"pregnancy";
    showArea(key);
@@ -1584,17 +1584,17 @@ document.addEventListener("DOMContentLoaded",function(){
  if(!nav||!view||!panel||!frame)return;
  function visible(){return !view.hidden&&getComputedStyle(view).display!=="none";}
  function setActive(target){nav.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.target===target));}
- function closeAi(){view.classList.remove("patient-ai-mode");panel.hidden=true;}
+ function closeAi(){view.classList.remove("patient-game-mode","patient-ai-mode");panel.hidden=true;}
  function openAi(){if(!visible())return;view.classList.add("patient-ai-mode");panel.hidden=false;setActive("assistant");if(frame.getAttribute("src")==="about:blank")frame.src="tro-ly-ai.html?embed=patient&inside=1";}
  function go(target){
   if(!visible())return;
   view.classList.remove("perp-calendar-open");
   if(target!=="assistant")closeAi();
   setActive(target);
-  if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");["patientDigitalPanel","patientKnowledgePanel"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(target==="home"){const view=document.getElementById("patientView");if(view)view.classList.remove("patient-game-mode","patient-personal-mode","patient-digital-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");["patientDigitalPanel","patientKnowledgePanel"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);const details=document.getElementById("patientProfileDisclosure");if(details)details.open=false;const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;window.scrollTo({top:0,behavior:"smooth"});return;}
   if(target==="assistant"){openAi();return;}
   if(target==="profile"){
-   const view=document.getElementById("patientView");if(view){view.classList.remove("patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-personal-mode");}
+   const view=document.getElementById("patientView");if(view){view.classList.remove("patient-game-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-personal-mode");}
    ["patientDigitalPanel","patientKnowledgePanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
    if(typeof window.showPatientArea==="function")window.showPatientArea("overview",false);
    const d=document.getElementById("patientProfileDisclosure");if(d)d.open=true;
@@ -1603,7 +1603,7 @@ document.addEventListener("DOMContentLoaded",function(){
    const t=d||document.getElementById("patientName");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;
   }
   if(target==="digital"){
-   const view=document.getElementById("patientView");if(view)view.classList.remove("patient-personal-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");
+   const view=document.getElementById("patientView");if(view)view.classList.remove("patient-game-mode","patient-personal-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");
    if(view)view.classList.add("patient-digital-mode");
    const digital=document.getElementById("patientDigitalPanel");if(digital)digital.hidden=false;
    const grid=document.getElementById("digitalGrid");if(grid)grid.hidden=false;
@@ -1617,7 +1617,7 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   if(target==="weeklySchedule"){
    const view=document.getElementById("patientView");
-   if(view)view.classList.remove("patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");
+   if(view)view.classList.remove("patient-game-mode","patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");
    ["patientDigitalPanel","patientKnowledgePanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
    const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;
    if(typeof window.showPatientArea==="function")window.showPatientArea("pregnancy",false);
@@ -1630,14 +1630,14 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   if(target==="game"){
    const view=document.getElementById("patientView");
-   if(view){view.classList.remove("patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-game-mode");}
+   if(view){view.classList.remove("patient-game-mode","patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-game-mode");}
    ["patientDigitalPanel","patientKnowledgePanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
    const game=document.getElementById("patientGamePanel");if(game)game.hidden=false;
    const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;
    window.scrollTo({top:0,behavior:"smooth"});return;
   }
   if(target==="knowledge"){
-   const view=document.getElementById("patientView");view.classList.remove("patient-personal-mode","patient-digital-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-knowledge-mode");
+   const view=document.getElementById("patientView");view.classList.remove("patient-game-mode","patient-personal-mode","patient-digital-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-knowledge-mode");
    ["patientDigitalPanel","patientAiPanel"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
    const knowledge=document.getElementById("patientKnowledgePanel");if(knowledge){knowledge.hidden=false;const f=knowledge.querySelector("iframe");const destination="https://bslenamhung.github.io/#specialties";if(f.getAttribute("src")!==destination)f.src=destination;}
    window.scrollTo({top:0,behavior:"smooth"});return;
