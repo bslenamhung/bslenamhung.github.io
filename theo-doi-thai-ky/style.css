@@ -2256,11 +2256,14 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
 .pregnancyNutritionArrow{font-size:20px;color:var(--d);flex:0 0 auto}
 
 
-/* Patient home: bring the clinic footer closer to the six primary tiles on phones.
-   Keep the patient-view bottom padding intact so long pages remain clear of the fixed nav. */
+
+
+/* Patient home footer positioning: show the complete clinic signature above the fixed bottom navigation. */
 @media (max-width:720px){
-  main:has(#patientView:not([hidden])) + footer{
-    margin-top:-120px!important;
+  body:has(#patientView:not([hidden])) > footer{
+    margin-top:0!important;
+    transform:translateY(-150px)!important;
     padding-top:14px!important;
+    padding-bottom:18px!important;
   }
 }
