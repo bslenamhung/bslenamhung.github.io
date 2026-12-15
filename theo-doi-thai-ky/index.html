@@ -410,6 +410,9 @@ body:has(#patientView.patient-personal-mode)>footer small{
 .patientGameLeaderboardTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .patientGameLeaderboardTitle>span{color:#9b7184;font-size:11px;font-weight:700}
 .patientGameLeaderboard>p{margin:10px 0 0;color:#857780;font-size:12px;line-height:1.5}
+.patientGameKnowledgeLink{display:flex;flex-direction:column;gap:8px;margin:14px 2px 0;padding:13px;border:1px solid #f1dce6;border-radius:16px;background:#fff}
+.patientGameKnowledgeLink>span{font-size:12px;color:#776873}
+.patientGameKnowledgeLink button{align-self:flex-start;border:0;padding:0;background:transparent;color:#b23e70;font:inherit;font-size:13px;font-weight:800}
 #patientView.patient-game-mode #patientBottomNav button[data-target="game"]{background:#fcecf3!important;color:#963d64!important}
 #patientView.patient-game-mode #patientBottomNav button[data-target="knowledge"]{background:transparent!important}
 @media(min-width:600px){#patientGamePanel{max-width:760px;margin:0 auto}.patientGameGrid{gap:16px}.patientGameCard{padding:18px}.patientGameArt{height:130px;font-size:78px}.patientGameCard h3{font-size:16px}.patientGameCard p{font-size:14px}}
@@ -677,6 +680,7 @@ body:has(#patientView.patient-personal-mode)>footer small{
   <div class="patientGameLeaderboardTitle"><h2>🏆 Bảng xếp hạng tuần</h2><span>Đang cập nhật</span></div>
   <p>Bảng xếp hạng sẽ hiển thị khi hệ thống điểm thưởng được kích hoạt. Phòng khám sẽ công bố thể lệ và quà tặng tại đây.</p>
  </section>
+ <div class="patientGameKnowledgeLink"><span>📚 Muốn đọc thêm kiến thức chăm sóc mẹ và bé?</span><button type="button" data-game-knowledge>Mở thư viện kiến thức <span aria-hidden="true">›</span></button></div>
 </section>
 <section id="patientDigitalPanel" hidden aria-label="Nho y lý số">
  <header class="digitalHeader">
@@ -1643,6 +1647,8 @@ document.addEventListener("DOMContentLoaded",function(){
    window.scrollTo({top:0,behavior:"smooth"});return;
   }
  } nav.addEventListener("click",e=>{const b=e.target.closest("button[data-target]");if(b)go(b.dataset.target);});
+ const gamePanel=document.getElementById("patientGamePanel");
+ if(gamePanel)gamePanel.addEventListener("click",e=>{if(e.target.closest("[data-game-knowledge]"))go("knowledge");});
 
  const digitalPanel=document.getElementById("patientDigitalPanel");
  if(digitalPanel){
