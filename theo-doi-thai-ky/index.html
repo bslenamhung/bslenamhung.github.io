@@ -7,7 +7,7 @@
 <link rel="icon" type="image/jpeg" href="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo">
 <link rel="shortcut icon" type="image/jpeg" href="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo">
 <link rel="apple-touch-icon" href="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://ckwhjyzomppsdplnkdeq.supabase.co"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="style.css?v=20261215-nutrition-card-v2"><link rel="stylesheet" href="postpartum-nav.css?v=20261012-mobile-two-tabs-v2"><link rel="stylesheet" href="patient-orders.css?v=20261016-collapsible-v1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://ckwhjyzomppsdplnkdeq.supabase.co"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="style.css?v=20261215-calendar-pageflip-v1"><link rel="stylesheet" href="postpartum-nav.css?v=20261012-mobile-two-tabs-v2"><link rel="stylesheet" href="patient-orders.css?v=20261016-collapsible-v1">
 <style>
 .postpartumAdminEmbed{--p:#b84e79;--d:#843651;--ink:#302630;--muted:#756a75;--line:#eadfe5;color:var(--ink);width:100%;min-width:0}
 .postpartumAdminEmbed .adminPatientCountCard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 18px;margin:18px 0 24px;padding:18px 22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#fff,#fff5f9)}
@@ -1177,7 +1177,7 @@ document.addEventListener("DOMContentLoaded",function(){
      const activeKey=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1);
      const button=document.createElement("button");button.type="button";button.className="menstrualMonthChip"+(key===activeKey?" active":"");
      button.textContent="Tháng "+(date.getMonth()+1)+"/"+date.getFullYear();button.setAttribute("aria-pressed",String(key===activeKey));
-     button.addEventListener("click",()=>{shownMonth=date;renderCalendar();renderMonths();});scroller.appendChild(button);
+     button.addEventListener("click",()=>changeMonthWithFlip(date));scroller.appendChild(button);
    }
    const active=scroller.querySelector(".active");if(active)active.scrollIntoView({block:"nearest",inline:"center"});
  }
@@ -1195,10 +1195,43 @@ document.addEventListener("DOMContentLoaded",function(){
    const touch=event.changedTouches[0],dx=touch.clientX-calendarTouchStart.x,dy=touch.clientY-calendarTouchStart.y;
    calendarTouchStart=null;
    if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;
-   shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+(dx<0?1:-1),1);
-   renderCalendar();renderMonths();
+   changeMonthWithFlip(new Date(shownMonth.getFullYear(),shownMonth.getMonth()+(dx<0?1:-1),1));
  },{passive:true});
  calendarGrid.addEventListener("touchcancel",()=>{calendarTouchStart=null;},{passive:true});
+ let monthFlipBusy=false;
+ async function changeMonthWithFlip(targetMonth){
+   if(monthFlipBusy)return;
+   const target=new Date(targetMonth.getFullYear(),targetMonth.getMonth(),1);
+   const direction=target.getFullYear()===shownMonth.getFullYear()&&target.getMonth()===shownMonth.getMonth()?0:(target>shownMonth?1:-1);
+   if(!direction)return;
+   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+     shownMonth=target;renderCalendar();renderMonths();return;
+   }
+   monthFlipBusy=true;
+   const origin=direction>0?"left center":"right center";
+   const outgoing=direction>0?-78:78;
+   const incoming=-outgoing;
+   try{
+     const out=grid.animate([
+       {transform:"perspective(1100px) rotateY(0deg)",opacity:1,filter:"drop-shadow(0 0 0 rgba(70,30,50,0))"},
+       {transform:"perspective(1100px) rotateY("+outgoing+"deg)",opacity:.18,filter:"drop-shadow(12px 4px 8px rgba(70,30,50,.18))"}
+     ],{duration:260,easing:"cubic-bezier(.55,.05,.8,.35)",fill:"none"});
+     grid.style.transformOrigin=origin;
+     await out.finished;
+     shownMonth=target;renderCalendar();renderMonths();
+     grid.style.transformOrigin=direction>0?"right center":"left center";
+     const incomingAnimation=grid.animate([
+       {transform:"perspective(1100px) rotateY("+incoming+"deg)",opacity:.2,filter:"drop-shadow(-12px 4px 8px rgba(70,30,50,.16))"},
+       {transform:"perspective(1100px) rotateY(0deg)",opacity:1,filter:"drop-shadow(0 0 0 rgba(70,30,50,0))"}
+     ],{duration:360,easing:"cubic-bezier(.2,.65,.25,1)",fill:"none"});
+     await incomingAnimation.finished;
+   }catch(error){
+     shownMonth=target;renderCalendar();renderMonths();
+   }finally{
+     grid.style.transformOrigin="";
+     monthFlipBusy=false;
+   }
+ }
  function renderCalendar(){
    calculateCycleFromCalendar();
    byId("menstrualCalendarMonthTitle").textContent=monthLabel(shownMonth);grid.innerHTML="";
