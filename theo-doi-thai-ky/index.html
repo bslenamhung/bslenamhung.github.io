@@ -1172,7 +1172,7 @@ document.addEventListener("DOMContentLoaded",function(){
  function renderMonths(){
    scroller.innerHTML="";
    for(let offset=-8;offset<=3;offset++){
-     const date=new Date(now.getFullYear(),now.getMonth()+offset,1);
+     const date=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+offset,1);
      const key=date.getFullYear()+"-"+pad(date.getMonth()+1);
      const activeKey=shownMonth.getFullYear()+"-"+pad(shownMonth.getMonth()+1);
      const button=document.createElement("button");button.type="button";button.className="menstrualMonthChip"+(key===activeKey?" active":"");
@@ -1181,6 +1181,24 @@ document.addEventListener("DOMContentLoaded",function(){
    }
    const active=scroller.querySelector(".active");if(active)active.scrollIntoView({block:"nearest",inline:"center"});
  }
+ // Vuốt ngang trên lưới lịch để chuyển tháng; vuốt dọc vẫn cuộn trang bình thường.
+ const calendarGrid=grid;
+ calendarGrid.style.touchAction="pan-y";
+ let calendarTouchStart=null;
+ calendarGrid.addEventListener("touchstart",event=>{
+   if(!event.touches||event.touches.length!==1){calendarTouchStart=null;return;}
+   const touch=event.touches[0];
+   calendarTouchStart={x:touch.clientX,y:touch.clientY};
+ },{passive:true});
+ calendarGrid.addEventListener("touchend",event=>{
+   if(!calendarTouchStart||!event.changedTouches||!event.changedTouches.length)return;
+   const touch=event.changedTouches[0],dx=touch.clientX-calendarTouchStart.x,dy=touch.clientY-calendarTouchStart.y;
+   calendarTouchStart=null;
+   if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;
+   shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+(dx<0?1:-1),1);
+   renderCalendar();renderMonths();
+ },{passive:true});
+ calendarGrid.addEventListener("touchcancel",()=>{calendarTouchStart=null;},{passive:true});
  function renderCalendar(){
    calculateCycleFromCalendar();
    byId("menstrualCalendarMonthTitle").textContent=monthLabel(shownMonth);grid.innerHTML="";
