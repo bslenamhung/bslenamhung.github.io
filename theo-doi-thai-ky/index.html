@@ -1429,7 +1429,8 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   if(target==="knowledge"){
    const view=document.getElementById("patientView");view.classList.remove("patient-personal-mode","patient-digital-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-knowledge-mode");
-   const knowledge=document.getElementById("patientKnowledgePanel");if(knowledge){knowledge.hidden=false;const f=knowledge.querySelector("iframe");if(f.getAttribute("src")==="about:blank")f.src="https://bslenamhung.github.io/";}
+   ["patientDigitalPanel","patientAiPanel"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+   const knowledge=document.getElementById("patientKnowledgePanel");if(knowledge){knowledge.hidden=false;const f=knowledge.querySelector("iframe");const destination="https://bslenamhung.github.io/#specialties";if(f.getAttribute("src")!==destination)f.src=destination;}
    window.scrollTo({top:0,behavior:"smooth"});return;
   }
  } nav.addEventListener("click",e=>{const b=e.target.closest("button[data-target]");if(b)go(b.dataset.target);});
