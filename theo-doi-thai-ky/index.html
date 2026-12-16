@@ -113,10 +113,10 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientPersonalPostpartumFrame{min-height:650px}
 </style>
 <style id="patient-nav-panels-style">
-#patientView.patient-knowledge-mode> :not(#patientKnowledgePanel):not(#patientBottomNav){display:none!important}
+#patientView.patient-knowledge-mode> :not(#patientKnowledgePanel):not(#patientBottomNav):not(#patientClinicFooter){display:none!important}
 #patientKnowledgePanel{padding:16px 14px 110px;min-height:calc(100vh - 160px);background:#fff}
 #patientKnowledgePanel[hidden]{display:none!important}
-#patientView.patient-embedded-site-mode> :not(#patientKnowledgePanel):not(#patientBottomNav){display:none!important}
+#patientView.patient-embedded-site-mode> :not(#patientKnowledgePanel):not(#patientBottomNav):not(#patientClinicFooter){display:none!important}
 #patientView.patient-embedded-site-mode #patientKnowledgePanel{display:block!important;box-sizing:border-box;padding:0!important;margin:0!important;min-height:calc(100dvh - 92px - env(safe-area-inset-bottom));height:calc(100dvh - 92px - env(safe-area-inset-bottom));overflow:hidden;background:#fff}
 #patientView.patient-embedded-site-mode #patientKnowledgePanel iframe{display:block;width:100%;height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important;min-height:calc(100dvh - 92px - env(safe-area-inset-bottom));border:0;background:#fff;overflow:auto}
 #patientView.patient-embedded-site-mode #patientBottomNav{display:grid!important;z-index:1000;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:3px max(8px,env(safe-area-inset-left)) calc(3px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))}
@@ -132,7 +132,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView.patient-digital-mode:not(.perp-calendar-open) #perpToolPanel{display:none!important}
 </style>
 <style id="patient-digital-style">
-#patientView.patient-digital-mode> :not(#patientDigitalPanel):not(#patientBottomNav){display:none!important}
+#patientView.patient-digital-mode> :not(#patientDigitalPanel):not(#patientBottomNav):not(#patientClinicFooter){display:none!important}
 #patientDigitalPanel{padding:18px 16px 110px;background:#fffdfd;min-height:calc(100vh - 82px);box-sizing:border-box}
 #patientDigitalPanel[hidden]{display:none!important}
 #patientDigitalPanel .digitalHeader{display:flex;align-items:center;gap:10px;position:relative;margin:0 0 22px;min-height:84px}
@@ -162,7 +162,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView.patient-digital-mode #patientBottomNav button[data-target="profile"],
 #patientView.patient-knowledge-mode #patientBottomNav button[data-target="profile"],
 #patientView.patient-personal-mode #patientBottomNav button[data-target="digital"]{background:transparent!important;color:#887d88!important}
-</style><style id="patient-bottom-nav-style">#patientView.patient-ai-mode> :not(#patientAiPanel):not(#patientBottomNav){display:none!important}
+</style><style id="patient-bottom-nav-style">#patientView.patient-ai-mode> :not(#patientAiPanel):not(#patientBottomNav):not(#patientClinicFooter){display:none!important}
 #patientAiPanel{display:none}
 #patientView.patient-ai-mode #patientAiPanel{display:block!important;position:fixed;z-index:900;inset:0 0 calc(74px + env(safe-area-inset-bottom)) 0;background:#fff}
 #patientView.patient-ai-mode #patientBottomNav{display:grid!important}
@@ -372,7 +372,7 @@ body:has(#patientView.patient-personal-mode)>footer small{
 }
 </style>
 <style id="patient-game-page-style">
-#patientView.patient-game-mode> :not(#patientGamePanel):not(#patientBottomNav){display:none!important}
+#patientView.patient-game-mode> :not(#patientGamePanel):not(#patientBottomNav):not(#patientClinicFooter){display:none!important}
 #patientView.patient-game-mode #patientGamePanel{display:block!important}
 #patientGamePanel{box-sizing:border-box;min-height:calc(100dvh - 92px - env(safe-area-inset-bottom));padding:16px 14px calc(108px + env(safe-area-inset-bottom));background:#fffafb;color:#342832}
 #patientGamePanel[hidden]{display:none!important}
@@ -422,9 +422,39 @@ body:has(#patientView.patient-personal-mode)>footer small{
 #patientGamePanel{display:none!important}
 #patientView.patient-game-mode> *{display:none!important}
 #patientView.patient-game-mode> #patientGamePanel{display:block!important}
+#patientView.patient-game-mode> #patientClinicFooter{display:block!important}
 #patientView.patient-game-mode> #patientBottomNav{display:grid!important}
 #patientView.patient-game-mode #patientGamePanel[hidden]{display:none!important}
 body:has(#patientView.patient-game-mode)>footer{display:none!important}
+</style>
+<style id="patient-clinic-footer-flow-layout">
+/* Chân trang là mốc cuối của nội dung cuộn trên mọi tab; thanh 5 mục vẫn cố định bên dưới. */
+#patientView>#patientClinicFooter{
+ display:block!important;position:relative!important;inset:auto!important;
+ width:100%!important;max-width:none!important;box-sizing:border-box!important;
+ margin:18px 0 0!important;padding:18px 12px 22px!important;
+ background:#fff!important;border-top:1px solid #eadfe8!important;
+ text-align:center!important;z-index:auto!important;transform:none!important;
+ box-shadow:none!important;
+}
+#patientView>#patientClinicFooter strong,
+#patientView>#patientClinicFooter span,
+#patientView>#patientClinicFooter small{
+ display:block!important;width:100%!important;box-sizing:border-box!important;
+ text-align:center!important;
+}
+#patientView>#patientClinicFooter strong{
+ color:#843b59!important;font-size:clamp(13px,3.5vw,18px)!important;
+ line-height:1.45!important;font-weight:800!important;
+}
+#patientView>#patientClinicFooter span{
+ margin-top:8px!important;color:#786c75!important;
+ font-size:clamp(12px,3.2vw,16px)!important;line-height:1.4!important;
+}
+#patientView>#patientClinicFooter small{
+ margin-top:6px!important;color:#777!important;font-size:11px!important;line-height:1.4!important;
+}
+#patientView.patient-game-mode>#patientClinicFooter{display:block!important}
 </style>
 </head>
 <body>
@@ -790,6 +820,7 @@ body:has(#patientView.patient-game-mode)>footer{display:none!important}
   </div>
  </section>
 </section>
+<footer id="patientClinicFooter" class="patientClinicFooter"><strong>Phòng khám chuyên khoa phụ sản<br>Ths.BSNT Lê Nam Hùng</strong><span>Điều trị bằng tri thức, chăm sóc từ trái tim</span><small>Thông tin hỗ trợ theo dõi, không thay thế đánh giá của bác sĩ.</small></footer>
 <nav id="patientBottomNav" class="patientBottomNav" aria-label="Điều hướng chính">
  <button type="button" class="active" data-target="home"><span>⌂</span><small>Trang chủ</small></button>
  <button type="button" data-target="game" aria-label="Game"><span class="patientGameNavIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 8.2h9.6a4.3 4.3 0 0 1 4.1 5.6l-1 3.1a2.4 2.4 0 0 1-3.9 1l-2.1-1.8h-4l-2.1 1.8a2.4 2.4 0 0 1-3.9-1l-1-3.1a4.3 4.3 0 0 1 4.3-5.6Z"/><path d="M8 11v4M6 13h4M16 12h.01M18.5 14.5h.01"/></svg></span><small>Game</small></button>
@@ -1087,7 +1118,7 @@ form#gynecologyRecordForm.specialtyForm[hidden]{display:none}
 @media(max-width:560px){.specialtyFields,.specialtyInfo{grid-template-columns:1fr}.specialtyToolbar>*{flex:1 1 100%}.specialtyRecordCard{align-items:flex-start}.specialtyRecordCard button{white-space:nowrap}}
 </style>
 <div id="globalMessage" class="toast" hidden role="status"></div>
-</main><footer><strong>Phòng khám chuyên khoa phụ sản<br>Ths.BSNT Lê Nam Hùng</strong><span>Điều trị bằng tri thức, chăm sóc từ trái tim</span><small>Thông tin hỗ trợ theo dõi, không thay thế đánh giá của bác sĩ.</small></footer>
+</main>
 <script>
 (function(){
  const button=document.getElementById('portalMenuToggle');
