@@ -542,6 +542,25 @@ body:has(#patientView.patient-digital-mode) #patientView{
  }
 }
 </style>
+<style id="patient-bottom-dock-game-digital">
+/* Game và Nho y lý số dùng chung khối chân trang cố định như Trang chủ.
+   Chỉ điều chỉnh vùng đệm nội dung để không bị khối chân trang che khuất. */
+body:has(#patientView.patient-game-mode) #patientBottomDock,
+body:has(#patientView.patient-digital-mode) #patientBottomDock{
+ display:flex!important;position:fixed!important;
+ left:0!important;right:0!important;bottom:0!important;
+ z-index:10001!important;flex-direction:column!important;
+}
+#patientView.patient-game-mode #patientGamePanel{
+ padding-bottom:calc(190px + env(safe-area-inset-bottom))!important;
+ min-height:calc(100dvh - 190px - env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;
+}
+#patientView.patient-digital-mode #patientDigitalPanel{
+ padding-bottom:calc(190px + env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;
+}
+</style>
 </head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
