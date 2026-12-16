@@ -313,9 +313,90 @@ function renderPendingBirthReports(rows){
  });
  msg("pendingBirthStatus","Có "+pending.length+" hồ sơ đang chờ bác sĩ xác nhận.");
 }
-function filterPostpartumPatients(){const input=$("postpartumPatientSearch"),body=$("adminPatients");if(!input||!body)return;const q=normalizeBirthSearch(input.value||"");let shown=0;body.querySelectorAll("tr.postpartumPatientRow").forEach(row=>{const match=!q||String(row.dataset.search||"").includes(q);row.hidden=!match;if(match)shown++;const detail=body.querySelector('tr.patient-detail-row[data-detail-for="'+row.dataset.patientId+'"]');if(detail&&!match)detail.hidden=true;});let empty=body.querySelector("#postpartumPatientSearchEmpty");if(!empty){empty=document.createElement("tr");empty.id="postpartumPatientSearchEmpty";const cell=document.createElement("td");cell.colSpan=3;cell.className="muted";empty.append(cell);body.append(empty);}empty.hidden=shown>0;empty.firstElementChild.textContent=shown?"":"Không tìm thấy bệnh nhân phù hợp.";}
+function filterPostpartumPatients(){const input=$("postpartumPatientSearch"),body=$("adminPatients");if(!input||!body)return;const q=normalizeBirthSearch(input.value||"");let shown=0;body.querySelectorAll("tr.postpartumPatientRow").forEach(row=>{const match=!q||String(row.dataset.search||"").includes(q);row.hidden=!match;if(match)shown++;const detail=body.querySelector('tr.patient-detail-row[data-detail-for="'+row.dataset.patientId+'"]');if(detail&&!match)detail.hidden=true;});let empty=body.querySelector("#postpartumPatientSearchEmpty");if(!empty){empty=document.createElement("tr");empty.id="postpartumPatientSearchEmpty";const cell=document.createElement("td");cell.colSpan=4;cell.className="muted";empty.append(cell);body.append(empty);}empty.hidden=shown>0;empty.firstElementChild.textContent=shown?"":"Không tìm thấy bệnh nhân phù hợp.";}
  $("postpartumPatientSearch")?.addEventListener("input",filterPostpartumPatients);
-async function loadDirectory(){const status=$("adminListStatus");if(status)status.textContent="Đang tải danh sách bệnh nhân sau sinh…";const {data,error}=await db.from("profiles").select("user_id,username,display_name,phone,address,para,blood_group,medical_history,date_of_birth,due_date,created_at").order("created_at",{ascending:false});if(error){console.error("[Theo dõi sau sinh] Không tải được profiles:",error);msg("adminListStatus","Không tải được danh sách bệnh nhân: "+(error.message||"lỗi truy vấn"));return;}directory=data||[];const ids=directory.map(p=>p.user_id);let rows=[];if(ids.length){const r=await db.from("patient_postpartum_profiles").select("*").in("patient_user_id",ids);if(r.error){msg("adminListStatus","Không tải được hồ sơ sau sinh.");return;}rows=r.data||[];}const map=new Map(rows.map(x=>[x.patient_user_id,x]));const confirmedRows=rows.filter(row=>row.status==="confirmed");const confirmedMap=new Map(confirmedRows.map(row=>[row.patient_user_id,row]));const count=$("postpartumPatientCount");if(count)count.textContent=String(confirmedRows.length);const countNote=$("postpartumPatientCountNote");if(countNote)countNote.textContent="Có "+confirmedRows.length+" hồ sơ đã được bác sĩ xác nhận sinh.";renderPendingBirthReports(rows);const body=$("adminPatients");body.replaceChildren();renderBirthPatientOptions();directory.filter(p=>confirmedMap.has(p.user_id)).sort((a,b)=>String(map.get(b.user_id).birth_date||"").localeCompare(String(map.get(a.user_id).birth_date||""))||String(a.display_name||a.username||"").localeCompare(String(b.display_name||b.username||""),"vi")).forEach(p=>{const pp=confirmedMap.get(p.user_id);const tr=document.createElement("tr");tr.className="postpartumPatientRow";tr.dataset.patientId=p.user_id;tr.dataset.search=normalizeBirthSearch([p.display_name,p.username,p.phone].filter(Boolean).join(" "));const nameTd=document.createElement("td");const detailBtn=document.createElement("button");detailBtn.type="button";detailBtn.className="patient-detail-trigger";detailBtn.textContent=(p.display_name||p.username)+"  ▾";detailBtn.setAttribute("aria-expanded","false");nameTd.append(detailBtn);tr.append(nameTd);const birthTd=document.createElement("td");birthTd.textContent=vi(pp.birth_date);tr.append(birthTd);const td=document.createElement("td");const btn=document.createElement("button");btn.className="btn secondary";btn.textContent="Hủy xác nhận";btn.title="Đưa hồ sơ về trạng thái chờ xác nhận; không xóa ngày sinh hay dữ liệu theo dõi";btn.addEventListener("click",async e=>{e.stopPropagation();if(!confirm("Hủy xác nhận sinh cho "+(p.display_name||p.username)+"? Hồ sơ sẽ rời danh sách theo dõi sau sinh và có thể được xác nhận lại. Dữ liệu ngày sinh, cân nặng và lịch sử vẫn được giữ nguyên."))return;btn.disabled=true;btn.textContent="Đang cập nhật…";const {error}=await db.from("patient_postpartum_profiles").update({status:"patient_reported",confirmed_by:null,confirmed_at:null,updated_at:new Date().toISOString()}).eq("patient_user_id",p.user_id).eq("status","confirmed");if(error){btn.disabled=false;btn.textContent="Hủy xác nhận";msg("adminListStatus","Không hủy được xác nhận sinh: "+(error.message||"lỗi cập nhật"));return;}const followupResult=await db.from("patient_due_date_followups").upsert({patient_user_id:p.user_id,birth_status:"pending",actual_birth_date:null,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"patient_user_id"});if(followupResult.error){const rollback=await db.from("patient_postpartum_profiles").update({status:"confirmed",confirmed_by:user.id,confirmed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("patient_user_id",p.user_id);if(rollback.error)console.error("Không khôi phục được trạng thái xác nhận sau khi hoàn tác follow-up:",rollback.error);btn.disabled=false;btn.textContent="Hủy xác nhận";msg("adminListStatus","Chưa thể chuyển hồ sơ về thai kỳ: "+followupResult.error.message+". Hệ thống đã thử khôi phục trạng thái xác nhận.");return;}msg("adminListStatus","Đã hủy xác nhận sinh. Hồ sơ trở về trạng thái chờ xác nhận và được đưa lại danh sách thai kỳ; ngày sinh và lịch sử vẫn được lưu trong hồ sơ.");await loadDirectory();});td.append(btn);tr.append(td);body.append(tr);detailBtn.addEventListener("click",async()=>{const existing=body.querySelector('[data-detail-for="'+p.user_id+'"]');if(existing){existing.remove();detailBtn.setAttribute("aria-expanded","false");detailBtn.textContent=(p.display_name||p.username)+"  ▾";return;}body.querySelectorAll(".patient-detail-row").forEach(x=>x.remove());body.querySelectorAll(".patient-detail-trigger").forEach(x=>{x.setAttribute("aria-expanded","false");x.textContent=x.textContent.replace("  ▴","  ▾");});const detailTr=document.createElement("tr");detailTr.className="patient-detail-row";detailTr.dataset.detailFor=p.user_id;const detailTd=document.createElement("td");detailTd.colSpan=3;detailTd.innerHTML='<div class="patient-detail-panel"><p class="muted">Đang tải hồ sơ bé và lịch sử theo dõi…</p></div>';detailTr.append(detailTd);tr.after(detailTr);detailBtn.setAttribute("aria-expanded","true");detailBtn.textContent=(p.display_name||p.username)+"  ▴";await loadPatientDetail(p,pp,detailTd.firstElementChild);});});filterPostpartumPatients();renderMilestones(map);msg("adminListStatus","Đã tải "+confirmedRows.length+" bệnh nhân sau sinh.");await loadAdminMotherSymptoms();}
+async function loadDirectory(){
+ const status=$("adminListStatus");if(status)status.textContent="Đang tải danh sách bệnh nhân sau sinh…";
+ const {data,error}=await db.from("profiles").select("user_id,username,display_name,phone,address,para,blood_group,medical_history,date_of_birth,due_date,created_at").order("created_at",{ascending:false});
+ if(error){console.error("[Theo dõi sau sinh] Không tải được profiles:",error);msg("adminListStatus","Không tải được danh sách bệnh nhân: "+(error.message||"lỗi truy vấn"));return;}
+ directory=data||[];const ids=directory.map(p=>p.user_id);let rows=[];
+ if(ids.length){const r=await db.from("patient_postpartum_profiles").select("*").in("patient_user_id",ids);if(r.error){msg("adminListStatus","Không tải được hồ sơ sau sinh.");return;}rows=r.data||[];}
+ const map=new Map(rows.map(x=>[x.patient_user_id,x]));
+ const confirmedRows=rows.filter(row=>row.status==="confirmed");
+ const confirmedMap=new Map(confirmedRows.map(row=>[row.patient_user_id,row]));
+ const count=$("postpartumPatientCount");if(count)count.textContent=String(confirmedRows.length);
+ const countNote=$("postpartumPatientCountNote");if(countNote)countNote.textContent="Có "+confirmedRows.length+" hồ sơ đã được bác sĩ xác nhận sinh.";
+ renderPendingBirthReports(rows);
+ const body=$("adminPatients");body.replaceChildren();renderBirthPatientOptions();
+ // Load child names from the current per-child table; fall back to the legacy two-name record.
+ let childNamesByPatient=new Map();
+ if(ids.length){
+  const [babyResult,legacyResult]=await Promise.all([
+   db.from("patient_postpartum_babies").select("patient_user_id,baby_number,full_name").in("patient_user_id",ids).order("baby_number"),
+   db.from("patient_postpartum_baby_names").select("patient_user_id,baby1_full_name,baby2_full_name").in("patient_user_id",ids)
+  ]);
+  if(babyResult.error)console.warn("[Quản trị sau sinh] Không tải được danh sách tên bé theo hồ sơ:",babyResult.error.message);
+  if(legacyResult.error)console.warn("[Quản trị sau sinh] Không tải được tên bé từ dữ liệu cũ:",legacyResult.error.message);
+  (babyResult.data||[]).forEach(item=>{
+   const name=String(item.full_name||"").trim();if(!name)return;
+   if(!childNamesByPatient.has(item.patient_user_id))childNamesByPatient.set(item.patient_user_id,[]);
+   const list=childNamesByPatient.get(item.patient_user_id);
+   if(!list.some(x=>x.number===Number(item.baby_number)))list.push({number:Number(item.baby_number)||list.length+1,name});
+  });
+  (legacyResult.data||[]).forEach(item=>{
+   const list=childNamesByPatient.get(item.patient_user_id)||[];
+   [{number:1,name:item.baby1_full_name},{number:2,name:item.baby2_full_name}].forEach(child=>{
+    const name=String(child.name||"").trim();
+    if(name&&!list.some(x=>x.number===child.number))list.push(child);
+   });
+   if(list.length)childNamesByPatient.set(item.patient_user_id,list);
+  });
+ }
+ directory.filter(p=>confirmedMap.has(p.user_id))
+  .sort((a,b)=>String(map.get(b.user_id).birth_date||"").localeCompare(String(map.get(a.user_id).birth_date||""))||String(a.display_name||a.username||"").localeCompare(String(b.display_name||b.username||""),"vi"))
+  .forEach(p=>{
+   const pp=confirmedMap.get(p.user_id),childNames=(childNamesByPatient.get(p.user_id)||[]).sort((a,b)=>a.number-b.number);
+   const tr=document.createElement("tr");tr.className="postpartumPatientRow";tr.dataset.patientId=p.user_id;
+   tr.dataset.search=normalizeBirthSearch([p.display_name,p.username,p.phone,...childNames.map(x=>x.name)].filter(Boolean).join(" "));
+   const nameTd=document.createElement("td"),detailBtn=document.createElement("button");
+   detailBtn.type="button";detailBtn.className="patient-detail-trigger";detailBtn.textContent=(p.display_name||p.username)+"  ▾";detailBtn.setAttribute("aria-expanded","false");nameTd.append(detailBtn);tr.append(nameTd);
+   const childrenTd=document.createElement("td");
+   if(childNames.length){
+    const list=document.createElement("div");list.className="adminChildNameList";
+    childNames.forEach(child=>{const item=document.createElement("div");item.className="adminChildNameItem";item.textContent=(child.number===1?"Bé 1: ":child.number===2?"Bé 2: ":"Bé "+child.number+": ")+child.name;list.append(item);});
+    childrenTd.append(list);
+   }else{childrenTd.textContent="Chưa cập nhật tên bé";childrenTd.className="muted";}
+   tr.append(childrenTd);
+   const birthTd=document.createElement("td");birthTd.textContent=vi(pp.birth_date);tr.append(birthTd);
+   const td=document.createElement("td"),btn=document.createElement("button");btn.className="btn secondary";btn.textContent="Hủy xác nhận";
+   btn.title="Đưa hồ sơ về trạng thái chờ xác nhận; không xóa ngày sinh hay dữ liệu theo dõi";
+   btn.addEventListener("click",async e=>{
+    e.stopPropagation();if(!confirm("Hủy xác nhận sinh cho "+(p.display_name||p.username)+"? Hồ sơ sẽ rời danh sách theo dõi sau sinh và có thể được xác nhận lại. Dữ liệu ngày sinh, cân nặng và lịch sử vẫn được giữ nguyên."))return;
+    btn.disabled=true;btn.textContent="Đang cập nhật…";
+    const {error}=await db.from("patient_postpartum_profiles").update({status:"patient_reported",confirmed_by:null,confirmed_at:null,updated_at:new Date().toISOString()}).eq("patient_user_id",p.user_id).eq("status","confirmed");
+    if(error){btn.disabled=false;btn.textContent="Hủy xác nhận";msg("adminListStatus","Không hủy được xác nhận sinh: "+(error.message||"lỗi cập nhật"));return;}
+    const followupResult=await db.from("patient_due_date_followups").upsert({patient_user_id:p.user_id,birth_status:"pending",actual_birth_date:null,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"patient_user_id"});
+    if(followupResult.error){
+     const rollback=await db.from("patient_postpartum_profiles").update({status:"confirmed",confirmed_by:user.id,confirmed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("patient_user_id",p.user_id);
+     if(rollback.error)console.error("Không khôi phục được trạng thái xác nhận sau khi hoàn tác follow-up:",rollback.error);
+     btn.disabled=false;btn.textContent="Hủy xác nhận";msg("adminListStatus","Chưa thể chuyển hồ sơ về thai kỳ: "+followupResult.error.message+". Hệ thống đã thử khôi phục trạng thái xác nhận.");return;
+    }
+    msg("adminListStatus","Đã hủy xác nhận sinh. Hồ sơ trở về trạng thái chờ xác nhận và được đưa lại danh sách thai kỳ; ngày sinh và lịch sử vẫn được lưu trong hồ sơ.");await loadDirectory();
+   });
+   td.append(btn);tr.append(td);body.append(tr);
+   detailBtn.addEventListener("click",async()=>{
+    const existing=body.querySelector('[data-detail-for="'+p.user_id+'"]');
+    if(existing){existing.remove();detailBtn.setAttribute("aria-expanded","false");detailBtn.textContent=(p.display_name||p.username)+"  ▾";return;}
+    body.querySelectorAll(".patient-detail-row").forEach(x=>x.remove());
+    body.querySelectorAll(".patient-detail-trigger").forEach(x=>{x.setAttribute("aria-expanded","false");x.textContent=x.textContent.replace("  ▴","  ▾");});
+    const detailTr=document.createElement("tr");detailTr.className="patient-detail-row";detailTr.dataset.detailFor=p.user_id;
+    const detailTd=document.createElement("td");detailTd.colSpan=4;detailTd.innerHTML='<div class="patient-detail-panel"><p class="muted">Đang tải hồ sơ bé và lịch sử theo dõi…</p></div>';
+    detailTr.append(detailTd);tr.after(detailTr);detailBtn.setAttribute("aria-expanded","true");detailBtn.textContent=(p.display_name||p.username)+"  ▴";
+    await loadPatientDetail(p,pp,detailTd.firstElementChild);
+   });
+  });
+ filterPostpartumPatients();renderMilestones(map);msg("adminListStatus","Đã tải "+confirmedRows.length+" bệnh nhân sau sinh.");await loadAdminMotherSymptoms();
+}
 async function loadPatientDetail(person,birthProfile,box){
  const [pr,mr,sr]=await Promise.all([
   db.from("profiles").select("username,display_name,date_of_birth,phone,address,para,blood_group,medical_history").eq("user_id",person.user_id).maybeSingle(),
