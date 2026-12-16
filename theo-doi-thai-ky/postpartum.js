@@ -398,14 +398,15 @@ async function loadDirectory(){
  filterPostpartumPatients();renderMilestones(map);msg("adminListStatus","Đã tải "+confirmedRows.length+" bệnh nhân sau sinh.");await loadAdminMotherSymptoms();
 }
 async function loadPatientDetail(person,birthProfile,box){
- const [pr,mr,sr]=await Promise.all([
+ const [pr,mr,sr,nr]=await Promise.all([
   db.from("profiles").select("username,display_name,date_of_birth,phone,address,para,blood_group,medical_history").eq("user_id",person.user_id).maybeSingle(),
   db.from("patient_postpartum_measurements").select("id,measured_on,weight_kg,length_cm").eq("patient_user_id",person.user_id).order("measured_on",{ascending:false}),
-  db.from("patient_postpartum_maternal_symptoms").select("id,symptoms,created_at").eq("patient_user_id",person.user_id).order("created_at",{ascending:false})
+  db.from("patient_postpartum_maternal_symptoms").select("id,symptoms,created_at").eq("patient_user_id",person.user_id).order("created_at",{ascending:false}),
+  db.from("patient_postpartum_baby_names").select("baby1_full_name,baby2_full_name").eq("patient_user_id",person.user_id).maybeSingle()
  ]);
  if(!box.isConnected)return;
  if(pr.error||mr.error||sr.error){box.textContent="Không tải được toàn bộ dữ liệu chi tiết. Vui lòng thử lại.";return;}
- const patient=pr.data||person,measurements=mr.data||[],symptoms=sr.data||[];
+ const patient=pr.data||person,measurements=mr.data||[],symptoms=sr.data||[],babyNames=nr.error?null:nr.data;
  box.replaceChildren();
  const motherTitle=document.createElement("h3");motherTitle.textContent="Thông tin cơ bản của mẹ";box.append(motherTitle);
  const motherSummary=document.createElement("div");motherSummary.className="patient-detail-summary";
@@ -420,6 +421,23 @@ async function loadPatientDetail(person,birthProfile,box){
   ["Tiền sử bệnh",patient.medical_history||"Chưa cập nhật"]
  ];
  motherFields.forEach(([label,value])=>{const item=document.createElement("div");item.className="patient-detail-field";const l=document.createElement("small");l.textContent=label;const v=document.createElement("strong");v.textContent=String(value);item.append(l,v);motherSummary.append(item);});box.append(motherSummary);
+ const babyTitle=document.createElement("h3");babyTitle.textContent="Họ và tên các bé";box.append(babyTitle);
+ const babySummary=document.createElement("div");babySummary.className="patient-detail-summary";
+ const names=[babyNames?.baby1_full_name,babyNames?.baby2_full_name].map(x=>String(x||"").trim()).filter(Boolean);
+ if(names.length){
+  names.forEach((name,index)=>{
+   const item=document.createElement("div");item.className="patient-detail-field";
+   const label=document.createElement("small");label.textContent=names.length===1?"Họ và tên bé":"Họ và tên bé thứ "+(index+1);
+   const value=document.createElement("strong");value.textContent=name;
+   item.append(label,value);babySummary.append(item);
+  });
+ }else{
+  const item=document.createElement("div");item.className="patient-detail-field";
+  const label=document.createElement("small");label.textContent="Họ và tên bé";
+  const value=document.createElement("strong");value.textContent=nr.error?"Chưa tải được tên bé":"Chưa cập nhật";
+  item.append(label,value);babySummary.append(item);
+ }
+ box.append(babySummary);
  const title=document.createElement("h3");title.textContent="Thông tin sinh của bé";box.append(title);
  const summary=document.createElement("div");summary.className="patient-detail-summary";
  const fields=[
