@@ -116,10 +116,12 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView.patient-knowledge-mode> :not(#patientKnowledgePanel):not(#patientBottomNav):not(#patientClinicFooter){display:none!important}
 #patientKnowledgePanel{padding:16px 14px 110px;min-height:calc(100vh - 160px);background:#fff}
 #patientKnowledgePanel[hidden]{display:none!important}
-#patientView.patient-embedded-site-mode> :not(#patientKnowledgePanel):not(#patientBottomNav):not(#patientClinicFooter){display:none!important}
+#patientView.patient-embedded-site-mode> :not(#patientKnowledgePanel):not(#patientBottomDock){display:none!important}
 #patientView.patient-embedded-site-mode #patientKnowledgePanel{display:block!important;box-sizing:border-box;padding:0!important;margin:0!important;min-height:calc(100dvh - 92px - env(safe-area-inset-bottom));height:calc(100dvh - 92px - env(safe-area-inset-bottom));overflow:hidden;background:#fff}
 #patientView.patient-embedded-site-mode #patientKnowledgePanel iframe{display:block;width:100%;height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important;min-height:calc(100dvh - 92px - env(safe-area-inset-bottom));border:0;background:#fff;overflow:auto}
-#patientView.patient-embedded-site-mode #patientBottomNav{display:grid!important;z-index:1000;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:3px max(8px,env(safe-area-inset-left)) calc(3px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))}
+#patientView.patient-embedded-site-mode #patientBottomDock{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:10001!important;flex-direction:column!important}
+#patientView.patient-embedded-site-mode #patientBottomDock>#patientClinicFooter{display:flex!important;position:relative!important;inset:auto!important}
+#patientView.patient-embedded-site-mode #patientBottomDock>#patientBottomNav{display:grid!important;position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:1!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:3px max(8px,env(safe-area-inset-left)) calc(3px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))}
 #patientView.patient-embedded-site-mode #patientBottomNav button{min-height:48px;padding:3px 1px;gap:1px;border-radius:12px}
 #patientView.patient-embedded-site-mode #patientBottomNav button>span{font-size:19px;line-height:1.1}
 #patientView.patient-embedded-site-mode #patientBottomNav button>small{font-size:9px;line-height:1.2;letter-spacing:-.25px}
@@ -254,13 +256,13 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 /* Nội dung web/cửa hàng dừng đúng phía trên thanh điều hướng 5 mục cố định. */
 #patientView.patient-embedded-site-mode{padding-bottom:0!important}
 #patientView.patient-embedded-site-mode #patientKnowledgePanel{
-  min-height:calc(100dvh - 74px - env(safe-area-inset-bottom))!important;
-  height:calc(100dvh - 74px - env(safe-area-inset-bottom))!important;
+  min-height:calc(100dvh - 158px - env(safe-area-inset-bottom))!important;
+  height:calc(100dvh - 158px - env(safe-area-inset-bottom))!important;
   overflow:hidden!important;
 }
 #patientView.patient-embedded-site-mode #patientKnowledgePanel iframe{
-  height:calc(100dvh - 74px - env(safe-area-inset-bottom))!important;
-  min-height:calc(100dvh - 74px - env(safe-area-inset-bottom))!important;
+  height:calc(100dvh - 158px - env(safe-area-inset-bottom))!important;
+  min-height:calc(100dvh - 158px - env(safe-area-inset-bottom))!important;
 }
 #patientView.patient-embedded-site-mode #patientBottomNav{
   position:fixed!important;left:0!important;right:0!important;bottom:0!important;
