@@ -132,7 +132,7 @@ body.patient-app-mode #patientView>:not(#patientAppFrame){display:none!important
 #patientView.patient-digital-mode:not(.perp-calendar-open) #perpToolPanel{display:none!important}
 </style>
 <style id="patient-digital-style">
-#patientView.patient-digital-mode> :not(#patientDigitalPanel):not(#patientBottomNav):not(#patientClinicFooter){display:none!important}
+#patientView.patient-digital-mode> :not(#patientDigitalPanel):not(#patientBottomDock){display:none!important}
 #patientDigitalPanel{padding:18px 16px 110px;background:#fffdfd;min-height:calc(100vh - 82px);box-sizing:border-box}
 #patientDigitalPanel[hidden]{display:none!important}
 #patientDigitalPanel .digitalHeader{display:flex;align-items:center;gap:10px;position:relative;margin:0 0 22px;min-height:84px}
@@ -372,7 +372,7 @@ body:has(#patientView.patient-personal-mode)>footer small{
 }
 </style>
 <style id="patient-game-page-style">
-#patientView.patient-game-mode> :not(#patientGamePanel):not(#patientBottomNav):not(#patientClinicFooter){display:none!important}
+#patientView.patient-game-mode> :not(#patientGamePanel):not(#patientBottomDock){display:none!important}
 #patientView.patient-game-mode #patientGamePanel{display:block!important}
 #patientGamePanel{box-sizing:border-box;min-height:calc(100dvh - 92px - env(safe-area-inset-bottom));padding:16px 14px calc(108px + env(safe-area-inset-bottom));background:#fffafb;color:#342832}
 #patientGamePanel[hidden]{display:none!important}
@@ -420,7 +420,7 @@ body:has(#patientView.patient-personal-mode)>footer small{
 <style id="patient-exclusive-tab-content-fix">
 /* Chỉ cô lập nội dung Game; các tab khác giữ nguyên giao diện và hành vi cũ. */
 #patientGamePanel{display:none!important}
-#patientView.patient-game-mode> *{display:none!important}
+#patientView.patient-game-mode> :not(#patientGamePanel):not(#patientBottomDock){display:none!important}
 #patientView.patient-game-mode> #patientGamePanel{display:block!important}
 #patientView.patient-game-mode> #patientClinicFooter{display:block!important}
 #patientView.patient-game-mode> #patientBottomNav{display:grid!important}
