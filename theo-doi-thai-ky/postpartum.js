@@ -81,18 +81,24 @@ function renderBabyProfiles(){
   if(entry)entry.hidden=Boolean(baby?.full_name);
   if(!baby?.full_name)return;
   const card=document.createElement("div");card.className="baby-profile-card"+(baby.id===activeBabyId?" active":"");
+  const head=document.createElement("div");head.className="baby-profile-head";
   const open=document.createElement("button");open.type="button";open.className="baby-profile-open";open.setAttribute("aria-pressed",String(baby.id===activeBabyId));
   const icon=document.createElement("span");icon.className="baby-profile-icon";icon.textContent="👶";
   const info=document.createElement("span");info.className="baby-profile-info";
   const name=document.createElement("strong");name.textContent=baby.full_name;
   const sub=document.createElement("small");sub.textContent="Bé thứ "+number+" · Chạm để mở hồ sơ";
   info.append(name,sub);const arrow=document.createElement("span");arrow.className="baby-profile-arrow";arrow.textContent="›";
-  open.append(icon,info,arrow);open.addEventListener("click",()=>selectBaby(baby.id));card.append(open);
+  open.append(icon,info,arrow);open.addEventListener("click",()=>selectBaby(baby.id));head.append(open);
   const edit=document.createElement("button");edit.type="button";edit.className="baby-profile-edit";edit.textContent="Sửa tên";
   edit.addEventListener("click",()=>{const target=$("baby"+number+"NameEntry"),input=$("baby"+number+"FullName");target.hidden=false;input.value=baby.full_name;input.focus();input.select();});
-  card.append(edit);box.append(card);
+  head.append(edit);card.append(head);box.append(card);
  });
- const clinical=$("babyClinicalContent");if(clinical)clinical.hidden=!activeBabyId;
+ const clinical=$("babyClinicalContent");
+ if(clinical){
+  const selectedCard=box.querySelector(".baby-profile-card.active");
+  if(selectedCard)selectedCard.append(clinical);
+  clinical.hidden=!selectedCard;
+ }
 }
 async function selectBaby(id){
  const baby=babies.find(x=>x.id===id);if(!baby)return;activeBabyId=baby.id;activeBabyNumber=Number(baby.baby_number);postpartum=baby;
