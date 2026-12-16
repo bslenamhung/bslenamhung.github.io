@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Theo dõi sau sinh | BS Hùng</title><link rel="icon" href="clinic-logo-bs-hung.jpg"><link rel="stylesheet" href="postpartum.css?v=20261210-contraception-modal-v1"><style>[hidden]{display:none!important}nav.tabs>.shopTab{text-decoration:none;display:block!important;box-sizing:border-box}</style><style>
+<title>Theo dõi sau sinh | BS Hùng</title><link rel="icon" href="clinic-logo-bs-hung.jpg"><link rel="stylesheet" href="postpartum.css?v=20261216-baby-profiles-v2"><style>[hidden]{display:none!important}nav.tabs>.shopTab{text-decoration:none;display:block!important;box-sizing:border-box}</style><style>
 .postpartumAreaSwitch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
 .postpartumAreaSwitch .patientAreaSwitchLink{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:13px 10px;font-weight:800;border:1px solid #eadfe5;color:#7b3e58;background:#fff}
 .postpartumAreaSwitch .patientAreaSwitchLink.active{background:#b34e79;color:#fff;border-color:#b34e79}
@@ -50,7 +50,8 @@ html.postpartum-embedded body{overflow:hidden!important}</style><script>if(new U
 </div>
 </section>
 <section id="vaccineArea" class="panel" hidden>
-<h2>Lịch tiêm chủng của bé</h2><p class="muted">Bạn có thể tự ghi lại mũi tiêm đã thực hiện hoặc lịch hẹn sắp tới. Thông tin do gia đình nhập sẽ được đánh dấu là tự khai; hãy đối chiếu sổ tiêm chủng và hướng dẫn của cơ sở tiêm chủng.</p>
+<h2>Lịch tiêm chủng của bé</h2>
+<p id="vaccineActiveBabyLabel" class="muted" aria-live="polite"></p><p class="muted">Bạn có thể tự ghi lại mũi tiêm đã thực hiện hoặc lịch hẹn sắp tới. Thông tin do gia đình nhập sẽ được đánh dấu là tự khai; hãy đối chiếu sổ tiêm chủng và hướng dẫn của cơ sở tiêm chủng.</p>
 <div class="vaccineSummary" aria-live="polite"><button type="button" class="vaccineSummaryCard" data-vaccine-summary="vaccineHistoryPanel" aria-label="Xem danh sách các mũi đã tiêm"><strong id="vaccineDoneCount">0</strong><span>Đã tiêm</span><small>Chạm để xem danh sách</small></button><button type="button" class="vaccineSummaryCard" data-vaccine-summary="vaccineSchedulePanel" aria-label="Xem danh sách mũi tiêm sắp đến"><strong id="vaccineUpcomingCount">0</strong><span>Sắp đến</span><small>Chạm để xem danh sách</small></button><button type="button" class="vaccineSummaryCard" data-vaccine-summary="vaccineReminderPanel" aria-label="Xem danh sách mũi tiêm quá lịch"><strong id="vaccinePastCount">0</strong><span>Quá lịch</span><small>Chạm để xem danh sách</small></button></div>
 <nav class="vaccineTabs" aria-label="Chức năng tiêm chủng"><button type="button" class="vaccineTab active" data-vaccine-tab="vaccineSchedulePanel">Lịch tiêm</button><button type="button" class="vaccineTab" data-vaccine-tab="vaccineHistoryPanel">Lịch sử tiêm chủng</button><button type="button" class="vaccineTab" data-vaccine-tab="vaccineReminderPanel">Nhắc lịch</button></nav>
 <section id="vaccineSchedulePanel" class="vaccineSubPanel">
@@ -113,5 +114,5 @@ html.postpartum-embedded body{overflow:hidden!important}</style><script>if(new U
  setTimeout(function(){if(!finished&&status&&status.textContent.indexOf("Đang kiểm tra đăng nhập")!==-1){status.textContent="Trang chưa khởi chạy được thành phần đăng nhập. Hãy tải lại một lần; nếu vẫn vậy, lỗi nằm ở việc tải/chạy JavaScript chứ không phải hồ sơ bệnh nhân.";status.setAttribute("data-diagnostic","module-start-timeout");}},12000);
 })();
 </script>
-<script type="module" src="postpartum.js?v=20261216-individual-baby-save-v1"></script><script src="./pwa.js?v=20261207-pwa-v7"></script>
+<script type="module" src="postpartum.js?v=20261216-baby-profiles-v2"></script><script src="./pwa.js?v=20261207-pwa-v7"></script>
 </body></html>
