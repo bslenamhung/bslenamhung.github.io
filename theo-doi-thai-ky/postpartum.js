@@ -63,7 +63,14 @@ if(user.app_metadata?.role==="admin"){$("adminArea").hidden=false;$("sessionStat
 function renderBirthInfoMode(){const hasInfo=!!postpartum;$("birthSummary").hidden=!hasInfo;$("birthForm").hidden=hasInfo&&!birthFormEditing;$("birthSummaryText").textContent=hasInfo?(postpartum.status==="confirmed"?"Thông tin em bé đã được bác sĩ xác nhận.":"Thông tin em bé đã được lưu và đang chờ bác sĩ xác nhận."):"";if(hasInfo&&!birthFormEditing){$("birthStatus").hidden=true;}else{$("birthStatus").hidden=false;}}
 let birthFormEditing=false;
 $("editBirthInfo")?.addEventListener("click",()=>{birthFormEditing=true;renderBirthInfoMode();$("birthForm").scrollIntoView({behavior:"smooth",block:"start"});});
-$("deleteBirthInfo")?.addEventListener("click",async()=>{if(!postpartum||!confirm("Bạn có chắc muốn xóa thông tin sinh đã lưu? Lịch sử cân đo và lịch tiêm chủng sẽ không bị xóa."))return;const {error}=await db.from("patient_postpartum_profiles").delete().eq("patient_user_id",user.id);if(error){msg("birthStatus","Không xóa được thông tin sinh: "+error.message);return;}postpartum=null;birthFormEditing=false;$("birthForm").reset();$("birthSummary").hidden=true;$("birthForm").hidden=false;$("birthStatus").hidden=false;msg("birthStatus","Đã xóa thông tin sinh. Bạn có thể nhập lại khi cần.");await loadMeasurements();});
+$("deleteBirthInfo")?.addEventListener("click",async()=>{
+ const baby=activeBaby();if(!baby||!confirm("Bạn có chắc muốn xóa thông tin sinh của "+(baby.full_name||"bé này")+"? Lịch sử cân đo và lịch tiêm chủng sẽ không bị xóa."))return;
+ const {error}=await db.from("patient_postpartum_babies").update({birth_date:null,sex:null,birth_weight_g:null,birth_length_cm:null,status:"patient_reported",source:"patient",confirmed_by:null,confirmed_at:null,updated_at:new Date().toISOString()}).eq("id",baby.id).eq("patient_user_id",user.id);
+ if(error){msg("birthStatus","Không xóa được thông tin sinh: "+error.message);return;}
+ if(Number(baby.baby_number)===1){const legacy=await db.from("patient_postpartum_profiles").delete().eq("patient_user_id",user.id);if(legacy.error)console.warn("[Theo dõi sau sinh] Không đồng bộ được thao tác xóa hồ sơ cũ:",legacy.error.message);}
+ msg("birthStatus","Đã xóa thông tin sinh. Lịch sử cân đo và lịch tiêm chủng vẫn được giữ lại.");
+ await loadBabyProfiles();
+});
 let savedBabyNames={baby1_full_name:"",baby2_full_name:""};
 let babies=[],activeBabyId=null,activeBabyNumber=1,savingBabyName=false;
 function activeBaby(){return babies.find(b=>b.id===activeBabyId)||null;}
