@@ -267,3 +267,14 @@ a.contraceptionScheduleItem:focus-visible .pregnancyReadMore{
 .baby-name-hint{font-size:12px;font-weight:400;color:var(--muted)}
 .babyNameSaveStatus{display:block;margin-top:5px}
 @media(min-width:640px){.baby-profile-cards{grid-template-columns:1fr 1fr}}
+
+/* Strongly scoped mobile baby-profile presentation */
+#patientArea .baby-profile-cards{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important}
+#patientArea .baby-profile-card{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;overflow:hidden!important}
+#patientArea .baby-profile-head{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important}
+#patientArea .baby-profile-open{display:flex!important;align-items:center!important;gap:12px!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;white-space:normal!important}
+#patientArea .baby-profile-info{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;min-width:0!important}
+#patientArea .baby-profile-info strong{display:block!important;font-size:17px!important;line-height:1.35!important}
+#patientArea .baby-profile-info small{display:block!important;font-size:12px!important;line-height:1.4!important}
+#patientArea .baby-profile-edit{flex:0 0 auto!important;white-space:nowrap!important}
+#patientArea .baby-profile-card #babyClinicalContent{display:block;width:100%;min-width:0;box-sizing:border-box}
