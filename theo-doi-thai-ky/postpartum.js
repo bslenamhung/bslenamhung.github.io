@@ -75,6 +75,7 @@ let savedBabyNames={baby1_full_name:"",baby2_full_name:""};
 let babies=[],activeBabyId=null,activeBabyNumber=1,savingBabyName=false;
 function activeBaby(){return babies.find(b=>b.id===activeBabyId)||null;}
 function renderBabyProfiles(){
+ const clinical=$("babyClinicalContent");
  const box=$("babyProfileCards");if(!box)return;box.replaceChildren();
  [1,2].forEach(number=>{
   const baby=babies.find(b=>Number(b.baby_number)===number),entry=$("baby"+number+"NameEntry");
@@ -93,7 +94,6 @@ function renderBabyProfiles(){
   edit.addEventListener("click",()=>{const target=$("baby"+number+"NameEntry"),input=$("baby"+number+"FullName");target.hidden=false;input.value=baby.full_name;input.focus();input.select();});
   head.append(edit);card.append(head);box.append(card);
  });
- const clinical=$("babyClinicalContent");
  if(clinical){
   const selectedCard=box.querySelector(".baby-profile-card.active");
   if(selectedCard)selectedCard.append(clinical);
