@@ -246,7 +246,12 @@ a.contraceptionScheduleItem:focus-visible .pregnancyReadMore{
 /* Per-child postpartum profile selector */
 .baby-names-only{display:grid;gap:12px;margin:0 0 22px}
 .baby-profile-cards{display:grid;grid-template-columns:1fr;gap:10px}
-.baby-profile-card{display:flex;align-items:stretch;gap:8px;padding:8px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.baby-profile-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:10px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.baby-profile-head{display:flex;align-items:center;gap:8px;min-width:0}
+.baby-profile-card #babyClinicalContent{width:100%;min-width:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+.baby-profile-card #babyClinicalContent>.panel.inset{margin-left:0;margin-right:0}
+.baby-profile-card #babyClinicalContent .chart{max-width:100%;overflow:hidden}
+.baby-profile-card #babyClinicalContent canvas{max-width:100%;height:auto}
 .baby-profile-card.active{border:2px solid var(--p);background:#fff8fb;box-shadow:0 3px 12px rgba(184,78,121,.08)}
 .baby-profile-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:transparent;color:var(--ink);text-align:left;padding:7px;cursor:pointer}
 .baby-profile-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;background:var(--pale);font-size:23px}
