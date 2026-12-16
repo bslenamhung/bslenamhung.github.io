@@ -78,27 +78,43 @@ function renderBabyProfiles(){
  const clinical=$("babyClinicalContent");
  const box=$("babyProfileCards");if(!box)return;box.replaceChildren();
  [1,2].forEach(number=>{
-  const baby=babies.find(b=>Number(b.baby_number)===number),entry=$("baby"+number+"NameEntry");
+  const baby=babies.find(x=>Number(x.baby_number)===number),entry=$("baby"+number+"NameEntry");
   if(entry)entry.hidden=Boolean(baby?.full_name);
   if(!baby?.full_name)return;
-  const card=document.createElement("div");card.className="baby-profile-card"+(baby.id===activeBabyId?" active":"");
+  const active=baby.id===activeBabyId;
+  const card=document.createElement("article");
+  card.className="baby-profile-card"+(active?" active":"");
+  Object.assign(card.style,{display:"flex",flexDirection:"column",alignItems:"stretch",gap:"12px",width:"100%",minWidth:"0",padding:"14px",margin:"0 0 12px",border:active?"2px solid #b84e79":"1px solid #eadfe5",borderRadius:"18px",background:active?"#fff6fa":"#fff",boxShadow:active?"0 4px 14px rgba(184,78,121,.12)":"0 2px 8px rgba(48,38,48,.04)",boxSizing:"border-box"});
   const head=document.createElement("div");head.className="baby-profile-head";
-  const open=document.createElement("button");open.type="button";open.className="baby-profile-open";open.setAttribute("aria-pressed",String(baby.id===activeBabyId));
+  Object.assign(head.style,{display:"flex",alignItems:"center",gap:"10px",width:"100%",minWidth:"0"});
+  const open=document.createElement("button");open.type="button";open.className="baby-profile-open";
+  open.setAttribute("aria-pressed",String(active));open.setAttribute("aria-expanded",String(active));open.setAttribute("aria-controls","babyClinicalContent");
+  Object.assign(open.style,{display:"flex",alignItems:"center",gap:"12px",flex:"1 1 auto",minWidth:"0",width:"100%",padding:"6px",margin:"0",border:"0",borderRadius:"12px",background:"transparent",color:"#302630",textAlign:"left",font:"inherit",cursor:"pointer",boxShadow:"none"});
   const icon=document.createElement("span");icon.className="baby-profile-icon";icon.textContent="👶";
+  Object.assign(icon.style,{display:"grid",placeItems:"center",width:"48px",height:"48px",minWidth:"48px",borderRadius:"14px",background:"#f9eaf1",fontSize:"25px",flex:"0 0 48px"});
   const info=document.createElement("span");info.className="baby-profile-info";
+  Object.assign(info.style,{display:"flex",flexDirection:"column",alignItems:"flex-start",gap:"3px",minWidth:"0",flex:"1 1 auto",lineHeight:"1.35"});
   const name=document.createElement("strong");name.textContent=baby.full_name;
-  const sub=document.createElement("small");sub.textContent="Bé thứ "+number+" · Chạm để mở hồ sơ";
+  Object.assign(name.style,{display:"block",fontSize:"17px",fontWeight:"800",lineHeight:"1.35",overflowWrap:"anywhere",color:"#302630"});
+  const sub=document.createElement("small");sub.textContent="Bé thứ "+number+" · Chạm để xem hồ sơ";
+  Object.assign(sub.style,{display:"block",fontSize:"12px",fontWeight:"500",lineHeight:"1.4",color:"#756a75"});
   info.append(name,sub);const arrow=document.createElement("span");arrow.className="baby-profile-arrow";arrow.textContent="›";
-  open.append(icon,info,arrow);open.setAttribute("aria-expanded",String(baby.id===activeBabyId));open.setAttribute("aria-controls","babyClinicalContent");head.append(open);
+  Object.assign(arrow.style,{fontSize:"28px",lineHeight:"1",color:"#b84e79",padding:"0 5px",flex:"0 0 auto"});
+  open.append(icon,info,arrow);head.append(open);
   const edit=document.createElement("button");edit.type="button";edit.className="baby-profile-edit";edit.textContent="Sửa tên";
+  Object.assign(edit.style,{flex:"0 0 auto",alignSelf:"center",border:"0",borderRadius:"10px",background:"#f9eaf1",color:"#843651",fontSize:"13px",fontWeight:"700",padding:"9px 11px",cursor:"pointer"});
   edit.addEventListener("click",e=>{e.stopPropagation();const target=$("baby"+number+"NameEntry"),input=$("baby"+number+"FullName");target.hidden=false;input.value=baby.full_name;input.focus();input.select();});
   head.append(edit);card.append(head);
+  open.addEventListener("click",()=>{if(activeBabyId!==baby.id)selectBaby(baby.id);});
   card.addEventListener("click",e=>{if(e.target.closest(".baby-profile-edit")||e.target.closest("#babyClinicalContent"))return;if(activeBabyId!==baby.id)selectBaby(baby.id);});
   box.append(card);
  });
  if(clinical){
   const selectedCard=box.querySelector(".baby-profile-card.active");
-  if(selectedCard)selectedCard.append(clinical);
+  if(selectedCard){
+   selectedCard.append(clinical);
+   Object.assign(clinical.style,{display:"block",width:"100%",minWidth:"0",margin:"4px 0 0",padding:"14px 0 0",borderTop:"1px solid #eadfe5",boxSizing:"border-box"});
+  }
   clinical.hidden=!selectedCard;
  }
 }
