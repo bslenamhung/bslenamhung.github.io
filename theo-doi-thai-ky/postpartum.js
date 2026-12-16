@@ -89,10 +89,12 @@ function renderBabyProfiles(){
   const name=document.createElement("strong");name.textContent=baby.full_name;
   const sub=document.createElement("small");sub.textContent="Bé thứ "+number+" · Chạm để mở hồ sơ";
   info.append(name,sub);const arrow=document.createElement("span");arrow.className="baby-profile-arrow";arrow.textContent="›";
-  open.append(icon,info,arrow);open.addEventListener("click",()=>selectBaby(baby.id));head.append(open);
+  open.append(icon,info,arrow);open.setAttribute("aria-expanded",String(baby.id===activeBabyId));open.setAttribute("aria-controls","babyClinicalContent");head.append(open);
   const edit=document.createElement("button");edit.type="button";edit.className="baby-profile-edit";edit.textContent="Sửa tên";
-  edit.addEventListener("click",()=>{const target=$("baby"+number+"NameEntry"),input=$("baby"+number+"FullName");target.hidden=false;input.value=baby.full_name;input.focus();input.select();});
-  head.append(edit);card.append(head);box.append(card);
+  edit.addEventListener("click",e=>{e.stopPropagation();const target=$("baby"+number+"NameEntry"),input=$("baby"+number+"FullName");target.hidden=false;input.value=baby.full_name;input.focus();input.select();});
+  head.append(edit);card.append(head);
+  card.addEventListener("click",e=>{if(e.target.closest(".baby-profile-edit")||e.target.closest("#babyClinicalContent"))return;if(activeBabyId!==baby.id)selectBaby(baby.id);});
+  box.append(card);
  });
  if(clinical){
   const selectedCard=box.querySelector(".baby-profile-card.active");
