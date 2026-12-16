@@ -456,6 +456,36 @@ body:has(#patientView.patient-game-mode)>footer{display:none!important}
 }
 #patientView.patient-game-mode>#patientClinicFooter{display:block!important}
 </style>
+<style id="patient-digital-footer-final-layout">
+/* Nho y lý số: trang cuộn theo nội dung; chữ ký phòng khám nối ngay sau các thẻ, nav ghim dưới màn hình. */
+body:has(#patientView.patient-digital-mode){
+ overflow-x:hidden!important;overflow-y:auto!important;
+ height:auto!important;min-height:100%!important;
+}
+body:has(#patientView.patient-digital-mode) #patientView{
+ position:relative!important;inset:auto!important;
+ width:100%!important;height:auto!important;min-height:100dvh!important;
+ max-width:none!important;margin:0!important;
+ overflow:visible!important;
+ padding:0 0 calc(86px + env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;
+}
+#patientView.patient-digital-mode #patientDigitalPanel{
+ display:block!important;position:relative!important;
+ width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:visible!important;
+ padding-bottom:20px!important;box-sizing:border-box!important;
+}
+#patientView.patient-digital-mode>#patientClinicFooter{
+ display:block!important;position:relative!important;
+ top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ width:100%!important;margin:0!important;
+}
+#patientView.patient-digital-mode>#patientBottomNav{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+ z-index:1000!important;display:grid!important;
+}
+</style>
 </head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
