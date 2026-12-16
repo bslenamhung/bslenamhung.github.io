@@ -107,8 +107,12 @@ async function loadBabyProfiles(){
  if(error){msg("birthStatus","Không tải được danh sách hồ sơ bé. Vui lòng tải lại trang.");console.error("[Theo dõi sau sinh] Tải hồ sơ bé:",error.message);return;}
  babies=data||[];
  const legacy=await db.from("patient_postpartum_baby_names").select("baby1_full_name,baby2_full_name").eq("patient_user_id",user.id).maybeSingle();
- if(!legacy.error&&legacy.data)savedBabyNames={baby1_full_name:legacy.data.baby1_full_name||"",baby2_full_name:legacy.data.baby2_full_name||""};
- [1,2].forEach(number=>{const baby=babies.find(x=>Number(x.baby_number)===number);const input=$("baby"+number+"FullName");if(input)input.value=baby?.full_name||savedBabyNames["baby"+number+"_full_name"]||"";});
+ const legacyNames=!legacy.error&&legacy.data?legacy.data:{};
+ savedBabyNames={
+  baby1_full_name:babies.find(x=>Number(x.baby_number)===1)?.full_name||legacyNames.baby1_full_name||"",
+  baby2_full_name:babies.find(x=>Number(x.baby_number)===2)?.full_name||legacyNames.baby2_full_name||""
+ };
+ [1,2].forEach(number=>{const input=$("baby"+number+"FullName");if(input)input.value=savedBabyNames["baby"+number+"_full_name"]||"";});
  const firstNamed=babies.find(x=>x.full_name)||babies[0];activeBabyId=firstNamed?.id||null;activeBabyNumber=firstNamed?Number(firstNamed.baby_number):1;postpartum=firstNamed||null;
  renderBabyProfiles();
  if(activeBabyId)await selectBaby(activeBabyId);
