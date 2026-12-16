@@ -486,6 +486,62 @@ body:has(#patientView.patient-digital-mode) #patientView{
  z-index:1000!important;display:grid!important;
 }
 </style>
+<style id="patient-bottom-dock-unified">
+/* Gộp khung phòng khám và 5 mục điều hướng thành một dock cố định; giữ nguyên các nút và logic. */
+#patientBottomDock.patientBottomDock{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+ z-index:10001!important;display:flex!important;flex-direction:column!important;
+ width:100%!important;max-width:760px!important;margin:0 auto!important;
+ box-sizing:border-box!important;background:#fff!important;
+ border-top:1px solid #eadfe8!important;
+ box-shadow:0 -5px 18px rgba(75,40,60,.06)!important;
+}
+#patientBottomDock>#patientClinicFooter{
+ display:flex!important;position:relative!important;inset:auto!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;box-sizing:border-box!important;
+ margin:0!important;padding:7px 10px 5px!important;
+ background:#fff!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;text-align:center!important;gap:2px!important;
+}
+#patientBottomDock>#patientClinicFooter strong,
+#patientBottomDock>#patientClinicFooter span,
+#patientBottomDock>#patientClinicFooter small{
+ display:block!important;width:100%!important;margin:0!important;
+ text-align:center!important;box-sizing:border-box!important;
+}
+#patientBottomDock>#patientClinicFooter strong{
+ color:#843b59!important;font-size:clamp(13px,3.5vw,16px)!important;
+ font-weight:800!important;line-height:1.25!important;
+}
+#patientBottomDock>#patientClinicFooter span{
+ color:#786c75!important;font-size:clamp(12px,3.2vw,14px)!important;
+ line-height:1.25!important;
+}
+#patientBottomDock>#patientClinicFooter small{
+ color:#777!important;font-size:10px!important;line-height:1.2!important;
+}
+#patientBottomDock>#patientBottomNav{
+ position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+ z-index:1!important;display:grid!important;flex:none!important;
+ width:100%!important;max-width:none!important;margin:0!important;
+ border-top:1px solid #f0e6ec!important;border-radius:0!important;
+ box-shadow:none!important;transform:none!important;
+}
+#patientView{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
+#patientView.patient-digital-mode{
+ padding-bottom:calc(190px + env(safe-area-inset-bottom))!important;
+}
+#patientView.patient-digital-mode #patientDigitalPanel{
+ padding-bottom:20px!important;
+}
+@media(min-width:760px){
+ #patientBottomDock.patientBottomDock{
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  border-left:1px solid #eadfe8!important;border-right:1px solid #eadfe8!important;
+ }
+}
+</style>
 </head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
@@ -850,6 +906,7 @@ body:has(#patientView.patient-digital-mode) #patientView{
   </div>
  </section>
 </section>
+<div id="patientBottomDock" class="patientBottomDock">
 <footer id="patientClinicFooter" class="patientClinicFooter"><strong>Phòng khám chuyên khoa phụ sản<br>Ths.BSNT Lê Nam Hùng</strong><span>Điều trị bằng tri thức, chăm sóc từ trái tim</span><small>Thông tin hỗ trợ theo dõi, không thay thế đánh giá của bác sĩ.</small></footer>
 <nav id="patientBottomNav" class="patientBottomNav" aria-label="Điều hướng chính">
  <button type="button" class="active" data-target="home"><span>⌂</span><small>Trang chủ</small></button>
@@ -858,7 +915,7 @@ body:has(#patientView.patient-digital-mode) #patientView{
  <button type="button" data-target="digital"><span>🗂️</span><small>Nho y lý số</small></button>
  <button type="button" data-target="profile"><span>👤</span><small>Cá nhân</small></button>
  
-</nav>
+</nav></div>
 </section>
 
 <section id="adminView" hidden>
