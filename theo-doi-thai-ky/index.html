@@ -417,6 +417,42 @@ body:has(#patientView.patient-personal-mode)>footer small{
 #patientView.patient-game-mode #patientBottomNav button[data-target="knowledge"]{background:transparent!important}
 @media(min-width:600px){#patientGamePanel{max-width:760px;margin:0 auto}.patientGameGrid{gap:16px}.patientGameCard{padding:18px}.patientGameArt{height:130px;font-size:78px}.patientGameCard h3{font-size:16px}.patientGameCard p{font-size:14px}}
 </style>
+<style id="patient-exclusive-tab-content-fix">
+/* Mỗi tab bệnh nhân chỉ hiển thị đúng nội dung của tab đang chọn. */
+#patientGamePanel{display:none!important}
+#patientView.patient-game-mode> *{display:none!important}
+#patientView.patient-game-mode> #patientGamePanel{display:block!important}
+#patientView.patient-game-mode> #patientBottomNav{display:grid!important}
+#patientView.patient-game-mode #patientGamePanel[hidden]{display:none!important}
+
+/* Hồ sơ cá nhân: chỉ giữ phần tiêu đề, hồ sơ và nội dung cá nhân. */
+#patientView.patient-personal-mode> *{display:none!important}
+#patientView.patient-personal-mode> .head,
+#patientView.patient-personal-mode> #patientProfileDisclosure,
+#patientView.patient-personal-mode> #patientPersonalExtra,
+#patientView.patient-personal-mode> #patientBottomNav{display:block!important}
+#patientView.patient-personal-mode> #patientBottomNav{display:grid!important}
+
+/* Lịch tuần: chỉ hiển thị đúng khung lịch khám tuần này. */
+#patientView.patient-weekly-mode> *{display:none!important}
+#patientView.patient-weekly-mode> #pregnancyTracking,
+#patientView.patient-weekly-mode> #patientBottomNav{display:block!important}
+#patientView.patient-weekly-mode> #patientBottomNav{display:grid!important}
+#patientView.patient-weekly-mode #pregnancyTracking> *{display:none!important}
+#patientView.patient-weekly-mode #pregnancyTracking> #antenatalScheduleSection{display:block!important}
+#patientView.patient-weekly-mode #antenatalScheduleSection> *{display:none!important}
+#patientView.patient-weekly-mode #antenatalScheduleSection> #weeklyPatientSchedulePanel{display:block!important}
+#patientView.patient-weekly-mode #weeklyPatientSchedulePanel[hidden]{display:none!important}
+
+/* Không để chân trang thương hiệu chen vào các màn hình chức năng. */
+body:has(#patientView.patient-game-mode)>footer,
+body:has(#patientView.patient-personal-mode)>footer,
+body:has(#patientView.patient-digital-mode)>footer,
+body:has(#patientView.patient-knowledge-mode)>footer,
+body:has(#patientView.patient-weekly-mode)>footer,
+body:has(#patientView.patient-embedded-site-mode)>footer,
+body:has(#patientView.patient-ai-mode)>footer{display:none!important}
+</style>
 </head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
@@ -1592,6 +1628,8 @@ document.addEventListener("DOMContentLoaded",function(){
  function openAi(){if(!visible())return;view.classList.add("patient-ai-mode");panel.hidden=false;setActive("assistant");if(frame.getAttribute("src")==="about:blank")frame.src="tro-ly-ai.html?embed=patient&inside=1";}
  function go(target){
   if(!visible())return;
+  const gamePanel=document.getElementById("patientGamePanel");
+  if(gamePanel&&target!=="game")gamePanel.hidden=true;
   view.classList.remove("perp-calendar-open");
   if(target!=="assistant")closeAi();
   setActive(target);
@@ -1621,7 +1659,7 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   if(target==="weeklySchedule"){
    const view=document.getElementById("patientView");
-   if(view)view.classList.remove("patient-game-mode","patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");
+   if(view){view.classList.remove("patient-game-mode","patient-personal-mode","patient-digital-mode","patient-ai-mode","patient-knowledge-mode","patient-weekly-mode","patient-embedded-site-mode");view.classList.add("patient-weekly-mode");}
    ["patientDigitalPanel","patientKnowledgePanel","patientAiPanel"].forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
    const extra=document.getElementById("patientPersonalExtra");if(extra)extra.hidden=true;
    if(typeof window.showPatientArea==="function")window.showPatientArea("pregnancy",false);
