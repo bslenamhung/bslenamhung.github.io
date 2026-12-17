@@ -1752,6 +1752,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   let pushTimer=null, pollTimer=null, pendingRemote=null, busy=false;
   let localDirty=false, conflict=false;
   let localMutationVersion=0;
+  let retryDelayMs=3000, pollingListenersInstalled=false;
   const originalSetItem=Storage.prototype.setItem;
 
   function status(message,kind="normal"){
@@ -1847,6 +1848,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(!client||!user||!ready||busy)return false;
     busy=true;
     const versionAtStart=localMutationVersion;
+    let nextRetryDelay=5000;
     try{
       const snap=makeSnapshot(),now=new Date().toISOString();
       const payload={user_id:user.id,patients:snap.patients,app_state:snap.app_state,updated_at:now};
@@ -1866,24 +1868,29 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       const remoteTs=result.data.updated_at||now;
       if(localMutationVersion===versionAtStart){
         saveMarker(remoteTs);
+        retryDelayMs=3000;
         status("Đã đồng bộ thành công lúc "+new Date().toLocaleTimeString("vi-VN")+". Bệnh nhân: "+snap.patients.length+".","ok");
       }else{
         lastRemoteUpdatedAt=remoteTs;
         originalSetItem.call(localStorage,MARKER_KEY,JSON.stringify({uid:user.id,updated_at:remoteTs}));
         localDirty=true;
         originalSetItem.call(localStorage,DIRTY_KEY,"1");
+        retryDelayMs=3000;
+        nextRetryDelay=500;
         status("Đã gửi một phần thay đổi lên Cloud; có thao tác mới phát sinh trong lúc đồng bộ. Hệ thống đang gửi tiếp để không bỏ sót dữ liệu.","warn");
       }
       return true;
     }catch(err){
       console.error("Clinic cloud sync error",err);
-      status("Chưa đồng bộ được: "+(err.message||String(err))+". Dữ liệu trên thiết bị vẫn được giữ.","error");
+      retryDelayMs=Math.min(Math.max(retryDelayMs*2,5000),60000);
+      nextRetryDelay=retryDelayMs;
+      status("Chưa đồng bộ được: "+(err.message||String(err))+". Dữ liệu trên thiết bị vẫn được giữ; hệ thống sẽ thử lại sau.","error");
       return false;
     }finally{
       busy=false;
       if(ready&&localDirty&&!conflict){
         clearTimeout(pushTimer);
-        pushTimer=setTimeout(()=>pushSnapshot(false),500);
+        pushTimer=setTimeout(()=>pushSnapshot(false),nextRetryDelay);
       }
     }
   }
@@ -1942,8 +1949,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   function startPolling(){
     clearInterval(pollTimer);pollTimer=setInterval(pollOnce,12000);
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollOnce()});
-    window.addEventListener("online",pollOnce);
+    if(!pollingListenersInstalled){
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollOnce()});
+      window.addEventListener("online",()=>{
+        if(localDirty||localStorage.getItem(DIRTY_KEY)==="1")pushSnapshot(false);
+        else pollOnce();
+      });
+      pollingListenersInstalled=true;
+    }
   }
   async function initializeAfterLogin(){
     setLoginUI(true);show("clinicSyncFirstChoice",false);show("clinicSyncConflictChoice",false);show("clinicSyncPendingChoice",false);
@@ -1983,8 +1996,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     await client.auth.signOut();setLoginUI(false);show("clinicSyncFirstChoice",false);show("clinicSyncConflictChoice",false);show("clinicSyncPendingChoice",false);
     status("Đã đăng xuất. Dữ liệu đã lưu trên thiết bị không bị xóa.");
   }
-  function installStorageWatcher(){
-    Storage.prototype.setItem=function(key,value){
+  function installStorageWatcher(){    Storage.prototype.setItem=function(key,value){
       const result=originalSetItem.call(this,key,value);
       if(this===localStorage&&ALL_KEYS.includes(String(key)))markDirty();
       return result;
@@ -1996,7 +2008,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   el("clinicSyncLogout")?.addEventListener("click",logout);
   el("clinicSyncNow")?.addEventListener("click",async()=>{
     if(conflict){show("clinicSyncConflictChoice",true);status("Đang có xung đột. Hãy chọn một trong hai hướng xử lý trước.","warn");return}
-    if(localDirty||localStorage.getItem(DIRTY_KEY)==="1")await pushSnapshot(false);else await pollOnce();  });
+    if(localDirty||localStorage.getItem(DIRTY_KEY)==="1")await pushSnapshot(false);else await pollOnce();
+  });
   el("clinicSyncBackup")?.addEventListener("click",downloadBackup);
   el("clinicSyncBackup2")?.addEventListener("click",downloadBackup);
   el("clinicSyncInitialize")?.addEventListener("click",initializeCloud);
