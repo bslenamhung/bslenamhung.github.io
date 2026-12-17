@@ -580,7 +580,21 @@ body:has(#patientView.patient-digital-mode) #patientBottomDock{
  max-height:calc(100dvh - 158px - env(safe-area-inset-bottom))!important;
 }
 </style>
-\n</head>
+\n<style id="birthday-code-check-style">
+.birthdayCodeCheck{margin-top:18px;padding:16px;border:1px solid #eadde5;border-radius:18px;background:#fffafd}
+.birthdayCodeCheck h3{margin:0 0 7px;color:#71394f;font-size:18px}
+.birthdayCodeCheckForm{display:flex;gap:9px;align-items:stretch;margin-top:12px}
+.birthdayCodeCheckForm input{flex:1;min-width:0;padding:13px 14px;border:1px solid #dfd2dc;border-radius:12px;font:inherit;background:#fff}
+.birthdayCodeCheckForm button{white-space:nowrap}
+.birthdayCodeCheckResult{margin-top:12px;padding:13px;border-radius:12px;background:#f8f3f6;color:#51434c;line-height:1.55;overflow-wrap:anywhere}
+.birthdayCodeCheckResult[data-state="valid"]{background:#edf8f0;color:#245c39}
+.birthdayCodeCheckResult[data-state="invalid"]{background:#fff1f1;color:#8b3030}
+.birthdayCodeCheckResult strong{display:block;margin-bottom:4px}
+.birthdayCodeCheckResult span{display:block}
+@media(max-width:520px){.birthdayCodeCheck{padding:13px}.birthdayCodeCheckForm{flex-direction:column}.birthdayCodeCheckForm button{width:100%}}
+</style>
+
+</head>
 <body>
 <header class="clinicHeader"><img class="logo" src="https://bslenamhung.github.io/theo-doi-thai-ky/clinic-logo-bs-hung.jpg?v=20261011-official-logo" alt="Logo Phòng khám chuyên khoa Phụ sản Ths.BSNT Lê Nam Hùng"><div class="clinicHeaderBrand"><strong>PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN</strong><b>Ths.BSNT Lê Nam Hùng</b><small>Đồng hành cùng mẹ trong thai kỳ</small></div><div class="portalNavWrap"><button type="button" id="portalMenuToggle" class="portalMenuToggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="portalQuickMenu"><span></span><span></span><span></span></button><nav id="portalQuickMenu" class="portalQuickMenu" aria-label="Điều hướng cổng thông tin" hidden><a href="https://bslenamhung.github.io/" target="_blank" rel="noopener noreferrer">Trang web BS Lê Nam Hùng</a><a href="index.html#patientView">Theo dõi thai kỳ</a><a href="postpartum.html">Theo dõi sau sinh</a><a href="https://bslenamhung.github.io/san-pham-me-va-be/" target="_blank" rel="noopener noreferrer">Cửa hàng mẹ và bé</a></nav></div></header>
 <main>
@@ -966,6 +980,16 @@ body:has(#patientView.patient-digital-mode) #patientBottomDock{
   <button type="button" class="birthdaySummaryCard" id="birthdayCard_motherMonth"><span>🌷 Sinh nhật mẹ tháng này</span><strong id="birthdayCount_motherMonth">—</strong></button>
   <button type="button" class="birthdaySummaryCard" id="birthdayCard_childMonth"><span>🎁 Sinh nhật con tháng này</span><strong id="birthdayCount_childMonth">—</strong></button>
  </div>
+ <section class="birthdayCodeCheck" aria-labelledby="birthdayCodeCheckTitle">
+  <h3 id="birthdayCodeCheckTitle">🔎 Kiểm tra mã sinh nhật</h3>
+  <p class="muted">Nhập mã ưu đãi để kiểm tra thông tin và thời hạn sử dụng.</p>
+  <form id="birthdayCouponCheckForm" class="birthdayCodeCheckForm">
+   <label class="sr-only" for="birthdayCouponCheckInput">Mã sinh nhật</label>
+   <input id="birthdayCouponCheckInput" type="text" inputmode="text" autocomplete="off" maxlength="40" placeholder="Nhập mã sinh nhật…" required>
+   <button type="submit" id="birthdayCouponCheckButton" class="btn">Kiểm tra mã</button>
+  </form>
+  <div id="birthdayCouponCheckResult" class="birthdayCodeCheckResult" role="status" aria-live="polite" hidden></div>
+ </section>
  <div id="birthdayListPanel" class="birthdayListPanel" hidden><div class="head"><h3 id="birthdayListTitle">Danh sách sinh nhật</h3><button type="button" id="birthdayListBack" class="secondary">Đóng danh sách</button></div><div id="birthdayPatientList" class="birthdayPatientList"></div></div>
 </section>
 <section id="postpartumAdminPanel" class="panel adminExpandablePanel" hidden><div class="head"><div><span class="eyebrow">QUẢN TRỊ SAU SINH</span><h2>Quản trị sau sinh</h2></div></div><div id="postpartumAdminEmbedRoot" class="postpartumAdminEmbed">
@@ -1336,7 +1360,7 @@ form#gynecologyRecordForm.specialtyForm[hidden]{display:none}
 </style>
 
 <script type="module" src="app-centiles-fix.js?v=20261214-dmy-v2"></script><script type="module" src="patient-orders.js?v=20261215-shared-auth-v1"></script><script type="module" src="patient-notifications.js?v=20261214-birthday-family-v3"></script><script type="module" src="specialty-tracking-admin.js?v=20261212-infertility-form-flat-v15"></script>
-<script type="module" src="birthday-reminder-admin.js?v=20261214-birthday-merge-fix-v7"></script>
+<script type="module" src="birthday-reminder-admin.js?v=20261217-birthday-code-check-v1"></script>
 <script>
 (function(){
  const target=document.getElementById('adminPatientProfile');
