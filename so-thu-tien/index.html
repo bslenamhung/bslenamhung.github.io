@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sổ thu tiền BS Hùng">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Sổ thu tiền – BS Hùng</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f9;color:#1f2937}
+.container{max-width:1500px;margin:auto;padding:18px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:18px;box-shadow:0 3px 15px rgba(0,0,0,.07)}
+h1{margin:0;color:#0f766e;font-size:27px}
+.sub{color:#64748b;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.field label{display:block;font-weight:700;margin-bottom:6px;font-size:14px}
+input{font:inherit;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px}
+.section-title{font-size:18px;font-weight:800;color:#0f766e;margin:20px 0 10px}
+.option-grid{display:flex;flex-wrap:wrap;gap:8px}
+.option{display:flex;align-items:center;gap:7px;border:1px solid #cbd5e1;padding:9px 11px;border-radius:9px;background:#f8fafc;cursor:pointer}
+.option input{width:auto}
+.custom-row{display:none;gap:8px;margin-top:9px}
+.custom-row.show{display:flex}
+.custom-row input:first-child{flex:1}
+.custom-row input:last-child{max-width:220px}
+.drug-group{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;margin-bottom:9px}
+.drug-title{font-weight:800;color:#115e59;background:#eef8f6;padding:10px 12px}
+.drug-body{padding:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.primary{background:#0f766e;color:#fff}.secondary{background:#e2e8f0;color:#334155}
+.edit{background:#f59e0b;color:#fff}.danger{background:#dc2626;color:#fff}.dark{background:#334155;color:#fff}
+.settings{display:none}.settings.show{display:block}
+.setting-row{display:grid;grid-template-columns:minmax(0,1fr) 180px 64px;gap:8px;margin-bottom:8px;align-items:center}
+.setting-delete{padding:8px 9px;font-size:13px;white-space:nowrap}
+@media(max-width:650px){.setting-row{grid-template-columns:minmax(0,1fr) 105px 58px;gap:5px}.setting-delete{padding:8px 5px}}
+.filters{margin-top:2px}
+.daily-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.daily-total{font-size:21px;font-weight:800;color:#0f766e}
+.notice{padding:10px;border-radius:9px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:1350px}
+th,td{border-bottom:1px solid #e2e8f0;padding:9px 8px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;position:sticky;top:0;z-index:2}
+.money{text-align:right;white-space:nowrap}
+.tag{display:inline-block;background:#ecfeff;color:#155e75;border-radius:6px;padding:3px 6px;margin:2px}
+.small{font-size:12px;color:#64748b}
+.summary-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:13px}
+.stat span{display:block;color:#64748b;font-size:13px}
+.stat b{display:block;color:#0f766e;font-size:19px;margin-top:5px}
+.empty{text-align:center;color:#64748b;padding:25px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}.summary-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.container{padding:10px}.grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr}.custom-row{flex-direction:column}.custom-row input:last-child{max-width:none}h1{font-size:22px}}
+
+.summary-extra{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:12px;margin:12px 0}
+.summary-card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;text-align:center}
+.summary-label{font-size:14px;font-weight:600;margin-bottom:6px}
+.summary-value{font-size:22px;font-weight:800}
+@media(max-width:700px){.summary-extra{grid-template-columns:1fr}}
+
+/* Tối ưu thao tác trên điện thoại; không thay đổi logic lưu/tính tiền */
+@media (max-width: 650px){
+  html{-webkit-text-size-adjust:100%;}
+  body{font-size:15px;}
+  .container{width:100%;max-width:100%;padding:8px;}
+  .card{padding:12px;border-radius:12px;margin-bottom:10px;}
+  h1{font-size:20px;line-height:1.25;}
+  .sub{font-size:12px;line-height:1.45;}
+  .section-title{font-size:16px;margin:16px 0 9px;}
+  .option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  .option{min-height:43px;padding:9px 8px;font-size:13px;line-height:1.3;align-items:flex-start;}
+  .option input{flex:0 0 auto;width:18px;height:18px;margin:1px 2px 0 0;}
+  input,select,textarea{font-size:16px;min-height:43px;padding:10px;}
+  button{min-height:42px;padding:10px 12px;font-size:13px;}
+  .actions{gap:7px;}
+  .actions button{flex:1 1 calc(50% - 7px);}
+  .custom-row{gap:7px;}
+  .drug-title{font-size:14px;padding:9px 10px;}
+  .drug-body{padding:8px;}
+  .setting-row{grid-template-columns:minmax(0,1fr) 88px 54px;gap:5px;}
+  .setting-delete{font-size:12px;}
+  .daily-head{align-items:flex-start;}
+  .daily-total{font-size:18px;}
+  .filters{display:grid;grid-template-columns:1fr;gap:8px;}
+  .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e2e8f0;border-radius:8px;}
+  table{min-width:1100px;font-size:12px;}
+  th,td{padding:8px 7px;}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  .stat{padding:9px;}
+  .stat span{font-size:11px;}
+  .stat b{font-size:16px;overflow-wrap:anywhere;}
+  .summary-extra{grid-template-columns:1fr;}
+  .summary-value{font-size:20px;}
+  .notice{font-size:12px;}
+}
+@media(max-width:380px){
+  .option-grid{grid-template-columns:1fr;}
+  .actions button{flex-basis:100%;}
+  .summary-grid{grid-template-columns:1fr 1fr;}
+}
+
+
+/* Hiển thị ngày theo định dạng dd/mm/yyyy trên cả iPhone và máy tính */
+.date-format-wrap{position:relative;width:100%;min-height:43px}
+.date-format-display{position:relative;z-index:1;display:flex;align-items:center;width:100%;min-height:43px;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1f2937;font:inherit;pointer-events:none;box-sizing:border-box;visibility:visible;-webkit-text-fill-color:#1f2937}
+.date-format-wrap input[type="date"]{position:absolute;z-index:2;inset:0;width:100%;height:100%;min-height:43px;margin:0;padding:0;border:0;opacity:0;color:transparent;-webkit-text-fill-color:transparent;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;box-sizing:border-box}
+.date-format-wrap input[type="date"]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+
+/* Đồng bộ hai chiều: giao diện bổ sung, không thay đổi các khối nghiệp vụ hiện có */
+.sync-card{margin-top:14px;border:1px solid #b7d8d2;background:#f4fbf9;border-radius:12px;padding:13px}
+.sync-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sync-title{font-weight:800;color:#115e59;font-size:16px}
+.sync-status{font-size:13px;color:#475569;line-height:1.5;margin:8px 0;overflow-wrap:anywhere}
+.sync-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+.sync-fields input{min-width:0;background:#fff}
+.sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.sync-actions button{min-height:42px}
+.sync-note{font-size:12px;color:#64748b;line-height:1.5;margin-top:9px}
+.sync-choice{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.sync-choice button{flex:1 1 180px;white-space:normal}
+.sync-hidden{display:none!important}
+@media(max-width:640px){.sync-fields{grid-template-columns:1fr}.sync-actions button{flex:1 1 100%}.sync-card{padding:11px}}
+
+</style>
+
+<style>
+.drug-quantity-summary{margin-top:14px;padding:14px;border:1px solid #ddd;border-radius:12px;background:#fff}
+.drug-quantity-summary h3{margin:0 0 10px;font-size:16px}
+.drug-quantity-list{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:8px}
+.drug-quantity-item{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e5e5e5;border-radius:8px;background:#fafafa}
+.drug-quantity-item .qty{font-weight:800}
+@media(max-width:900px){.drug-quantity-list{grid-template-columns:repeat(2,minmax(180px,1fr))}}
+@media(max-width:600px){.drug-quantity-list{grid-template-columns:1fr}}
+</style>
+
+<style>
+/* ACCORDION_234 */
+.section-title.collapsible-title{
+  cursor:pointer;
+  user-select:none;
+  position:relative;
+  padding-right:28px;
+}
+.section-title.collapsible-title::after{
+  content:"▼";
+  position:absolute;
+  right:4px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:11px;
+  opacity:.65;
+  transition:transform .2s ease;
+}
+.section-title.collapsible-title.is-collapsed::after{
+  transform:translateY(-50%) rotate(-90deg);
+}
+.acc-hidden{
+  display:none !important;
+}
+</style>
+
+<style id="inv5-stock-colors-css">
+.inv5-row-red{background:#ffd6d6 !important}
+.inv5-row-yellow{background:#fff2b3 !important}
+.inv5-row-green{background:#d9f2d9 !important}
+</style>
+<style id="drug-add-row-css">
+.setting-add-row{background:#fafafa;border:1px dashed #ccc;padding:6px;border-radius:8px;margin-top:5px}
+.setting-add-row input{flex:1}
+.setting-add-row span{display:inline-block}
+</style>
+<style id="inv5-three-colors">
+.inv5-row-red td{background:#ffd6d6 !important}
+.inv5-row-yellow td{background:#fff2b3 !important}
+.inv5-row-green td{background:#d9f2d9 !important}
+</style>
+
+<style id="subtotal-preview-css">
+.subtotal-preview{display:block;margin:10px 0 14px;padding:14px 16px;border:1px solid #99d5ca;border-radius:11px;background:#f4fbf9}
+.subtotal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #cce8e1}
+.subtotal-label{font-weight:800;color:#115e59}
+.subtotal-heading strong{font-size:24px;color:#0f766e;white-space:nowrap}
+.subtotal-details{display:grid;gap:0;margin-top:5px}
+.subtotal-group{padding:8px 0 4px;border-bottom:1px dashed #d5e6e2}
+.subtotal-group:last-child{border-bottom:0}
+.subtotal-group-title{font-size:13px;font-weight:800;color:#0f766e;margin-bottom:4px}
+.subtotal-line{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:13px;color:#334155}
+.subtotal-line span:last-child{font-weight:650;white-space:nowrap;text-align:right}
+.subtotal-empty{font-size:13px;color:#64748b;padding:10px 0}
+.subtotal-note{font-size:11px;color:#64748b;margin-top:9px}
+@media(max-width:650px){.subtotal-line{font-size:12px}.subtotal-heading strong{font-size:21px}}
+</style>
+
+</head>
+<body>
+<div class="container">
+
+<div class="card">
+<h1>SỔ THU TIỀN – PHÒNG KHÁM SẢN PHỤ KHOA BS HÙNG</h1>
+<div class="sub">Tính tiền bệnh nhân theo từng ngày • Dữ liệu tự lưu trên trình duyệt</div>
+
+<div class="grid" style="margin-top:18px">
+<div class="field"><label>Ngày</label><div class="date-format-wrap"><span class="date-format-display" id="dateDisplay" aria-hidden="true"></span><input type="date" id="date" aria-label="Chọn ngày"></div></div>
+<div class="field"><label>Tên bệnh nhân</label><input id="patientName" placeholder="Nhập tên bệnh nhân"></div>
+</div>
+
+<div class="section-title">1. Siêu âm</div>
+<div class="option-grid" id="usOptions"></div>
+<div class="actions" style="margin-top:10px">
+<button type="button" class="secondary" id="usSettingsBtn">⚙️ Cài đặt siêu âm</button>
+</div>
+<div class="custom-row" id="usOtherRow">
+<input id="usOtherName" placeholder="Tên siêu âm khác">
+<input id="usOtherPrice" type="number" min="0" placeholder="Giá (nghìn đồng)">
+</div>
+
+<div class="section-title">2. Khám phụ khoa</div>
+<div class="option-grid" id="gyneOptions"></div>
+<div class="actions" style="margin-top:10px">
+<button type="button" class="secondary" id="gyneSettingsBtn">⚙️ Cài đặt khám phụ khoa</button>
+</div>
+<div class="custom-row" id="gyneOtherRow">
+<input id="gyneOtherName" placeholder="Nội dung khám phụ khoa">
+<input id="gyneOtherPrice" type="number" min="0" placeholder="Giá (nghìn đồng)">
+</div>
+
+<div class="section-title">3. Xét nghiệm</div>
+<div class="option-grid" id="labOptions"></div>
+<div class="actions" style="margin-top:10px">
+<button type="button" class="secondary" id="labSettingsBtn">⚙️ Cài đặt xét nghiệm</button>
+</div>
+
+<div id="niptPanel" style="display:none;margin-top:9px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc">
+<div class="small" style="margin-bottom:8px"><b>Chọn mức giá NIPT:</b></div>
+<div class="option-grid">
+<label class="option"><input type="radio" name="nipt" value="1500" data-name="NIPT 1">1.500k</label>
+<label class="option"><input type="radio" name="nipt" value="2200" data-name="NIPT 2">2.200k</label>
+<label class="option"><input type="radio" name="nipt" value="2700" data-name="NIPT 3">2.700k</label>
+<label class="option"><input type="radio" name="nipt" value="3200" data-name="NIPT 4">3.200k</label>
+<label class="option"><input type="radio" name="nipt" value="4800" data-name="NIPT 5">4.800k</label>
+<label class="option"><input type="radio" name="nipt" id="niptCustom" value="0" data-name="NIPT tự nhập">Tự nhập</label>
+</div>
+<div class="custom-row" id="niptCustomRow"><input id="niptCustomPrice" type="number" min="0" placeholder="Giá NIPT (nghìn đồng)"></div>
+</div>
+<div class="custom-row" id="labOtherRow">
+<input id="labOtherName" placeholder="Tên xét nghiệm khác">
+<input id="labOtherPrice" type="number" min="0" placeholder="Giá (nghìn đồng)">
+</div>
+
+<div class="section-title">4. Thuốc</div>
+<div id="drugGroups"></div>
+
+<div class="section-title">5. Tổng tạm tính</div>
+<div class="subtotal-preview" id="subtotalPreview" aria-live="polite">
+  <div class="subtotal-heading"><span class="subtotal-label">Chi tiết dịch vụ và thuốc đã chọn</span><strong id="subtotalAmount">0 đ</strong></div>
+  <div id="subtotalDetails" class="subtotal-details"><div class="subtotal-empty">Chưa chọn dịch vụ hoặc thuốc.</div></div>
+  <div class="subtotal-note">Tự động cập nhật tên dịch vụ, giá tiền và tổng cộng khi bác sĩ chọn hoặc thay đổi thông tin.</div>
+</div>
+
+<div class="section-title">6. Phương thức thanh toán</div>
+<div class="option-grid">
+<label class="option"><input type="radio" name="payment" value="Chuyển khoản phòng khám">Chuyển khoản phòng khám</label>
+<label class="option"><input type="radio" name="payment" value="Chuyển khoản thuốc">Chuyển khoản thuốc</label>
+<label class="option"><input type="radio" name="payment" value="Tiền mặt">Tiền mặt</label>
+<label class="option"><input type="radio" name="payment" id="paymentOther" value="Khác">Khác</label>
+</div>
+<div class="custom-row" id="paymentOtherRow"><input id="paymentOtherName" placeholder="Phương thức thanh toán khác"></div>
+
+<div class="actions">
+<button class="primary" id="saveBtn">➕ Thêm bệnh nhân</button>
+<button class="secondary" id="clearBtn">↺ Làm mới ô nhập</button>
+<button class="secondary" id="settingsBtn">⚙️ Cài đặt thuốc</button>
+<button class="dark" id="exportDayBtn">📊 Xuất Excel ngày</button>
+<button class="dark" id="exportMonthBtn">📊 Xuất Excel tháng</button>
+<button class="dark" id="exportClinicTransferBtn">🏦 Xuất Excel phòng khám</button>
+<button class="dark" id="exportDrugTransferBtn">💊 Xuất Excel thuốc</button>
+<button class="dark" id="excelFallbackBtn">📂 Mở Excel để lưu</button>
+<span style="font-size:12px;color:#666;margin-left:6px">Nếu file không tự tải, bấm nút này rồi Ctrl+S để lưu.</span>
+</div>
+
+<div class="sync-card" id="clinicSyncCard">
+  <div class="sync-head">
+    <div class="sync-title">☁️ Đồng bộ iPhone ↔ Máy tính</div>
+    <span id="clinicSyncBadge" style="font-size:12px;font-weight:700;color:#64748b">Chưa kết nối</span>
+  </div>
+  <div class="sync-status" id="clinicSyncStatus">Đăng nhập bằng tài khoản quản trị phòng khám để đồng bộ dữ liệu giữa các thiết bị.</div>
+  <div id="clinicSyncLoginArea">
+    <div class="sync-fields">
+      <input id="clinicSyncEmail" type="email" autocomplete="username" placeholder="Email tài khoản quản trị">
+      <input id="clinicSyncPassword" type="password" autocomplete="current-password" placeholder="Mật khẩu Supabase">
+    </div>
+    <div class="sync-actions">
+      <button type="button" class="primary" id="clinicSyncLogin">Đăng nhập đồng bộ</button>
+      <button type="button" class="secondary" id="clinicSyncBackup">⬇ Sao lưu dữ liệu thiết bị này</button>
+    </div>
+  </div>
+  <div id="clinicSyncReadyArea" class="sync-hidden">
+    <div class="sync-actions">
+      <button type="button" class="primary" id="clinicSyncNow">↻ Đồng bộ ngay</button>
+      <button type="button" class="secondary" id="clinicSyncBackup2">⬇ Sao lưu dữ liệu</button>
+      <button type="button" class="secondary" id="clinicSyncLogout">Đăng xuất</button>
+    </div>
+  </div>
+  <div id="clinicSyncFirstChoice" class="sync-choice sync-hidden">
+    <button type="button" class="primary" id="clinicSyncInitialize">Đưa dữ liệu thiết bị này lên Cloud</button>
+    <button type="button" class="secondary" id="clinicSyncPullFirst">Lấy dữ liệu Cloud về thiết bị này</button>
+  </div>
+  <div id="clinicSyncConflictChoice" class="sync-choice sync-hidden">
+    <button type="button" class="primary" id="clinicSyncForcePush">Giữ dữ liệu thiết bị này và cập nhật Cloud</button>
+    <button type="button" class="secondary" id="clinicSyncResolvePull">Sao lưu rồi lấy dữ liệu Cloud về</button>
+  </div>
+  <div id="clinicSyncPendingChoice" class="sync-choice sync-hidden">
+    <button type="button" class="secondary" id="clinicSyncApplyPending">Cập nhật dữ liệu mới từ thiết bị kia</button>
+  </div>
+  <div class="sync-note">Dữ liệu bệnh nhân, danh mục siêu âm/khám/xét nghiệm/thuốc và dữ liệu nhập–xuất–kiểm kê kho được đồng bộ qua tài khoản đã đăng nhập. Không chia sẻ mật khẩu. Nếu hai thiết bị cùng sửa một lúc, hệ thống sẽ báo xung đột thay vì tự ghi đè.</div>
+</div>
+</div>
+
+<div class="card settings" id="settingsPanel">
+<div class="section-title" style="margin-top:0">Cài đặt thuốc</div>
+<div id="drugSettings"></div>
+<button type="button" class="primary" id="saveDrugSettings">Lưu cài đặt thuốc</button>
+<div class="notice" style="margin-top:10px">Nhập giá theo nghìn đồng. Bấm “Lưu cài đặt thuốc” để lưu; giá mới áp dụng cho bệnh nhân nhập sau, bệnh nhân cũ giữ nguyên giá.</div>
+</div>
+
+<div class="card settings" id="labSettingsPanel">
+<div class="section-title" style="margin-top:0">Cài đặt xét nghiệm</div>
+<div id="labSettings"></div>
+<button type="button" class="primary" id="saveLabSettings">Lưu cài đặt xét nghiệm</button>
+<div class="notice" style="margin-top:10px">Nhập giá theo nghìn đồng. Có thể sửa tên, sửa giá hoặc thêm xét nghiệm mới. Giá mới áp dụng cho bệnh nhân nhập sau; bệnh nhân cũ giữ nguyên giá đã lưu.</div>
+</div>
+
+<div class="card settings" id="usSettingsPanel">
+<div class="section-title" style="margin-top:0">Cài đặt siêu âm</div>
+<div id="usSettings"></div>
+<button type="button" class="primary" id="saveUsSettings">Lưu cài đặt siêu âm</button>
+<div class="notice" style="margin-top:10px">Nhập giá theo nghìn đồng. Có thể sửa tên, sửa giá hoặc thêm dịch vụ siêu âm mới. Giá mới áp dụng cho bệnh nhân nhập sau; bệnh nhân cũ giữ nguyên giá đã lưu.</div>
+</div>
+
+<div class="card settings" id="gyneSettingsPanel">
+<div class="section-title" style="margin-top:0">Cài đặt khám phụ khoa</div>
+<div id="gyneSettings"></div>
+<button type="button" class="primary" id="saveGyneSettings">Lưu cài đặt khám phụ khoa</button>
+<div class="notice" style="margin-top:10px">Nhập giá theo nghìn đồng. Có thể sửa tên, sửa giá hoặc thêm dịch vụ khám mới. Giá mới áp dụng cho bệnh nhân nhập sau; bệnh nhân cũ giữ nguyên giá đã lưu.</div>
+</div>
+
+<div class="card">
+<div class="daily-head">
+<div>
+<div class="section-title" style="margin:0">Danh sách bệnh nhân</div>
+<div class="small">Chọn một ngày để tính riêng doanh thu của ngày đó.</div>
+</div>
+<div class="daily-total">Tổng ngày: <span id="selectedDayTotal">0 đ</span></div>
+</div>
+
+<div class="grid filters" style="margin-top:15px">
+<div class="field"><label>Tính riêng ngày</label><div class="date-format-wrap"><span class="date-format-display" id="filterDateDisplay" aria-hidden="true"></span><input type="date" id="filterDate" aria-label="Chọn ngày lọc"></div></div>
+<div class="field"><label>Lọc theo tháng</label><input type="month" id="filterMonth"></div>
+<div class="field"><label>Tìm tên bệnh nhân</label><input id="searchName" placeholder="Nhập tên để tìm"></div>
+<div class="field"><label>&nbsp;</label><button class="secondary" id="showAllBtn">Hiện tất cả</button></div>
+</div>
+
+<div class="table-wrap" style="margin-top:15px">
+<table>
+<thead><tr>
+<th>STT</th><th>Ngày</th><th>Tên BN</th><th>Siêu âm</th><th>Khám phụ khoa</th>
+<th>Xét nghiệm</th><th>Thuốc</th><th>Phương thức TT</th><th class="money">Thành tiền</th><th>Thao tác</th>
+</tr></thead>
+<tbody id="patientTable"></tbody>
+</table>
+</div>
+</div>
+
+<!-- TỔNG HỢP LUÔN Ở CUỐI CÙNG -->
+<div class="card">
+<div class="section-title" style="margin-top:0">Tổng hợp</div>
+<div class="small" id="summaryLabel">Tổng hợp theo dữ liệu đang hiển thị</div>
+<div class="summary-grid" style="margin-top:10px">
+<div class="stat"><span>Số bệnh nhân</span><b id="totalPatients">0</b></div>
+<div class="stat"><span>Siêu âm</span><b id="totalUS">0 đ</b></div>
+<div class="stat"><span>Khám phụ khoa</span><b id="totalGyne">0 đ</b></div>
+<div class="stat"><span>Xét nghiệm</span><b id="totalLab">0 đ</b></div>
+<div class="stat"><span>Thuốc</span><b id="totalDrug">0 đ</b></div>
+<div class="stat"><span>CK phòng khám</span><b id="totalTransfer">0 đ</b></div>
+<div class="stat"><span>CK thuốc</span><b id="totalDrugTransfer">0 đ</b></div>
+<div class="stat"><span>Tổng tiền mặt</span><b id="totalCash">0 đ</b></div>
+<div class="stat"><span>TỔNG DOANH THU</span><b id="grandTotal">0 đ</b></div>
+<div id="drugQuantitySummary" class="drug-quantity-summary">
+  <h3>Số lượng thuốc đã bán trong ngày</h3>
+  <div id="drugQuantityList" class="drug-quantity-list"></div>
+</div>
+<div id="labQuantitySummary" class="drug-quantity-summary">
+  <h3>Số lượng xét nghiệm đã thực hiện trong ngày</h3>
+  <div id="labQuantityList" class="drug-quantity-list"></div>
+</div>
+</div>
+</div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const DATA_KEY="bs_hung_income_daily_v11";
+const DRUG_KEY="bs_hung_drugs_daily_v11";
+const LAB_KEY="bs_hung_labs_daily_v11";
+const GYNE_KEY="bs_hung_gyne_daily_v11";
+const US_KEY="bs_hung_ultrasound_daily_v11";
+const defaultGyne=[
+ {name:"Khám",price:50},{name:"Soi CTC",price:150},{name:"Cấy que",price:1500},{name:"Tiêm thuốc TT",price:200}
+];
+const defaultUS=[
+ {name:"Siêu âm 100k",price:100},{name:"Siêu âm 150k",price:150},{name:"Siêu âm 200k",price:200},{name:"Siêu âm 250k",price:250}
+];
+const defaultLabs=[
+ {name:"CTG",price:100},{name:"CTM",price:70},{name:"CTM + VGB",price:150},
+ {name:"Sàng lọc K CTC",price:600},{name:"HPV",price:500}
+];
+
+const defaultGroups=[
+{group:"Thuốc vitamin tổng hợp",items:[
+{name:"Premax",price:550},{name:"PrePlus",price:560},{name:"Pre sau sinh",price:550},
+{name:"Elevitmon",price:300},{name:"US-DHA",price:320}]},
+{group:"Canxi",items:[
+{name:"Canxinano",price:220},{name:"Canxi nước",price:160},{name:"Canxi Oste",price:260}]},
+{group:"D3",items:[
+{name:"D3 Nordic",price:450},{name:"D3 Ocean",price:260},{name:"D3-Ddrops",price:480},
+{name:"D3K2 Sunday",price:290},{name:"D3K2 Biamicus",price:330}]},
+{group:"DHA",items:[
+{name:"DHA Nordic",price:550},{name:"DHA Bioamicus",price:390},{name:"DHA Úc",price:390}]},
+{group:"Men vi sinh",items:[
+{name:"Neubiotic",price:480},{name:"Optibac",price:280}]},
+{group:"Dung dịch vệ sinh",items:[
+{name:"femfresh tím",price:250},{name:"femfresh hồng",price:130},{name:"Gyntizol",price:120}]},
+{group:"Thuốc trẻ em",items:[]},
+{group:"Khác",items:[]}
+];
+
+let patients=load(DATA_KEY,[]);
+let groups=load(DRUG_KEY,defaultGroups);
+// Nâng cấp danh mục cũ an toàn: thêm hàng 7 Thuốc trẻ em trước hàng 8 Khác, giữ nguyên thuốc và giá đã lưu.
+(function ensureChildDrugGroup(){
+  if(!Array.isArray(groups)) groups=JSON.parse(JSON.stringify(defaultGroups));
+  const childIndex=groups.findIndex(g=>String(g.group||"").trim().toLowerCase()==="thuốc trẻ em");
+  if(childIndex<0){
+    const otherIndex=groups.findIndex(g=>String(g.group||"").trim().toLowerCase()==="khác");
+    groups.splice(otherIndex>=0?otherIndex:groups.length,0,{group:"Thuốc trẻ em",items:[]});
+  }
+  let otherIndex=groups.findIndex(g=>String(g.group||"").trim().toLowerCase()==="khác");
+  const child=groups.find(g=>String(g.group||"").trim().toLowerCase()==="thuốc trẻ em");
+  if(child){groups=groups.filter(g=>g!==child);otherIndex=groups.findIndex(g=>String(g.group||"").trim().toLowerCase()==="khác");groups.splice(otherIndex>=0?otherIndex:groups.length,0,child);}
+  const other=groups.find(g=>String(g.group||"").trim().toLowerCase()==="khác");
+  if(other){groups=groups.filter(g=>g!==other);groups.push(other);}
+  // Chuyển các thuốc trẻ em đã có sang hàng 7, giữ nguyên tên và giá đã lưu.
+  const normalizeDrugName = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
+  const childGroup = groups.find(g=>normalizeDrugName(g.group)==="thuoc tre em");
+  const childDrugMatches = name => {
+    const n=normalizeDrugName(name);
+    return n.includes("kem nature") ||
+      n.includes("opti men vi sinh so sinh") ||
+      n.includes("biogaia") ||
+      n.includes("lactoferin") || n.includes("lactoferrin");
+  };
+  if(childGroup){
+    const alreadyInChild = new Set(childGroup.items.map(x=>normalizeDrugName(x.name)));
+    groups.forEach(g=>{
+      if(g===childGroup || !Array.isArray(g.items)) return;
+      const remaining=[];
+      g.items.forEach(item=>{
+        if(childDrugMatches(item.name)){
+          const key=normalizeDrugName(item.name);
+          if(!alreadyInChild.has(key)){
+            childGroup.items.push(item);
+            alreadyInChild.add(key);
+          }
+        } else remaining.push(item);
+      });
+      g.items=remaining;
+    });
+  }
+  save(DRUG_KEY,groups);
+})();
+let labs=load(LAB_KEY,defaultLabs);
+let gyne=load(GYNE_KEY,defaultGyne);
+let ultrasounds=load(US_KEY,defaultUS);
+let editingIndex=-1;
+
+function load(k,f){
+ try{const x=JSON.parse(localStorage.getItem(k));return Array.isArray(x)?x:JSON.parse(JSON.stringify(f))}
+ catch(e){return JSON.parse(JSON.stringify(f))}
+}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function formatDate(dateStr){
+  if(!dateStr) return "";
+  const m = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m) return `${m[3]}/${m[2]}/${m[1]}`;
+  return String(dateStr);
+}
+function syncDateDisplay(id){
+ const input=document.getElementById(id);
+ const display=document.getElementById(id+"Display");
+ if(input&&display) display.textContent=formatDate(input.value)||"Chọn ngày";
+}
+
+function today(){return new Date().toISOString().slice(0,10)}
+function vnd(k){return (Math.round(Number(k)||0)*1000).toLocaleString("vi-VN")+" đ"}
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function escA(s){return esc(s)}
+
+document.getElementById("date").value=today();
+document.getElementById("filterDate").value=today();
+syncDateDisplay("date");syncDateDisplay("filterDate");
+["input","change"].forEach(evt=>{
+ document.getElementById("date").addEventListener(evt,()=>syncDateDisplay("date"));
+ document.getElementById("filterDate").addEventListener(evt,()=>syncDateDisplay("filterDate"));
+});
+
+
+function renderUS(){
+ const root=document.getElementById("usOptions"); if(!root)return; root.innerHTML="";
+ ultrasounds.forEach((u,i)=>{
+   const label=document.createElement("label"); label.className="option";
+   label.innerHTML='<input type="checkbox" name="ultrasound" data-ui="'+i+'" value="'+Number(u.price)+'" data-name="'+escA(u.name)+'">'+esc(u.name)+' – '+Number(u.price).toLocaleString("vi-VN")+'k';
+   root.appendChild(label);
+ });
+ const o=document.createElement("label"); o.className="option"; o.innerHTML='<input type="checkbox" id="usOther">Khác'; root.appendChild(o);
+ root.querySelectorAll('input[name="ultrasound"],#usOther').forEach(x=>x.addEventListener('change',toggle));
+ document.getElementById("usOther").addEventListener("change",function(){
+   if(!this.checked){document.getElementById("usOtherName").value="";document.getElementById("usOtherPrice").value="";}
+   toggle();
+ });
+}
+function renderUSSettings(){
+ const root=document.getElementById("usSettings"); if(!root)return; root.innerHTML="";
+ ultrasounds.forEach((u,i)=>{
+   const r=document.createElement("div"); r.className="setting-row";
+   r.innerHTML='<input data-un="'+i+'" value="'+escA(u.name)+'"><input type="number" min="0" data-up="'+i+'" value="'+Number(u.price)+'"><button type="button" class="danger setting-delete" data-delete-us="'+i+'">Xóa</button>';
+   root.appendChild(r);
+ });
+ root.querySelectorAll('[data-delete-us]').forEach(btn=>btn.addEventListener('click',()=>deleteSettingItem('us',Number(btn.dataset.deleteUs))));
+ const add=document.createElement("div"); add.className="setting-row setting-add-row";
+ add.innerHTML='<span style="font-weight:700;min-width:72px">➕ Thêm</span><input id="usAddName" placeholder="Tên siêu âm mới"><input id="usAddPrice" type="number" min="0" placeholder="Giá (nghìn đồng)"><span></span>';
+ root.appendChild(add);
+}
+function saveUSSettings(){
+ const next=JSON.parse(JSON.stringify(ultrasounds));
+ document.querySelectorAll('#usSettings [data-un]').forEach(inp=>{
+   const i=Number(inp.getAttribute('data-un')); if(!next[i])return;
+   const p=document.querySelector('#usSettings [data-up="'+i+'"]');
+   const name=inp.value.trim(), price=p?Number(p.value):NaN;
+   if(name)next[i].name=name; if(Number.isFinite(price)&&price>=0)next[i].price=price;
+ });
+ const name=(document.getElementById('usAddName')?.value||'').trim(); const price=Number(document.getElementById('usAddPrice')?.value);
+ if(name && !next.some(x=>String(x.name).trim().toLowerCase()===name.toLowerCase())) next.push({name,price:Number.isFinite(price)&&price>=0?price:0});
+ ultrasounds=next; save(US_KEY,ultrasounds); renderUS(); renderUSSettings(); toggle(); alert('Đã lưu cài đặt siêu âm thành công.');
+}
+function renderGyne(){
+ const root=document.getElementById("gyneOptions"); if(!root)return; root.innerHTML="";
+ gyne.forEach((g,i)=>{
+   const label=document.createElement("label"); label.className="option";
+   label.innerHTML='<input type="checkbox" name="gyne" data-gi="'+i+'" value="'+Number(g.price)+'" data-name="'+escA(g.name)+'">'+esc(g.name)+' – '+Number(g.price).toLocaleString("vi-VN")+'k';
+   root.appendChild(label);
+ });
+ const o=document.createElement("label"); o.className="option"; o.innerHTML='<input type="checkbox" id="gyneOther">Khác'; root.appendChild(o);
+ root.querySelectorAll('input[name="gyne"],#gyneOther').forEach(x=>x.addEventListener('change',toggle));
+ document.getElementById("gyneOther").addEventListener("change",function(){
+   if(!this.checked){document.getElementById("gyneOtherName").value="";document.getElementById("gyneOtherPrice").value="";}
+   toggle();
+ });
+}
+function renderGyneSettings(){
+ const root=document.getElementById("gyneSettings"); if(!root)return; root.innerHTML="";
+ gyne.forEach((g,i)=>{
+   const r=document.createElement("div"); r.className="setting-row";
+   r.innerHTML='<input data-gn="'+i+'" value="'+escA(g.name)+'"><input type="number" min="0" data-gp="'+i+'" value="'+Number(g.price)+'"><button type="button" class="danger setting-delete" data-delete-gyne="'+i+'">Xóa</button>';
+   root.appendChild(r);
+ });
+ root.querySelectorAll('[data-delete-gyne]').forEach(btn=>btn.addEventListener('click',()=>deleteSettingItem('gyne',Number(btn.dataset.deleteGyne))));
+ const add=document.createElement("div"); add.className="setting-row setting-add-row";
+ add.innerHTML='<span style="font-weight:700;min-width:72px">➕ Thêm</span><input id="gyneAddName" placeholder="Tên dịch vụ khám mới"><input id="gyneAddPrice" type="number" min="0" placeholder="Giá (nghìn đồng)"><span></span>';
+ root.appendChild(add);
+}
+function saveGyneSettings(){
+ const next=JSON.parse(JSON.stringify(gyne));
+ document.querySelectorAll('#gyneSettings [data-gn]').forEach(inp=>{
+   const i=Number(inp.getAttribute('data-gn')); if(!next[i])return;
+   const p=document.querySelector('#gyneSettings [data-gp="'+i+'"]');
+   const name=inp.value.trim(), price=p?Number(p.value):NaN;
+   if(name)next[i].name=name; if(Number.isFinite(price)&&price>=0)next[i].price=price;
+ });
+ const name=(document.getElementById('gyneAddName')?.value||'').trim(); const price=Number(document.getElementById('gyneAddPrice')?.value);
+ if(name && !next.some(x=>String(x.name).trim().toLowerCase()===name.toLowerCase())) next.push({name,price:Number.isFinite(price)&&price>=0?price:0});
+ gyne=next; save(GYNE_KEY,gyne); renderGyne(); renderGyneSettings(); toggle(); alert('Đã lưu cài đặt khám phụ khoa thành công.');
+}
+function renderLabs(){
+ const root=document.getElementById("labOptions"); if(!root)return; root.innerHTML="";
+ labs.forEach((l,i)=>{
+   const label=document.createElement("label"); label.className="option";
+   label.innerHTML='<input type="checkbox" class="lab" data-li="'+i+'" value="'+Number(l.price)+'" data-name="'+escA(l.name)+'">'+esc(l.name)+' – '+Number(l.price).toLocaleString("vi-VN")+'k';
+   root.appendChild(label);
+ });
+ const n=document.createElement("label"); n.className="option"; n.innerHTML='<input type="checkbox" id="niptMaster">NIPT'; root.appendChild(n);
+ const o=document.createElement("label"); o.className="option"; o.innerHTML='<input type="checkbox" id="labOther">XN khác'; root.appendChild(o);
+ root.querySelectorAll('.lab,#niptMaster,#labOther').forEach(x=>x.addEventListener('change',toggle));
+}
+function renderLabSettings(){
+ const root=document.getElementById("labSettings"); if(!root)return; root.innerHTML="";
+ labs.forEach((l,i)=>{
+   const r=document.createElement("div"); r.className="setting-row";
+   r.innerHTML='<input data-ln="'+i+'" value="'+escA(l.name)+'"><input type="number" min="0" data-lp="'+i+'" value="'+Number(l.price)+'"><button type="button" class="danger setting-delete" data-delete-lab="'+i+'">Xóa</button>';
+   root.appendChild(r);
+ });
+ root.querySelectorAll('[data-delete-lab]').forEach(btn=>btn.addEventListener('click',()=>deleteSettingItem('lab',Number(btn.dataset.deleteLab))));
+ const add=document.createElement("div"); add.className="setting-row setting-add-row";
+ add.innerHTML='<span style="font-weight:700;min-width:72px">➕ Thêm</span><input id="labAddName" placeholder="Tên xét nghiệm mới"><input id="labAddPrice" type="number" min="0" placeholder="Giá (nghìn đồng)"><span></span>';
+ root.appendChild(add);
+}
+function saveLabSettings(){
+ const next=JSON.parse(JSON.stringify(labs));
+ document.querySelectorAll('#labSettings [data-ln]').forEach(inp=>{
+   const i=Number(inp.getAttribute('data-ln')); if(!next[i])return;
+   const p=document.querySelector('#labSettings [data-lp="'+i+'"]');
+   const name=inp.value.trim(), price=p?Number(p.value):NaN;
+   if(name)next[i].name=name; if(Number.isFinite(price)&&price>=0)next[i].price=price;
+ });
+ const name=(document.getElementById('labAddName')?.value||'').trim(); const price=Number(document.getElementById('labAddPrice')?.value);
+ if(name && !next.some(x=>String(x.name).trim().toLowerCase()===name.toLowerCase())) next.push({name,price:Number.isFinite(price)&&price>=0?price:0});
+ labs=next; save(LAB_KEY,labs); renderLabs(); renderLabSettings(); toggle(); alert('Đã lưu cài đặt xét nghiệm thành công.');
+}
+function renderGroups(){
+ const root=document.getElementById("drugGroups");root.innerHTML="";
+ groups.forEach((g,gi)=>{
+  const box=document.createElement("div");box.className="drug-group";
+  let h='<div class="drug-title">Hàng '+(gi+1)+': '+esc(g.group)+'</div><div class="drug-body"><div class="option-grid">';
+  g.items.forEach((d,ii)=>h+='<label class="option"><input type="checkbox" class="drug" data-g="'+gi+'" data-i="'+ii+'">'+esc(d.name)+' – '+Number(d.price).toLocaleString("vi-VN")+'k</label>');
+  h+='<label class="option"><input type="checkbox" class="drugOther" data-g="'+gi+'">Khác</label></div>';
+  h+='<div class="custom-row" id="drugOtherRow'+gi+'"><input id="drugOtherName'+gi+'" placeholder="Tên thuốc khác"><input id="drugOtherPrice'+gi+'" type="number" min="0" placeholder="Giá (nghìn đồng)"></div></div>';
+  box.innerHTML=h;root.appendChild(box);
+  box.querySelector(".drugOther").addEventListener("change",()=>toggleDrugOther(gi));
+ });
+}
+function toggleDrugOther(gi){
+ const c=document.querySelector('.drugOther[data-g="'+gi+'"]');
+ document.getElementById("drugOtherRow"+gi).classList.toggle("show",!!c.checked);
+}
+function renderSettings(){
+ const root=document.getElementById("drugSettings");
+ root.innerHTML="";
+ groups.forEach((g,gi)=>{
+  const t=document.createElement("div");
+  t.className="section-title";
+  t.textContent="Hàng "+(gi+1)+": "+g.group;
+  root.appendChild(t);
+
+  g.items.forEach((d,ii)=>{
+   const r=document.createElement("div");
+   r.className="setting-row";
+   r.innerHTML='<input data-n="'+gi+'-'+ii+'" value="'+escA(d.name)+'"><input type="number" min="0" data-p="'+gi+'-'+ii+'" value="'+Number(d.price)+'"><button type="button" class="danger setting-delete" data-delete-drug-group="'+gi+'" data-delete-drug-index="'+ii+'">Xóa</button>';
+   root.appendChild(r);
+  });
+
+  // Hiện ô thêm thuốc cho mọi nhóm thuốc, không hiện ở nhóm Khác.
+  if(String(g.group||"").trim().toLocaleLowerCase("vi-VN")!=="khác"){
+    const add=document.createElement("div");
+    add.className="setting-row setting-add-row";
+    add.innerHTML=
+      '<span style="font-weight:700;min-width:72px">➕ Thêm</span>'+
+      '<input class="drug-add-name" data-add-group="'+gi+'" placeholder="Tên thuốc mới">'+
+      '<input class="drug-add-price" data-add-price-group="'+gi+'" type="number" min="0" placeholder="Giá (nghìn đồng)">'+
+      '<span></span>';
+    root.appendChild(add);
+  }
+ });
+ root.querySelectorAll('[data-delete-drug-group]').forEach(btn=>btn.addEventListener('click',()=>deleteSettingItem('drug',Number(btn.dataset.deleteDrugGroup),Number(btn.dataset.deleteDrugIndex))));
+}
+function deleteSettingItem(type, index, groupIndex){
+ const labels={drug:'thuốc',lab:'xét nghiệm',us:'dịch vụ siêu âm',gyne:'dịch vụ khám phụ khoa'};
+ const list=type==='drug'?(groups[groupIndex]?.items):type==='lab'?labs:type==='us'?ultrasounds:gyne;
+ const item=list&&list[index]; if(!item)return;
+ const itemName=String(item.name||'mục này');
+ if(!confirm('Anh có chắc muốn xóa '+labels[type]+' “'+itemName+'” khỏi danh mục cài đặt không?\n\nDữ liệu lịch sử của bệnh nhân đã lưu sẽ không bị sửa.'))return;
+ try{
+   if(type==='drug'){groups[groupIndex].items.splice(index,1);save(DRUG_KEY,groups);const verify=JSON.parse(localStorage.getItem(DRUG_KEY)||'null');if(!Array.isArray(verify))throw new Error('Không xác minh được danh mục thuốc');groups=verify;renderGroups();renderSettings();if(typeof window.inv5RefreshCatalog==='function')window.inv5RefreshCatalog();}
+   else if(type==='lab'){labs.splice(index,1);save(LAB_KEY,labs);labs=JSON.parse(localStorage.getItem(LAB_KEY)||'[]');renderLabs();renderLabSettings();}
+   else if(type==='us'){ultrasounds.splice(index,1);save(US_KEY,ultrasounds);ultrasounds=JSON.parse(localStorage.getItem(US_KEY)||'[]');renderUS();renderUSSettings();}
+   else if(type==='gyne'){gyne.splice(index,1);save(GYNE_KEY,gyne);gyne=JSON.parse(localStorage.getItem(GYNE_KEY)||'[]');renderGyne();renderGyneSettings();}
+   toggle();alert('Đã xóa '+labels[type]+' “'+itemName+'” khỏi danh mục.');
+ }catch(err){console.error('Không thể xóa danh mục:',err);alert('Không xóa được mục này. Dữ liệu vẫn được giữ nguyên; anh vui lòng thử lại.');}
+}
+function toggle(){
+ document.getElementById("usOtherRow").classList.toggle("show",document.getElementById("usOther").checked);
+ document.getElementById("gyneOtherRow").classList.toggle("show",document.getElementById("gyneOther").checked);
+ document.getElementById("labOtherRow").classList.toggle("show",document.getElementById("labOther").checked);
+ const nm=document.getElementById("niptMaster").checked;
+ document.getElementById("niptPanel").style.display=nm?"block":"none";
+ document.getElementById("niptCustomRow").classList.toggle("show",nm&&document.getElementById("niptCustom").checked);
+ document.getElementById("paymentOtherRow").classList.toggle("show",document.getElementById("paymentOther").checked);
+}
+document.querySelectorAll('input[name="nipt"],input[name="payment"]').forEach(x=>x.addEventListener("change",toggle));
+renderUS();
+renderGyne();
+renderLabs();
+toggle();
+
+document.getElementById("niptMaster").addEventListener("change",function(){
+ if(!this.checked){document.querySelectorAll('input[name="nipt"]').forEach(x=>x.checked=false);document.getElementById("niptCustomPrice").value=""}
+ toggle();
+});
+
+function getUS(){
+ const xs=[...document.querySelectorAll('input[name="ultrasound"]:checked')];
+ if(document.getElementById("usOther").checked)return{price:+document.getElementById("usOtherPrice").value||0,detail:document.getElementById("usOtherName").value.trim()||"Siêu âm khác",items:[]};
+ return{price:xs.reduce((s,x)=>s+(+x.value||0),0),detail:xs.map(x=>x.dataset.name).join(", "),items:xs.map(x=>({name:x.dataset.name,price:+x.value||0}))};
+}
+function getGyne(){
+ if(document.getElementById("gyneOther").checked)return{price:+document.getElementById("gyneOtherPrice").value||0,detail:document.getElementById("gyneOtherName").value.trim()||"Tự chọn"};
+ const xs=[...document.querySelectorAll('input[name="gyne"]:checked')];
+ return{price:xs.reduce((s,x)=>s+(+x.value||0),0),detail:xs.map(x=>x.dataset.name).join(", ")};
+}
+function getLabs(){
+ const out=[];
+ document.querySelectorAll(".lab:checked").forEach(x=>out.push({name:x.dataset.name,price:+x.value||0}));
+ if(document.getElementById("niptMaster").checked){
+  const x=document.querySelector('input[name="nipt"]:checked');
+  if(x)out.push({name:x.dataset.name,price:x.id==="niptCustom"?(+document.getElementById("niptCustomPrice").value||0):(+x.value||0)});
+ }
+ if(document.getElementById("labOther").checked)out.push({name:document.getElementById("labOtherName").value.trim()||"XN khác",price:+document.getElementById("labOtherPrice").value||0});
+ return out;
+}
+function getDrugs(){
+ const out=[];
+ document.querySelectorAll(".drug:checked").forEach(x=>{
+  const d=groups[+x.dataset.g]?.items[+x.dataset.i];if(d)out.push({name:d.name,price:+d.price||0});
+ });
+ document.querySelectorAll(".drugOther:checked").forEach(x=>{
+  const gi=+x.dataset.g,n=document.getElementById("drugOtherName"+gi).value.trim(),p=+document.getElementById("drugOtherPrice"+gi).value||0;
+  if(n||p)out.push({name:n||("Thuốc khác - "+groups[gi].group),price:p});
+ });
+ return out;
+}
+function updateSubtotal(){
+ const us=getUS(), gyneTotal=getGyne(), labs=getLabs(), drugs=getDrugs();
+ const groupsToShow=[];
+ const usItems=[];
+ if(document.getElementById("usOther")?.checked){
+   usItems.push({name:document.getElementById("usOtherName").value.trim()||"Siêu âm khác",price:+document.getElementById("usOtherPrice").value||0});
+ }else{
+   document.querySelectorAll('input[name="ultrasound"]:checked').forEach(x=>usItems.push({name:x.dataset.name||"Siêu âm",price:+x.value||0}));
+ }
+ if(usItems.length)groupsToShow.push({title:"Siêu âm",items:usItems});
+ const gyneItems=[];
+ if(document.getElementById("gyneOther")?.checked){
+   gyneItems.push({name:document.getElementById("gyneOtherName").value.trim()||"Dịch vụ khám khác",price:+document.getElementById("gyneOtherPrice").value||0});
+ }else{
+   document.querySelectorAll('input[name="gyne"]:checked').forEach(x=>gyneItems.push({name:x.dataset.name||"Khám phụ khoa",price:+x.value||0}));
+ }
+ if(gyneItems.length)groupsToShow.push({title:"Khám phụ khoa",items:gyneItems});
+ if(labs.length)groupsToShow.push({title:"Xét nghiệm",items:labs});
+ if(drugs.length)groupsToShow.push({title:"Thuốc",items:drugs});
+ const total=(Number(us.price)||0)+(Number(gyneTotal.price)||0)+labs.reduce((sum,x)=>sum+(Number(x.price)||0),0)+drugs.reduce((sum,x)=>sum+(Number(x.price)||0),0);
+ const amount=document.getElementById("subtotalAmount");
+ if(amount)amount.textContent=vnd(total);
+ const details=document.getElementById("subtotalDetails");
+ if(details){
+   if(!groupsToShow.length){details.innerHTML='<div class="subtotal-empty">Chưa chọn dịch vụ hoặc thuốc.</div>';}
+   else details.innerHTML=groupsToShow.map(group=>'<div class="subtotal-group"><div class="subtotal-group-title">'+esc(group.title)+'</div>'+group.items.map(item=>'<div class="subtotal-line"><span>'+esc(item.name)+'</span><span>'+vnd(item.price)+'</span></div>').join('')+'</div>').join('');
+ }
+ return total;
+}
+// Theo dõi cả checkbox được tạo động trong danh mục thuốc và các ô giá tự nhập.
+document.addEventListener("change",function(e){
+ if(e.target.matches('input[type="checkbox"],input[name="nipt"],input[type="radio"]'))updateSubtotal();
+});
+document.addEventListener("input",function(e){
+ if(e.target.matches('#usOtherName,#usOtherPrice,#gyneOtherName,#gyneOtherPrice,#labOtherName,#labOtherPrice,#niptCustomPrice,[id^="drugOtherName"],[id^="drugOtherPrice"]'))updateSubtotal();
+});
+
+function getPayment(){
+ const x=document.querySelector('input[name="payment"]:checked');
+ if(!x)return "";
+ return x.id==="paymentOther"?(document.getElementById("paymentOtherName").value.trim()||"Khác"):x.value;
+}
+function formData(){
+ const name=document.getElementById("patientName").value.trim();
+ if(!name){alert("Vui lòng nhập tên bệnh nhân.");return null}
+ const us=getUS(),gyne=getGyne(),labs=getLabs(),drugs=getDrugs();
+ const total=us.price+gyne.price+labs.reduce((s,x)=>s+x.price,0)+drugs.reduce((s,x)=>s+x.price,0);
+ return{date:document.getElementById("date").value||today(),name,ultrasound:us,gyne,labs,drugs,payment:getPayment(),total};
+}
+function refreshInventoryAfterReceiptChange(){
+ // Kho đọc trực tiếp các phiếu đã lưu trong localStorage; làm mới ngay sau khi dữ liệu thay đổi.
+ if(typeof window.inv5RefreshCatalog === "function"){
+  try{window.inv5RefreshCatalog()}catch(err){console.error("Không thể làm mới kho thuốc sau khi thay đổi phiếu:",err)}
+ }
+}
+function savePatient(){
+ const p=formData();if(!p)return;
+ if(editingIndex>=0){patients[editingIndex]=p;editingIndex=-1}
+ else patients.push(p);
+ save(DATA_KEY,patients);clearForm();renderTable();refreshInventoryAfterReceiptChange();
+}
+function clearForm(){
+  document.querySelectorAll(".custom input").forEach(el => el.value = "");
+
+ editingIndex=-1;document.getElementById("date").value=today();syncDateDisplay("date");document.getElementById("patientName").value="";
+ ["usOtherName","usOtherPrice","gyneOtherName","gyneOtherPrice","niptCustomPrice","labOtherName","labOtherPrice","paymentOtherName"].forEach(id=>document.getElementById(id).value="");
+ groups.forEach((g,gi)=>{document.getElementById("drugOtherName"+gi).value="";document.getElementById("drugOtherPrice"+gi).value=""});
+ document.querySelectorAll('input[type="checkbox"],input[type="radio"]').forEach(x=>x.checked=false);
+ toggle();updateSubtotal();document.getElementById("saveBtn").textContent="➕ Thêm bệnh nhân";
+}
+function editRow(i){
+ const p=patients[i];if(!p)return;editingIndex=i;
+ document.getElementById("date").value=p.date||today();syncDateDisplay("date");document.getElementById("patientName").value=p.name||"";
+ clearChecksOnly();
+ const usRaw=p.ultrasound;
+ const us=(usRaw && typeof usRaw==="object")?usRaw:{};
+ const savedUsDetail=String(us.detail ?? us.name ?? us.service ?? us.label ?? p.ultrasoundDetail ?? p.usDetail ?? p.sieuAmDetail ?? p.sieuam ?? "").trim();
+ let savedUsPrice=Number(us.price ?? us.amount ?? us.value ?? p.ultrasoundPrice ?? p.usPrice ?? p.sieuAmPrice ?? p.sieuamPrice ?? 0);
+ if(!Number.isFinite(savedUsPrice)||savedUsPrice<0)savedUsPrice=0;
+ if(savedUsPrice>=1000 && savedUsPrice%1000===0)savedUsPrice/=1000;
+ const usInputs=[...document.querySelectorAll('input[name="ultrasound"]')];
+ const normUS=v=>String(v??"").normalize("NFC").toLowerCase().replace(/\\s+/g," ").trim();
+ let matchedUs=false;
+
+ // 1) Dữ liệu mới: khôi phục theo từng dịch vụ đã lưu (tên + giá), giống cách xét nghiệm.
+ if(Array.isArray(us.items) && us.items.length){
+   us.items.forEach(item=>{
+     const exact=usInputs.find(c=>normUS(c.dataset.name)===normUS(item.name) && Number(c.value)===Number(item.price));
+     if(exact){exact.checked=true;matchedUs=true;}
+   });
+ }
+
+ // 2) Dữ liệu cũ: áp dụng đúng cách khôi phục của mục khám phụ khoa — đối chiếu tên trong detail.
+ if(!matchedUs && savedUsDetail){
+   const parts=savedUsDetail.split(",").map(v=>v.trim()).filter(Boolean);
+   parts.forEach(name=>{
+     const exact=usInputs.find(c=>normUS(c.dataset.name)===normUS(name));
+     if(exact){exact.checked=true;matchedUs=true;}
+   });
+ }
+
+ // 3) Chỉ dùng giá khi khớp duy nhất, không tự mặc định về 100k.
+ if(!matchedUs && savedUsPrice>0){
+   const byPrice=usInputs.filter(c=>Number(c.value)===savedUsPrice);
+   if(byPrice.length===1){byPrice[0].checked=true;matchedUs=true;}
+ }
+ // Không tự tích dịch vụ khác hoặc tạo ô mới nếu không xác định được lựa chọn.
+ const g=p.gyne||{};
+ if(g.detail&&!["Khám","Soi CTC","Cấy que","Tiêm thuốc TT"].includes(g.detail)){document.getElementById("gyneOther").checked=true;document.getElementById("gyneOtherName").value=g.detail;document.getElementById("gyneOtherPrice").value=g.price||0}
+ else String(g.detail||"").split(",").forEach(v=>{const x=[...document.querySelectorAll('input[name="gyne"]')].find(c=>c.dataset.name===v.trim());if(x)x.checked=true});
+ (p.labs||[]).forEach(l=>{
+  if(String(l.name).startsWith("NIPT")){document.getElementById("niptMaster").checked=true;let x=[...document.querySelectorAll('input[name="nipt"]')].find(c=>c.dataset.name===l.name&&+c.value===+l.price);if(!x)x=document.getElementById("niptCustom");if(x){x.checked=true;if(x.id==="niptCustom")document.getElementById("niptCustomPrice").value=l.price||0}}
+  else if(l.name==="XN khác"){document.getElementById("labOther").checked=true;document.getElementById("labOtherName").value=l.name;document.getElementById("labOtherPrice").value=l.price||0}
+  else{const x=[...document.querySelectorAll(".lab")].find(c=>c.dataset.name===l.name&&+c.value===+l.price);if(x)x.checked=true}
+ });
+ (p.drugs||[]).forEach(d=>{
+  let found=false;
+  groups.forEach((g,gi)=>g.items.forEach((x,ii)=>{if(x.name===d.name&&+x.price===+d.price){const c=document.querySelector('.drug[data-g="'+gi+'"][data-i="'+ii+'"]');if(c){c.checked=true;found=true}}}));
+  if(!found){const gi=groups.length-1,c=document.querySelector('.drugOther[data-g="'+gi+'"]');if(c){c.checked=true;document.getElementById("drugOtherName"+gi).value=d.name;document.getElementById("drugOtherPrice"+gi).value=d.price||0}}
+ });
+ if(p.payment==="Chuyển khoản"||p.payment==="Chuyển khoản phòng khám"||p.payment==="Chuyển khoản thuốc"||p.payment==="Tiền mặt"){const paymentValue=p.payment==="Chuyển khoản"?"Chuyển khoản phòng khám":p.payment;const x=[...document.querySelectorAll('input[name="payment"]')].find(c=>c.value===paymentValue);if(x)x.checked=true}
+ else if(p.payment){document.getElementById("paymentOther").checked=true;document.getElementById("paymentOtherName").value=p.payment}
+ toggle();updateSubtotal();document.getElementById("saveBtn").textContent="💾 Lưu thay đổi";window.scrollTo({top:0,behavior:"smooth"});
+}
+function clearChecksOnly(){document.querySelectorAll('input[type="checkbox"],input[type="radio"]').forEach(x=>x.checked=false)}
+function removeRow(i){
+ if(!patients[i])return;
+ if(!confirm("Bạn có chắc muốn xóa bệnh nhân này?"))return;
+ patients.splice(i,1);save(DATA_KEY,patients);
+ if(editingIndex===i)clearForm();else if(editingIndex>i)editingIndex--;
+ renderTable();refreshInventoryAfterReceiptChange();
+}
+window.editRow=editRow;window.removeRow=removeRow;
+
+function toggleCustom(cb, id){
+  const box = document.getElementById(id);
+  if(!box) return;
+  box.style.display = cb.checked ? "flex" : "none";
+  if(!cb.checked){
+    box.querySelectorAll("input").forEach(el => el.value = "");
+  }
+}
+
+function renderTable(){
+ const fd=document.getElementById("filterDate").value,fm=document.getElementById("filterMonth").value,q=document.getElementById("searchName").value.trim().toLowerCase();
+ const rows=patients.map((p,i)=>({p,i})).filter(({p})=>(!fd||p.date===fd)&&(!fm||String(p.date||"").startsWith(fm))&&(!q||String(p.name||"").toLowerCase().includes(q)));
+  // Khi lọc theo tháng, sắp xếp đúng thứ tự ngày tăng dần (01 → 02 → 03...).
+  if(document.getElementById("filterMonth").value){
+    rows.sort((a,b)=>{
+      const da = String(a.p?.date ?? a.date ?? "");
+      const db = String(b.p?.date ?? b.date ?? "");
+      return da.localeCompare(db);
+    });
+  }
+
+ const tbody=document.getElementById("patientTable");tbody.innerHTML="";
+ let s={us:0,gyne:0,lab:0,drug:0,total:0,transfer:0,drugTransfer:0,cash:0};
+ rows.forEach(({p,i},idx)=>{
+  const us=+p.ultrasound?.price||0,gyne=+p.gyne?.price||0,lab=(p.labs||[]).reduce((a,x)=>a+(+x.price||0),0),drug=(p.drugs||[]).reduce((a,x)=>a+(+x.price||0),0),total=us+gyne+lab+drug;
+  s.us+=us;s.gyne+=gyne;s.lab+=lab;s.drug+=drug;s.total+=total;
+  if(p.payment==="Chuyển khoản"||p.payment==="Chuyển khoản phòng khám") s.transfer+=total;
+  if(p.payment==="Chuyển khoản thuốc") s.drugTransfer+=total;
+  if(p.payment==="Tiền mặt") s.cash+=total;
+  const tr=document.createElement("tr");
+  tr.innerHTML="<td>"+(idx+1)+"</td><td>"+esc(p.date||"")+"</td><td><b>"+esc(p.name||"")+"</b></td>"+
+  "<td>"+esc(p.ultrasound?.detail||"")+"<br><span class='small'>"+vnd(us)+"</span></td>"+
+  "<td>"+esc(p.gyne?.detail||"")+"<br><span class='small'>"+vnd(gyne)+"</span></td>"+
+  "<td>"+(p.labs||[]).map(x=>"<span class='tag'>"+esc(x.name)+" ("+Number(x.price).toLocaleString("vi-VN")+"k)</span>").join("")+"<br><span class='small'>"+vnd(lab)+"</span></td>"+
+  "<td>"+(p.drugs||[]).map(x=>"<span class='tag'>"+esc(x.name)+" ("+Number(x.price).toLocaleString("vi-VN")+"k)</span>").join("")+"<br><span class='small'>"+vnd(drug)+"</span></td>"+
+  "<td>"+esc(p.payment||"Chưa chọn")+"</td><td class='money'><b>"+vnd(total)+"</b></td>"+
+  "<td><button class='edit' onclick='editRow("+i+")'>Sửa</button> <button class='danger' onclick='removeRow("+i+")'>Xóa</button></td>";
+  tbody.appendChild(tr);
+ });
+ if(!rows.length){const tr=document.createElement("tr");tr.innerHTML="<td colspan='10' class='empty'>Không có bệnh nhân trong phạm vi đang xem.</td>";tbody.appendChild(tr)}
+ document.getElementById("totalPatients").textContent=rows.length;
+ document.getElementById("totalUS").textContent=vnd(s.us);
+ document.getElementById("totalGyne").textContent=vnd(s.gyne);
+ document.getElementById("totalLab").textContent=vnd(s.lab);
+ document.getElementById("totalDrug").textContent=vnd(s.drug);
+ document.getElementById("totalTransfer").textContent=vnd(s.transfer);
+ document.getElementById("totalDrugTransfer").textContent=vnd(s.drugTransfer);
+ document.getElementById("totalCash").textContent=vnd(s.cash);
+ document.getElementById("grandTotal").textContent=vnd(s.total);
+ updateDrugQuantitySummary(rows);
+ updateLabQuantitySummary(rows);
+ document.getElementById("selectedDayTotal").textContent=fd?vnd(s.total):"—";
+ document.getElementById("summaryLabel").textContent=fd?"Tổng hợp riêng ngày "+fd:(fm?"Tổng hợp tháng "+fm:"Tổng hợp theo dữ liệu đang hiển thị");
+}
+
+function getFilteredForExport(mode){
+  const fd=document.getElementById("filterDate").value;
+  const fm=document.getElementById("filterMonth").value;
+  const q=document.getElementById("searchName").value.trim().toLowerCase();
+
+  let rows=patients.filter(p=>{
+    const date=String(p.date||"");
+    const name=String(p.name||"").toLowerCase();
+    if(q && !name.includes(q)) return false;
+    if(mode==="day") return fd ? date===fd : false;
+    if(mode==="month") return fm ? date.startsWith(fm) : false;
+    return true;
+  });
+  if(mode==="month"){
+    rows.sort((a,b)=>{
+      const da=String(a.date||"");
+      const db=String(b.date||"");
+      return da.localeCompare(db);
+    });
+  }
+  return rows;
+}
+
+function excelEsc(v){
+  return String(v ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+
+function formatExcelThousand(value){
+  // Xuất dưới dạng công thức chuỗi để Excel không biến 1.030 thành 1.03.
+  // Giá trị hiển thị vẫn đúng đơn vị nghìn đồng và giữ nguyên số 0 cuối.
+  const text=Math.round(Number(value)||0).toLocaleString("vi-VN");
+  return `="${text}"`;
+}
+
+function buildS1aExcelDocument(rows, title, includePayment=true){
+  let grand=0;
+  let patientRows="";
+
+  rows.forEach((p)=>{
+    const us=+p.ultrasound?.price||0;
+    const gyne=+p.gyne?.price||0;
+    const lab=(p.labs||[]).reduce((a,x)=>a+(+x.price||0),0);
+    const drug=(p.drugs||[]).reduce((a,x)=>a+(+x.price||0),0);
+    const total=us+gyne+lab+drug;
+    grand+=total;
+
+    const detail=[];
+    if(us>0) detail.push("Siêu âm" + (p.ultrasound?.name ? ": "+p.ultrasound.name : ""));
+    if(lab>0){
+      const labNames=(p.labs||[]).map(x=>x.name).filter(Boolean);
+      detail.push("Xét nghiệm" + (labNames.length ? ": "+labNames.join(", ") : ""));
+    }
+    if(gyne>0){
+      const gyneName=p.gyne?.name||p.gyne?.label||"";
+      detail.push("Khám phụ khoa" + (gyneName ? ": "+gyneName : ""));
+    }
+    if(drug>0){
+      const drugNames=(p.drugs||[]).map(x=>x.name).filter(Boolean);
+      detail.push("Thuốc" + (drugNames.length ? ": "+drugNames.join(", ") : ""));
+    }    const description=detail.length ? detail.join("; ") : "Doanh thu bán hàng hóa, dịch vụ";
+    // Chuẩn hóa tên phương thức thanh toán khi xuất Excel, đồng thời tương thích dữ liệu cũ.
+    const paymentMethod = p.payment === "Chuyển khoản"
+      ? "Chuyển khoản phòng khám"
+      : (p.payment === "Chuyển khoản phòng khám" || p.payment === "Chuyển khoản thuốc" || p.payment === "Tiền mặt" || p.payment === "Khác"
+        ? p.payment : (p.payment || ""));
+
+    patientRows += `<tr>
+      <td>${excelEsc(formatDate(p.date||""))}</td>
+      <td>${excelEsc(description)}</td>
+      <td class="num excel-amount">${formatExcelThousand(total)}</td>
+      ${includePayment ? `<td>${excelEsc(paymentMethod)}</td>` : ""}
+    </tr>`;
+  });
+
+  if(!patientRows){
+    patientRows=includePayment ? '<tr><td></td><td></td><td></td><td></td></tr>' : '<tr><td></td><td></td><td></td></tr>';
+  }
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>${excelEsc(title)}</title>
+<style>
+@page{size:A4 portrait;margin:15mm}
+body{font-family:"Times New Roman",Arial,sans-serif;font-size:13pt;color:#000}
+.header{margin-bottom:8px;line-height:1.45}
+.center{text-align:center}
+h1{font-size:16pt;text-align:center;margin:8px 0 2px;font-weight:bold}
+.sub{text-align:center;font-size:13pt;margin:0 0 10px}
+.info{line-height:1.55}
+.info strong{font-weight:bold}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+th,td{border:1px solid #000;padding:7px 6px;vertical-align:middle}
+th{text-align:center;font-weight:bold}
+.col-a{width:18%}.col-b{width:42%}.col-c{width:20%}.col-d{width:20%}
+.num{text-align:right}
+.excel-amount{mso-number-format:"\@";white-space:nowrap}
+.total td{font-weight:bold}
+.sign{text-align:right;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="info">
+  <strong>HỘ, CÁ NHÂN KINH DOANH:</strong> PHÒNG KHÁM CHUYÊN KHOA PHỤ SẢN BS HÙNG<br>
+  <strong>Địa chỉ:</strong> 169A Lê Lợi, Phường Nam Đông Hà, Tỉnh Quảng Trị<br>
+  <strong>Mã số thuế:</strong> 045091005206
+</div>
+
+<h1>SỔ DOANH THU BÁN HÀNG HÓA, DỊCH VỤ</h1>
+<div class="sub"><strong>Địa điểm kinh doanh:</strong> ............................................................</div>
+<div class="info"><strong>Kỳ kê khai:</strong> ${excelEsc(title.replace(/^Báo cáo thu tiền /,""))}</div>
+<div class="info"><strong>Đơn vị tính:</strong> nghìn đồng</div>
+
+<table>
+<thead>
+<tr>
+  <th class="col-a">Ngày tháng</th>
+  <th class="col-b">Diễn giải</th>
+  <th class="col-c">Số tiền</th>
+  ${includePayment ? '<th class="col-d">Hình thức thanh toán</th>' : ''}
+</tr>
+<tr>
+  <th>A</th><th>B</th><th>1</th>${includePayment ? '<th></th>' : ''}
+</tr>
+</thead>
+<tbody>
+${patientRows}
+<tr class="total">
+  <td></td>
+  <td>Tổng cộng</td>
+  <td class="num excel-amount">${formatExcelThousand(grand)}</td>
+  ${includePayment ? '<td></td>' : ''}
+</tr>
+</tbody>
+</table>
+
+<div class="sign">Ngày ...... tháng ...... năm ......<br><br>
+<strong>NGƯỜI ĐẠI DIỆN HỘ KINH DOANH/<br>CÁ NHÂN KINH DOANH</strong><br>
+<em>(Ký, ghi rõ họ tên, đóng dấu (nếu có))</em></div>
+</body>
+</html>`;
+}
+
+function openExcelPreview(rows, title, filename){
+  try{
+    const doc=buildS1aExcelDocument(rows,title);
+    const blob=new Blob(["\\ufeff",doc],{type:"application/vnd.ms-excel"});
+    const url=URL.createObjectURL(blob);
+    const w=window.open(url,"_blank");
+    if(!w){
+      alert("Trình duyệt đang chặn cửa sổ mới. Anh hãy cho phép cửa sổ bật lên (pop-up) cho trang này.");
+    }
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(err){
+    console.error(err);
+    alert("Không mở được file Excel: "+(err.message||err));
+  }
+}
+
+function buildExcelFile(rows, title, filename, includePayment=true){
+  try{
+    const htmlDoc=buildS1aExcelDocument(rows,title,includePayment);
+    const blob=new Blob(["\\ufeff",htmlDoc],{type:"application/vnd.ms-excel"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.style.display="none";
+    a.href=url;
+    a.download=filename.endsWith(".xls")?filename:(filename+".xls");
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{
+      a.remove();
+      URL.revokeObjectURL(url);
+    },1500);
+  }catch(err){
+    console.error(err);
+    alert("Không thể tạo file Excel: "+(err.message||err));
+  }
+}
+
+function exportExcelDay(){
+  const fd=document.getElementById("filterDate").value;
+  if(!fd){
+    alert("Anh hãy chọn ngày ở ô “Tính riêng ngày” trước khi xuất Excel.");
+    return;
+  }
+  const rows=getFilteredForExport("day");
+  buildExcelFile(rows,"Báo cáo thu tiền ngày "+formatDate(fd),"so_thu_tien_bs_hung_"+fd+".xls");
+}
+
+function exportExcelMonth(){
+  const fm=document.getElementById("filterMonth").value;
+  if(!fm){
+    alert("Anh hãy chọn tháng ở ô “Lọc theo tháng” trước khi xuất Excel.");
+    return;
+  }
+  const rows=getFilteredForExport("month");
+  buildExcelFile(rows,"Báo cáo thu tiền tháng "+fm,"so_thu_tien_bs_hung_"+fm+".xls");
+}
+
+function getPaymentExportContext(){
+  const fm=document.getElementById("filterMonth").value;
+  const fd=document.getElementById("filterDate").value;
+  if(fm){
+    return {rows:getFilteredForExport("month"), period:"tháng "+fm, suffix:fm};
+  }
+  if(fd){
+    return {rows:getFilteredForExport("day"), period:"ngày "+formatDate(fd), suffix:fd};
+  }
+  return null;
+}
+
+function exportPaymentExcel(paymentType){
+  const ctx=getPaymentExportContext();
+  if(!ctx){
+    alert("Anh hãy chọn tháng ở ô “Lọc theo tháng” hoặc chọn ngày ở ô “Tính riêng ngày” trước khi xuất Excel.");
+    return;
+  }
+  const rows=ctx.rows.filter(p=>{
+    const payment=p.payment||"";
+    if(paymentType==="clinic") return payment==="Chuyển khoản phòng khám" || payment==="Chuyển khoản";
+    return payment==="Chuyển khoản thuốc";
+  });
+  const label=paymentType==="clinic" ? "Chuyển khoản phòng khám" : "Chuyển khoản thuốc";
+  const safeSuffix=ctx.suffix.replace(/[^0-9-]/g,"");
+  const prefix=paymentType==="clinic" ? "so_s1a_hkd_ck_phong_kham_" : "so_s1a_hkd_ck_thuoc_";
+  buildExcelFile(rows,"S1a-HKD "+label+" "+ctx.period,prefix+safeSuffix+".xls",false);
+}
+
+function exportCSV(){
+ const fd=document.getElementById("filterDate").value,fm=document.getElementById("filterMonth").value,q=document.getElementById("searchName").value.trim().toLowerCase();
+ const rows=patients.filter(p=>(!fd||p.date===fd)&&(!fm||String(p.date||"").startsWith(fm))&&(!q||String(p.name||"").toLowerCase().includes(q)));
+ const headers=["STT","Ngày","Tên BN","Siêu âm","Khám phụ khoa","Xét nghiệm","Thuốc","Phương thức TT","Thành tiền"];
+ const ce=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
+ const data=[headers,...rows.map((p,i)=>{
+  const us=+p.ultrasound?.price||0,gyne=+p.gyne?.price||0,lab=(p.labs||[]).reduce((a,x)=>a+(+x.price||0),0),drug=(p.drugs||[]).reduce((a,x)=>a+(+x.price||0),0);
+  return[i+1,p.date,p.name,(p.ultrasound?.detail||"")+" "+us+"k",(p.gyne?.detail||"")+" "+gyne+"k",(p.labs||[]).map(x=>x.name+" "+x.price+"k").join("; "),(p.drugs||[]).map(x=>x.name+" "+x.price+"k").join("; "),p.payment||"", (us+gyne+lab+drug)+"k"];
+ })];
+ const blob=new Blob(["\ufeff"+data.map(r=>r.map(ce).join(",")).join("\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="so_thu_tien_bs_hung_"+(fd||fm||"tat-ca")+".csv";a.click();URL.revokeObjectURL(a.href);
+}
+
+document.getElementById("saveBtn").addEventListener("click",savePatient);
+document.getElementById("clearBtn").addEventListener("click",clearForm);
+document.getElementById("settingsBtn").addEventListener("click",()=>{document.getElementById("settingsPanel").classList.toggle("show");renderSettings()});
+function saveDrugSettings(){
+  // Làm việc trên bản sao; chỉ thay danh mục đang dùng sau khi localStorage lưu và đọc kiểm tra thành công.
+  const nextGroups = JSON.parse(JSON.stringify(groups));
+
+  // Cập nhật tên/giá các thuốc hiện có theo đúng nhóm và chỉ số.
+  document.querySelectorAll('#drugSettings input[data-n]').forEach(nInput=>{
+    const key = nInput.getAttribute("data-n") || "";
+    const parts = key.split("-");
+    const gi = Number(parts[0]), ii = Number(parts[1]);
+    if(!Number.isInteger(gi) || !Number.isInteger(ii) || !nextGroups[gi] || !nextGroups[gi].items[ii]) return;
+    const pInput = document.querySelector('#drugSettings input[data-p="'+key+'"]');
+    const newName = nInput.value.trim();
+    const rawPrice = pInput ? pInput.value.trim() : "";
+    const newPrice = rawPrice === "" ? NaN : Number(rawPrice);
+    if(newName) nextGroups[gi].items[ii].name = newName;
+    if(Number.isFinite(newPrice) && newPrice >= 0) nextGroups[gi].items[ii].price = newPrice;
+  });
+
+  // Thêm thuốc ở tất cả nhóm có tên cụ thể, bao gồm Thuốc trẻ em; bỏ qua nhóm Khác.
+  let addedCount = 0;
+  const duplicateNames = [];
+  for(let gi=0; gi<nextGroups.length; gi++){
+    const group = nextGroups[gi];
+    if(!group || String(group.group||"").trim().toLocaleLowerCase("vi-VN")==="khác") continue;
+    const nameInput = document.querySelector('#drugSettings input[data-add-group="'+gi+'"]');
+    const priceInput = document.querySelector('#drugSettings input[data-add-price-group="'+gi+'"]');
+    const name = nameInput ? nameInput.value.trim() : "";
+    const priceText = priceInput ? priceInput.value.trim() : "";
+    if(!name) continue;
+    if(priceText !== "" && (!Number.isFinite(Number(priceText)) || Number(priceText) < 0)){
+      alert('Giá thuốc "'+name+'" chưa hợp lệ. Anh vui lòng nhập giá bằng nghìn đồng.');
+      if(priceInput) priceInput.focus();
+      return;
+    }
+    const exists = group.items.some(d=>String(d.name||"").trim().toLocaleLowerCase("vi-VN")===name.toLocaleLowerCase("vi-VN"));
+    if(exists){ duplicateNames.push(name); continue; }
+    group.items.push({name:name, price:priceText==="" ? 0 : Number(priceText)});
+    addedCount++;
+  }
+
+  try{
+    const serialized = JSON.stringify(nextGroups);
+    localStorage.setItem(DRUG_KEY, serialized);
+    const verify = JSON.parse(localStorage.getItem(DRUG_KEY) || "null");
+    if(!Array.isArray(verify) || verify.length !== nextGroups.length) throw new Error("Dữ liệu danh mục sau khi lưu không khớp.");
+    groups = verify;
+    renderGroups();
+    renderSettings();
+    try{
+      if(typeof window.inv5RefreshCatalog === "function") window.inv5RefreshCatalog();
+    }catch(refreshErr){ console.error("Danh mục đã lưu; làm mới kho gặp lỗi:", refreshErr); }
+    let msg = "Đã lưu cài đặt thuốc thành công.";
+    if(addedCount) msg += " Đã thêm " + addedCount + " thuốc mới.";
+    if(duplicateNames.length) msg += " Các thuốc đã tồn tại nên không thêm trùng: " + duplicateNames.join(", ") + ".";
+    alert(msg);
+  }catch(err){
+    console.error("Lỗi lưu danh mục thuốc:", err);
+    alert("Không lưu được danh mục thuốc vào trình duyệt. Anh đừng đóng trang; hãy thử lại hoặc sao lưu dữ liệu trước khi thao tác tiếp.");
+  }
+}
+document.getElementById("saveDrugSettings").addEventListener("click", saveDrugSettings);
+document.getElementById("labSettingsBtn").addEventListener("click",()=>{document.getElementById("labSettingsPanel").classList.toggle("show");renderLabSettings()});
+document.getElementById("usSettingsBtn").addEventListener("click",()=>{document.getElementById("usSettingsPanel").classList.toggle("show");renderUSSettings()});
+document.getElementById("saveUsSettings").addEventListener("click", saveUSSettings);
+document.getElementById("gyneSettingsBtn").addEventListener("click",()=>{document.getElementById("gyneSettingsPanel").classList.toggle("show");renderGyneSettings()});
+document.getElementById("saveGyneSettings").addEventListener("click", saveGyneSettings);
+document.getElementById("saveLabSettings").addEventListener("click",saveLabSettings);
+document.getElementById("exportDayBtn").addEventListener("click",exportExcelDay);
+document.getElementById("exportMonthBtn").addEventListener("click",exportExcelMonth);
+document.getElementById("exportClinicTransferBtn").addEventListener("click",()=>exportPaymentExcel("clinic"));
+document.getElementById("exportDrugTransferBtn").addEventListener("click",()=>exportPaymentExcel("drug"));
+document.getElementById("excelFallbackBtn").addEventListener("click",()=>{
+  const fd=document.getElementById("filterDate").value;
+  const fm=document.getElementById("filterMonth").value;
+  if(fd){
+    const rows=getFilteredForExport("day");
+    openExcelPreview(rows,"Báo cáo thu tiền ngày "+formatDate(fd),"so_thu_tien_bs_hung_"+fd+".xls");
+  }else if(fm){
+    const rows=getFilteredForExport("month");
+    openExcelPreview(rows,"Báo cáo thu tiền tháng "+fm,"so_thu_tien_bs_hung_"+fm+".xls");
+  }else{
+    alert("Anh hãy chọn ngày hoặc tháng trước.");
+  }
+});
+["filterDate","filterMonth","searchName"].forEach(id=>document.getElementById(id).addEventListener("input",renderTable));
+document.getElementById("showAllBtn").addEventListener("click",()=>{document.getElementById("filterDate").value="";syncDateDisplay("filterDate");document.getElementById("filterMonth").value="";document.getElementById("searchName").value="";renderTable()});
+
+renderGroups();renderSettings();renderGyneSettings();renderLabSettings();toggle();renderTable();
+})();
+
+function getSelectedDrugNames(patient){
+  const result = [];
+  if(!patient) return result;
+
+  let drugs = patient.drugs ?? patient.drug ?? patient.thuoc ?? [];
+
+  if(!Array.isArray(drugs)){
+    if(drugs && typeof drugs === "object") drugs = Object.values(drugs);
+    else drugs = [];
+  }
+
+  drugs.forEach(d=>{
+    if(typeof d === "string"){
+      const name = d.trim();
+      if(name && name !== "Khác") result.push(name);
+      return;
+    }
+
+    if(!d || typeof d !== "object") return;
+
+    let name = d.name ?? d.ten ?? d.label ?? d.value ?? "";
+    name = String(name).trim();
+
+    if(!name || name === "Khác"){
+      const customName =
+        d.customName ??
+        d.otherName ??
+        d.tenKhac ??
+        d.other ??
+        "";
+      if(String(customName).trim()) name = String(customName).trim();
+    }
+
+    if(name && name !== "Khác") result.push(name);
+  });
+
+  // Hỗ trợ trường hợp thuốc "Khác" được lưu riêng.
+  const custom = patient.drugCustom ?? patient.customDrug;
+  if(custom && typeof custom === "object"){
+    const cname = custom.name ?? custom.customName ?? custom.ten ?? "";
+    if(String(cname).trim()) result.push(String(cname).trim());
+  }
+
+  return result;
+}
+
+function updateDrugQuantitySummary(rows){
+  const box = document.getElementById("drugQuantityList");
+  if(!box) return;
+
+  const counts = {};
+  (Array.isArray(rows) ? rows : []).forEach(item=>{
+    const p = item && item.p ? item.p : item;
+    getSelectedDrugNames(p).forEach(name=>{
+      counts[name] = (counts[name] || 0) + 1;
+    });
+  });
+
+  const names = Object.keys(counts).sort((a,b)=>a.localeCompare(b,"vi"));
+
+  if(!names.length){
+    box.innerHTML = '<div class="muted">Chưa có thuốc nào được bán trong ngày.</div>';
+    return;
+  }
+
+  box.innerHTML = names.map(name =>
+    '<div class="drug-quantity-item"><span>'+escapeHtml(name)+'</span><span class="qty">'+counts[name]+'</span></div>'
+  ).join("");
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+
+function getSelectedLabNames(patient){
+  const result=[];
+  if(!patient) return result;
+  let labs=patient.labs ?? patient.lab ?? patient.xetnghiem ?? [];
+  if(!Array.isArray(labs)){
+    if(labs && typeof labs === "object") labs=Object.values(labs);
+    else labs=[];
+  }
+  labs.forEach(x=>{
+    if(typeof x === "string"){
+      const name=x.trim();
+      if(name && name !== "XN khác") result.push(name);
+      return;
+    }
+    if(!x || typeof x !== "object") return;
+    let name=x.name ?? x.ten ?? x.label ?? x.value ?? "";
+    name=String(name).trim();
+    if(!name || name === "XN khác"){
+      const customName=x.customName ?? x.otherName ?? x.tenKhac ?? x.other ?? "";
+      if(String(customName).trim()) name=String(customName).trim();
+    }
+    if(name && name !== "XN khác") result.push(name);
+  });
+  const custom=patient.labCustom ?? patient.customLab;
+  if(custom && typeof custom === "object"){
+    const cname=custom.name ?? custom.customName ?? custom.ten ?? "";
+    if(String(cname).trim()) result.push(String(cname).trim());
+  }
+  return result;
+}
+
+function updateLabQuantitySummary(rows){
+  const box=document.getElementById("labQuantityList");
+  if(!box) return;
+  const counts={};
+  (Array.isArray(rows)?rows:[]).forEach(item=>{
+    const p=item && item.p ? item.p : item;
+    getSelectedLabNames(p).forEach(name=>{counts[name]=(counts[name]||0)+1;});
+  });
+  const names=Object.keys(counts).sort((a,b)=>a.localeCompare(b,"vi"));
+  if(!names.length){
+    box.innerHTML='<div class="muted">Chưa có xét nghiệm nào được thực hiện trong ngày.</div>';
+    return;
+  }
+  box.innerHTML=names.map(name=>
+    '<div class="drug-quantity-item"><span>'+escapeHtml(name)+'</span><span class="qty">'+counts[name]+'</span></div>'
+  ).join("");
+}
+
+
+/* ACCORDION_234 */
+function setupSections234(){
+  const wanted = ["2. Khám phụ khoa","3. Xét nghiệm","4. Thuốc"];
+  const titles = Array.from(document.querySelectorAll(".section-title"));
+
+  titles.forEach((title)=>{
+    const text = title.textContent.trim().replace(/\s+/g," ");
+    if(!wanted.some(x=>text === x || text.includes(x))) return;
+    if(title.dataset.accordion234==="1") return;
+
+    title.dataset.accordion234="1";
+    title.classList.add("collapsible-title");
+
+    // Lấy toàn bộ phần tử sau tiêu đề này cho đến tiêu đề section tiếp theo.
+    const controlled=[];
+    let node=title.nextElementSibling;
+    while(node){
+      if(node.classList && node.classList.contains("section-title")) break;
+      controlled.push(node);
+      node=node.nextElementSibling;
+    }
+
+    // Mặc định: thu gọn.
+    controlled.forEach(el=>el.classList.add("acc-hidden"));
+    title.classList.add("is-collapsed");
+
+    title.addEventListener("click",function(){
+      const closed=title.classList.toggle("is-collapsed");
+      controlled.forEach(el=>el.classList.toggle("acc-hidden",closed));
+    });
+  });
+}
+
+// Chạy sau khi DOM hiện hữu.
+setupSections234();
+window.addEventListener("load",setupSections234);
+
+</script>
+
+<style id="inv-css-final">
+.inv5{margin-top:18px;border:1px solid #ddd;border-radius:12px;background:#fff;padding:14px}
+.inv5-toggle{width:100%;border:1px solid #ddd;background:#f7f7f7;border-radius:9px;padding:11px 14px;font-size:16px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.inv5-content{display:none;margin-top:12px}
+.inv5-content.open{display:block}
+.inv5-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.inv5-tabs button{border:1px solid #ccc;background:#f7f7f7;border-radius:8px;padding:8px 12px;cursor:pointer}
+.inv5-tabs button.active{background:#222;color:#fff}
+.inv5-panel{display:none}.inv5-panel.active{display:block}
+.inv5-grid{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:10px;align-items:end}
+.inv5-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.inv5-grid input,.inv5-grid select{padding:8px;border:1px solid #ccc;border-radius:7px}
+.inv5-btn{margin-top:10px;padding:9px 12px;border:0;border-radius:8px;cursor:pointer}
+.inv5-table-wrap{overflow:auto;margin-top:12px}
+.inv5-table{width:100%;border-collapse:collapse}
+.inv5-table th,.inv5-table td{border:1px solid #ddd;padding:7px;white-space:nowrap}
+.inv5-table th{background:#f3f3f3}
+.inv5-summary{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.inv5-card{border:1px solid #ddd;border-radius:9px;padding:10px;text-align:center;background:#fafafa}
+.inv5-card span{display:block;font-size:12px;color:#666}.inv5-card b{font-size:20px}
+@media(max-width:850px){.inv5-grid,.inv5-summary{grid-template-columns:repeat(2,minmax(140px,1fr))}}
+@media(max-width:600px){.inv5-grid,.inv5-summary{grid-template-columns:1fr}}
+</style>
+
+<section class="inv5" id="inv5Section">
+  <button type="button" class="inv5-toggle" id="inv5Toggle">
+    <span>5. Quản lý kho thuốc</span><span id="inv5Arrow">▶</span>
+  </button>
+
+  <div class="inv5-content" id="inv5Content">
+    <div class="inv5-tabs">
+      <button type="button" class="active" data-inv5-tab="stock">📦 Tồn kho</button>
+      <button type="button" data-inv5-tab="import">➕ Nhập kho</button>
+      <button type="button" data-inv5-tab="count">🔎 Kiểm kê</button>
+      <button type="button" data-inv5-tab="history">📜 Lịch sử</button>
+    </div>
+
+    <div class="inv5-panel active" id="inv5-stock">
+      <div class="inv5-summary">
+        <div class="inv5-card"><span>Số mặt hàng</span><b id="inv5ItemCount">0</b></div>
+        <div class="inv5-card"><span>Tổng tồn hệ thống</span><b id="inv5Total">0</b></div>
+        <div class="inv5-card"><span>Sắp hết</span><b id="inv5Low">0</b></div>
+        <div class="inv5-card"><span>Thuốc đã bán hôm nay</span><b id="inv5TodaySold">0</b></div>
+      </div>
+      <div id="inv5StockLegend" style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:13px">
+  <span>⬜ 0 hộp</span>
+  <span>🔴 1–5 hộp</span>
+  <span>🟡 6–10 hộp</span>
+  <span>🟢 Trên 10 hộp</span>
+</div>
+<div class="inv5-table-wrap">
+        <table class="inv5-table">
+          <thead><tr><th>STT</th><th>Tên thuốc</th><th>Đơn vị</th><th>Tồn đầu</th><th>Nhập thêm</th><th>Đã bán/sử dụng</th><th>Tồn hệ thống</th></tr></thead>
+          <tbody id="inv5StockBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="inv5-panel" id="inv5-import">
+      <div class="inv5-grid">
+        <label>Ngày nhập<input type="date" id="inv5InDate"></label>
+        <label>Thuốc<select id="inv5InDrug"></select></label>
+        <label>Số lượng nhập<input type="number" id="inv5InQty" min="1" step="1"></label>
+        <label>Ghi chú<input type="text" id="inv5InNote"></label>
+      </div>
+      <button type="button" class="inv5-btn" id="inv5SaveIn">➕ Lưu nhập kho</button>
+      <div class="inv5-table-wrap">
+        <table class="inv5-table"><thead><tr><th>Ngày</th><th>Thuốc</th><th>Số lượng</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+        <tbody id="inv5InBody"></tbody></table>
+      </div>
+    </div>
+
+    <div class="inv5-panel" id="inv5-count">
+      <div class="inv5-grid">
+        <label>Ngày kiểm kê<input type="date" id="inv5CountDate"></label>
+        <label>Thuốc<select id="inv5CountDrug"></select></label>
+        <label>Số lượng thực tế<input type="number" id="inv5CountQty" min="0" step="1"></label>
+        <label>Ghi chú<input type="text" id="inv5CountNote"></label>
+      </div>
+      <button type="button" class="inv5-btn" id="inv5SaveCount">💾 Lưu kiểm kê</button>
+      <div class="inv5-table-wrap">
+        <table class="inv5-table"><thead><tr><th>Ngày</th><th>Thuốc</th><th>Tồn hệ thống</th><th>Thực tế</th><th>Chênh lệch</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+        <tbody id="inv5CountBody"></tbody></table>
+      </div>
+    </div>
+
+    <div class="inv5-panel" id="inv5-history">
+      <div class="inv5-table-wrap">
+        <table class="inv5-table"><thead><tr><th>Ngày</th><th>Loại</th><th>Thuốc</th><th>Số lượng</th><th>Ghi chú</th></tr></thead>
+        <tbody id="inv5HistoryBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="inv5-js">
+(function(){
+"use strict";
+const INV5_DRUGS = ['Premax','PrePlus','Pre sau sinh','Elevitmon','US-DHA','Canxinano','Canxi nước','Canxi Oste','D3 Nordic','D3 Ocean','D3-Ddrops','D3K2 Sunday','D3K2 Biamicus','DHA Nordic','DHA Bioamicus','DHA Úc','Neubiotic','Optibac','femfresh tím','femfresh hồng','Gyntizol'];
+const INV5_ITEMS_KEY="bs_hung_inv5_items";
+const INV5_IN_KEY="bs_hung_inv5_in";
+const INV5_COUNT_KEY="bs_hung_inv5_count";
+const INV5_HIST_KEY="bs_hung_inv5_hist";
+const q=id=>document.getElementById(id);
+function inv5Load(k,d){try{const x=JSON.parse(localStorage.getItem(k));return x===null?d:x}catch(e){return d}}
+function inv5Save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function inv5Today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function inv5Esc(s){return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function inv5Patients(){
+  try{
+    const key=(typeof DATA_KEY!=="undefined")?DATA_KEY:"bs_hung_income_daily_v11";
+    const x=JSON.parse(localStorage.getItem(key)||"[]");
+    return Array.isArray(x)?x:[];
+  }catch(e){return []}
+}
+let inv5Items=inv5Load(INV5_ITEMS_KEY,[]);
+let inv5Imports=inv5Load(INV5_IN_KEY,[]);
+let inv5Counts=inv5Load(INV5_COUNT_KEY,[]);
+let inv5History=inv5Load(INV5_HIST_KEY,[]);
+
+function inv5CurrentCatalog(){
+  const names=[];
+  try{
+    const raw=localStorage.getItem("bs_hung_drugs_daily_v11");
+    const gs=raw?JSON.parse(raw):[];
+    if(Array.isArray(gs)){
+      gs.filter(g=>String(g&&g.group||"").trim().toLowerCase()!=="khác").forEach(g=>{
+        (Array.isArray(g.items)?g.items:[]).forEach(d=>{
+          const n=String(d&&d.name||"").trim();
+          if(n && n!=="Khác" && !names.includes(n)) names.push(n);
+        });
+      });
+    }
+  }catch(e){}
+  names.forEach(n=>{if(!INV5_DRUGS.includes(n)) INV5_DRUGS.push(n);});
+  return names;
+}
+
+function inv5SyncItems(){
+  const catalog=inv5CurrentCatalog();
+  const allowed=catalog.length?catalog:INV5_DRUGS;
+
+  allowed.forEach(n=>{
+    if(!inv5Items.some(x=>x.name===n)){
+      inv5Items.push({
+        id:"I"+Date.now()+Math.random(),
+        name:n,
+        unit:"Hộp",
+        opening:0,
+        warning:5
+      });
+    }
+  });
+
+  // Giữ đồng bộ kho với tất cả thuốc trong hàng 1-7; hàng 8 Khác là ô nhập tự do, không phải danh mục kho.
+  inv5Items=inv5Items.filter(x=>allowed.includes(x.name));
+  inv5Save(INV5_ITEMS_KEY,inv5Items);
+}
+
+// Cho phép phần Cài đặt thuốc gọi cập nhật kho sau khi thêm sản phẩm.
+window.inv5RefreshCatalog=function(){
+  if(typeof inv5Refresh==="function") inv5Refresh();
+};
+function inv5Sold(name,to){
+  let n=0;
+  inv5Patients().forEach(p=>{
+    const dt=String(p.date||"");
+    if(to&&dt>to)return;
+    (Array.isArray(p.drugs)?p.drugs:[]).forEach(d=>{
+      if(String(d&&d.name||"").trim()===name)n++;
+    });
+  });
+  return n;
+}
+function inv5Imported(name,to){
+  return inv5Imports.filter(x=>x.drug===name&&(!to||x.date<=to)).reduce((s,x)=>s+Number(x.qty||0),0);
+}
+function inv5System(item,to){return Number(item.opening||0)+inv5Imported(item.name,to)-inv5Sold(item.name,to)}
+function inv5LatestCount(name,to){
+  const a=inv5Counts.filter(x=>x.drug===name&&(!to||x.date<=to)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return a.length?Number(a[0].qty):null;
+}
+function inv5RefreshSelects(){
+  const list=inv5Items.slice().sort((a,b)=>a.name.localeCompare(b.name,"vi"));
+  ["inv5InDrug","inv5CountDrug"].forEach(id=>{
+    const e=q(id);if(!e)return;
+    e.innerHTML=list.map(x=>'<option value="'+inv5Esc(x.name)+'">'+inv5Esc(x.name)+'</option>').join("");
+  });
+}
+function inv5RenderStock(){
+  inv5SyncItems();
+  const b=q("inv5StockBody");
+  if(!b)return;
+
+  let total=0,low=0,todaySoldTotal=0;
+  const currentDay=inv5Today();
+
+  b.innerHTML=inv5Items.slice().sort((a,b)=>a.name.localeCompare(b.name,"vi")).map((it,i)=>{
+    const system=Number(inv5System(it))||0;
+    const soldQty=Number(inv5Sold(it.name))||0;
+    const soldToday=Number(inv5Sold(it.name,currentDay))||0;
+
+    total+=system;
+    todaySoldTotal+=soldToday;
+
+    let rowClass="";
+    if(system>=1 && system<=5){
+      rowClass="inv5-row-red";
+      low++;
+    }else if(system>=6 && system<=10){
+      rowClass="inv5-row-yellow";
+    }else if(system>10){
+      rowClass="inv5-row-green";
+    }
+    // system === 0: không gán class => nền trắng mặc định.
+
+    return '<tr class="'+rowClass+'"><td>'+(i+1)+'</td><td>'+inv5Esc(it.name)+'</td><td>'+inv5Esc(it.unit||"Hộp")+'</td><td>'+Number(it.opening||0)+'</td><td>'+inv5Imported(it.name)+'</td><td>'+soldQty+'</td><td><b>'+system+'</b></td></tr>';
+  }).join("")||'<tr><td colspan="7">Chưa có dữ liệu thuốc.</td></tr>';
+
+  q("inv5ItemCount").textContent=inv5Items.length;
+  q("inv5Total").textContent=total;
+  q("inv5Low").textContent=low;
+  q("inv5TodaySold").textContent=todaySoldTotal;
+}
+function inv5RenderImport(){
+  const b=q("inv5InBody");if(!b)return;
+  b.innerHTML=inv5Imports.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>
+    '<tr><td>'+x.date+'</td><td>'+inv5Esc(x.drug)+'</td><td>'+x.qty+'</td><td>'+inv5Esc(x.note||"")+'</td><td><button type="button" data-inv5-del-in="'+x.id+'">Xóa</button></td></tr>'
+  ).join("")||'<tr><td colspan="5">Chưa có phiếu nhập.</td></tr>';
+}
+function inv5RenderCount(){
+  const b=q("inv5CountBody");if(!b)return;
+  b.innerHTML=inv5Counts.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>{
+    const it=inv5Items.find(y=>y.name===x.drug),sys=it?inv5System(it,x.date):0;
+    return '<tr><td>'+x.date+'</td><td>'+inv5Esc(x.drug)+'</td><td>'+sys+'</td><td>'+x.qty+'</td><td>'+(Number(x.qty)-sys)+'</td><td>'+inv5Esc(x.note||"")+'</td><td><button type="button" data-inv5-del-count="'+x.id+'">Xóa</button></td></tr>';
+  }).join("")||'<tr><td colspan="7">Chưa có dữ liệu kiểm kê.</td></tr>';
+}
+function inv5RenderHistory(){
+  const b=q("inv5HistoryBody");if(!b)return;
+  const rows=inv5History.slice();
+  const catalogNames=new Set(inv5CurrentCatalog());
+  inv5Patients().forEach(p=>(Array.isArray(p.drugs)?p.drugs:[]).forEach(d=>{
+    const n=String(d&&d.name||"").trim();
+    if(n&&(catalogNames.has(n)||INV5_DRUGS.includes(n)))rows.push({date:p.date||"",type:"Bán/sử dụng",drug:n,qty:1,note:"Tự động từ sổ thu tiền"});
+  }));
+  rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  b.innerHTML=rows.map(x=>'<tr><td>'+inv5Esc(x.date)+'</td><td>'+inv5Esc(x.type)+'</td><td>'+inv5Esc(x.drug)+'</td><td>'+x.qty+'</td><td>'+inv5Esc(x.note||"")+'</td></tr>').join("")||'<tr><td colspan="5">Chưa có lịch sử.</td></tr>';
+}
+function inv5Refresh(){inv5SyncItems();inv5RefreshSelects();inv5RenderStock();inv5RenderImport();inv5RenderCount();inv5RenderHistory()}
+function inv5Setup(){
+  const s=q("inv5Section");if(!s)return;
+  q("inv5Toggle").addEventListener("click",()=>{
+    const open=q("inv5Content").classList.toggle("open");q("inv5Arrow").textContent=open?"▼":"▶";
+  });
+  s.querySelectorAll("[data-inv5-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+    s.querySelectorAll("[data-inv5-tab]").forEach(x=>x.classList.remove("active"));
+    s.querySelectorAll(".inv5-panel").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");q("inv5-"+btn.dataset.inv5Tab).classList.add("active");
+  }));
+  q("inv5InDate").value=inv5Today();q("inv5CountDate").value=inv5Today();
+  q("inv5SaveIn").addEventListener("click",()=>{
+    const date=q("inv5InDate").value||inv5Today(),drug=q("inv5InDrug").value,qty=Number(q("inv5InQty").value),note=q("inv5InNote").value.trim();
+    if(!drug||qty<=0){alert("Hãy chọn thuốc và nhập số lượng hợp lệ.");return}
+    const id="IN"+Date.now();inv5Imports.push({id,date,drug,qty,note});inv5History.push({id:"H"+id,date,type:"Nhập kho",drug,qty,note});
+    inv5Save(INV5_IN_KEY,inv5Imports);inv5Save(INV5_HIST_KEY,inv5History);q("inv5InQty").value="";q("inv5InNote").value="";inv5Refresh();
+  });
+  q("inv5SaveCount").addEventListener("click",()=>{
+    const date=q("inv5CountDate").value||inv5Today(),drug=q("inv5CountDrug").value,qty=Number(q("inv5CountQty").value),note=q("inv5CountNote").value.trim();
+    if(!drug||qty<0){alert("Hãy nhập số lượng kiểm kê hợp lệ.");return}
+    const old=inv5Counts.find(x=>x.drug===drug&&x.date===date);
+    if(old){old.qty=qty;old.note=note}else{const id="CT"+Date.now();inv5Counts.push({id,date,drug,qty,note});inv5History.push({id:"H"+id,date,type:"Kiểm kê",drug,qty,note})}
+    inv5Save(INV5_COUNT_KEY,inv5Counts);inv5Save(INV5_HIST_KEY,inv5History);q("inv5CountQty").value="";q("inv5CountNote").value="";inv5Refresh();
+  });
+  s.addEventListener("click",e=>{
+    const a=e.target.closest("[data-inv5-del-in]");
+    if(a&&confirm("Xóa phiếu nhập này?")){const id=a.dataset.inv5DelIn;inv5Imports=inv5Imports.filter(x=>x.id!==id);inv5History=inv5History.filter(x=>x.id!=="H"+id);inv5Save(INV5_IN_KEY,inv5Imports);inv5Save(INV5_HIST_KEY,inv5History);inv5Refresh()}
+    const b=e.target.closest("[data-inv5-del-count]");
+    if(b&&confirm("Xóa bản kiểm kê này?")){const id=b.dataset.inv5DelCount;inv5Counts=inv5Counts.filter(x=>x.id!==id);inv5History=inv5History.filter(x=>x.id!=="H"+id);inv5Save(INV5_COUNT_KEY,inv5Counts);inv5Save(INV5_HIST_KEY,inv5History);inv5Refresh()}
+  });
+  inv5Refresh();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",inv5Setup);else inv5Setup();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  const SUPABASE_URL="https://tufzlxfrtdhestbemcly.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gsKYsz40vs6iyWqkb6zyqg_OwoM8k87";
+  const TABLE="clinic_income_sync";
+  const DATA_KEY="bs_hung_income_daily_v11";
+  const SYNC_KEYS=[
+    "bs_hung_drugs_daily_v11",
+    "bs_hung_labs_daily_v11",
+    "bs_hung_gyne_daily_v11",
+    "bs_hung_ultrasound_daily_v11",
+    "bs_hung_inv5_items",
+    "bs_hung_inv5_in",
+    "bs_hung_inv5_count",
+    "bs_hung_inv5_hist"
+  ];
+  const ALL_KEYS=[DATA_KEY,...SYNC_KEYS];
+  const MARKER_KEY="bs_hung_clinic_sync_marker_v1";
+  const DIRTY_KEY="bs_hung_clinic_sync_dirty_v1";
+  const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
+  });
+  const el=id=>document.getElementById(id);
+  let user=null, lastRemoteUpdatedAt=null, ready=false, applyingRemote=false;
+  let pushTimer=null, pollTimer=null, pendingRemote=null, busy=false;
+  let localDirty=false, conflict=false;
+  const originalSetItem=Storage.prototype.setItem;
+
+  function status(message,kind="normal"){
+    const node=el("clinicSyncStatus"),badge=el("clinicSyncBadge");
+    if(node) node.textContent=message;
+    if(badge){
+      badge.textContent=kind==="ok"?"Đã kết nối":kind==="warn"?"Cần xử lý":kind==="error"?"Lỗi đồng bộ":"Đang hoạt động";
+      badge.style.color=kind==="ok"?"#047857":kind==="warn"?"#b45309":kind==="error"?"#b91c1c":"#64748b";
+    }
+  }
+  function show(id,on){el(id)?.classList.toggle("sync-hidden",!on)}
+  function setLoginUI(logged){show("clinicSyncLoginArea",!logged);show("clinicSyncReadyArea",logged)}
+  function parseStored(key){
+    const raw=localStorage.getItem(key);
+    if(raw===null)return null;
+    try{return JSON.parse(raw)}catch(_){return raw}
+  }
+  function makeSnapshot(){
+    const keys={};
+    SYNC_KEYS.forEach(k=>{const value=parseStored(k);if(value!==null)keys[k]=value});
+    const patients=parseStored(DATA_KEY);
+    return {patients:Array.isArray(patients)?patients:[],app_state:{schema_version:1,keys}};
+  }
+  function downloadBackup(){
+    const backup={format:"bs-hung-clinic-backup-v1",created_at:new Date().toISOString(),keys:{}};
+    ALL_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)backup.keys[k]=v});
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="sao_luu_so_thu_tien_bs_hung_"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},1500);
+    status("Đã tạo bản sao lưu JSON của dữ liệu trên thiết bị này.","ok");
+  }
+  function marker(){
+    try{return JSON.parse(localStorage.getItem(MARKER_KEY)||"null")}catch(_){return null}
+  }
+  function saveMarker(ts){
+    lastRemoteUpdatedAt=ts||null;
+    originalSetItem.call(localStorage,MARKER_KEY,JSON.stringify({uid:user?.id,updated_at:lastRemoteUpdatedAt}));
+    originalSetItem.call(localStorage,DIRTY_KEY,"0");
+    localDirty=false;conflict=false;
+  }
+  function markDirty(){
+    if(!ready||applyingRemote||!user)return;
+    localDirty=true;
+    originalSetItem.call(localStorage,DIRTY_KEY,"1");
+    clearTimeout(pushTimer);
+    pushTimer=setTimeout(()=>pushSnapshot(false),1300);
+  }
+  function hasUnsavedForm(){
+    const name=el("patientName")?.value?.trim();
+    if(name)return true;
+    if(document.querySelector('input[type="checkbox"]:checked,input[type="radio"]:checked'))return true;
+    const custom=[...document.querySelectorAll(".custom-row input")];
+    if(custom.some(x=>String(x.value||"").trim()))return true;
+    return false;
+  }
+  function applySnapshot(row,afterReload=true){
+    if(!row)return;
+    applyingRemote=true;
+    try{
+      originalSetItem.call(localStorage,DATA_KEY,JSON.stringify(Array.isArray(row.patients)?row.patients:[]));
+      const state=row.app_state&&typeof row.app_state==="object"?row.app_state:{};
+      const keys=state.keys&&typeof state.keys==="object"?state.keys:{};
+      if(Number(state.schema_version)>=1){
+        SYNC_KEYS.forEach(key=>{
+          if(!Object.prototype.hasOwnProperty.call(keys,key))localStorage.removeItem(key);
+        });
+      }
+      Object.entries(keys).forEach(([key,value])=>{
+        if(!SYNC_KEYS.includes(key))return;
+        originalSetItem.call(localStorage,key,JSON.stringify(value));
+      });
+      saveMarker(row.updated_at);
+    }finally{applyingRemote=false}
+    if(afterReload){status("Đã nhận dữ liệu mới từ Cloud. Đang tải lại sổ để cập nhật danh mục, bệnh nhân và kho thuốc…","ok");setTimeout(()=>location.reload(),450)}
+  }
+  async function fetchRemote(){
+    if(!client||!user)return {row:null,error:new Error("Chưa kết nối Supabase")};
+    return await client.from(TABLE).select("user_id,patients,app_state,updated_at").eq("user_id",user.id).maybeSingle();
+  }
+  async function pushSnapshot(force){
+    if(!client||!user||!ready||busy)return false;
+    busy=true;
+    try{
+      const snap=makeSnapshot(),now=new Date().toISOString();
+      const payload={user_id:user.id,patients:snap.patients,app_state:snap.app_state,updated_at:now};
+      let result;
+      if(force||!lastRemoteUpdatedAt){
+        result=await client.from(TABLE).upsert(payload,{onConflict:"user_id"}).select("updated_at").single();
+      }else{
+        result=await client.from(TABLE).update({patients:payload.patients,app_state:payload.app_state,updated_at:now})
+          .eq("user_id",user.id).eq("updated_at",lastRemoteUpdatedAt).select("updated_at").maybeSingle();
+      }
+      if(result.error)throw result.error;
+      if(!result.data){
+        conflict=true;ready=false;show("clinicSyncConflictChoice",true);
+        status("Phát hiện thiết bị khác đã cập nhật dữ liệu trước. Tôi chưa ghi đè để tránh mất phiếu. Hãy chọn cách xử lý bên dưới.","warn");
+        return false;
+      }
+      saveMarker(result.data.updated_at||now);
+      status("Đã đồng bộ thành công lúc "+new Date().toLocaleTimeString("vi-VN")+". Bệnh nhân: "+snap.patients.length+".","ok");
+      return true;
+    }catch(err){
+      console.error("Clinic cloud sync error",err);
+      status("Chưa đồng bộ được: "+(err.message||String(err))+". Dữ liệu trên thiết bị vẫn được giữ.","error");
+      return false;
+    }finally{busy=false}
+  }
+  async function forceUpload(){
+    if(!confirm("Thao tác này sẽ dùng toàn bộ dữ liệu trên thiết bị hiện tại để cập nhật dữ liệu Cloud, thay thế bản Cloud đang có. Anh đã sao lưu và chắc chắn muốn tiếp tục chưa?"))return;
+    ready=true;show("clinicSyncConflictChoice",false);show("clinicSyncFirstChoice",false);
+    const ok=await pushSnapshot(true);if(ok)startPolling();
+  }
+  async function pullCloud(){
+    if(!confirm("Tôi sẽ tự tải bản sao lưu dữ liệu hiện tại của thiết bị này, sau đó thay dữ liệu trên thiết bị bằng dữ liệu Cloud. Tiếp tục?"))return;
+    const b=await fetchRemote();if(b.error){status("Không đọc được dữ liệu Cloud: "+b.error.message,"error");return}
+    if(!b.data){status("Cloud chưa có dữ liệu để tải.","warn");return}
+    downloadBackup();
+    applySnapshot(b.data,true);
+  }
+  async function initializeCloud(){
+    if(!confirm("Đưa toàn bộ dữ liệu bệnh nhân, danh mục và kho thuốc trên thiết bị này lên Cloud làm bản dữ liệu chung ban đầu? Nếu Cloud đã có dữ liệu, bản Cloud sẽ được thay bằng dữ liệu trên thiết bị này."))return;
+    ready=true;show("clinicSyncFirstChoice",false);
+    const ok=await pushSnapshot(true);if(ok)startPolling();
+  }
+  function showFirstChoice(){
+    ready=false;show("clinicSyncFirstChoice",true);show("clinicSyncConflictChoice",false);show("clinicSyncPendingChoice",false);
+    status("Tài khoản đã đăng nhập. Thiết bị này chưa được ghép với dữ liệu Cloud. Hãy chọn lấy dữ liệu Cloud về hoặc khởi tạo Cloud từ thiết bị này.","warn");
+  }
+  async function handleRemoteUpdate(row){
+    if(!row)return;
+    if(!lastRemoteUpdatedAt){pendingRemote=row;show("clinicSyncPendingChoice",true);return}
+    if(row.updated_at===lastRemoteUpdatedAt)return;
+    if(localDirty||localStorage.getItem(DIRTY_KEY)==="1"){
+      conflict=true;ready=false;show("clinicSyncConflictChoice",true);
+      status("Cloud có phiên bản mới trong khi thiết bị này cũng có thay đổi chưa đồng bộ. Không tự ghi đè; hãy chọn cách xử lý.","warn");
+      return;
+    }
+    if(hasUnsavedForm()){
+      pendingRemote=row;show("clinicSyncPendingChoice",true);
+      status("Thiết bị kia vừa cập nhật dữ liệu. Hãy lưu hoặc làm mới phần đang nhập, rồi bấm ‘Cập nhật dữ liệu mới’.","warn");
+      return;
+    }
+    applySnapshot(row,true);
+  }
+  async function pollOnce(){
+    if(!client||!user||!ready||busy||!navigator.onLine)return;
+    const {data,error}=await fetchRemote();
+    if(error){console.warn(error);return}
+    if(data)await handleRemoteUpdate(data);
+  }
+  function startPolling(){
+    clearInterval(pollTimer);pollTimer=setInterval(pollOnce,12000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollOnce()});
+    window.addEventListener("online",pollOnce);
+  }
+  async function initializeAfterLogin(){
+    setLoginUI(true);show("clinicSyncFirstChoice",false);show("clinicSyncConflictChoice",false);show("clinicSyncPendingChoice",false);
+    const {data,error}=await fetchRemote();
+    if(error){status("Đăng nhập được nhưng chưa đọc được dữ liệu Cloud: "+error.message,"error");return}
+    const m=marker();localDirty=localStorage.getItem(DIRTY_KEY)==="1";
+    if(!data){
+      lastRemoteUpdatedAt=null;showFirstChoice();
+      status("Cloud chưa có bản dữ liệu chung. Hãy dùng máy tính đang chứa dữ liệu gốc để khởi tạo Cloud lần đầu.","warn");
+      return;
+    }
+    if(!m||m.uid!==user.id){showFirstChoice();return}
+    lastRemoteUpdatedAt=m.updated_at||null;
+    if(localDirty){
+      if(data.updated_at===lastRemoteUpdatedAt){ready=true;status("Có dữ liệu mới trên thiết bị này chưa được đẩy lên Cloud. Đang đồng bộ…","warn");await pushSnapshot(false);if(ready)startPolling()}
+      else{ready=false;show("clinicSyncConflictChoice",true);status("Cả Cloud và thiết bị này đều có thay đổi kể từ lần đồng bộ cuối. Không tự ghi đè dữ liệu.","warn")}
+      return;
+    }
+    ready=true;
+    if(data.updated_at!==lastRemoteUpdatedAt){await handleRemoteUpdate(data)}
+    else status("Đã kết nối và đồng bộ. Bệnh nhân trên Cloud: "+(data.patients||[]).length+".","ok");
+    if(ready)startPolling();
+  }
+  async function login(){
+    if(!client){status("Không tải được thư viện Supabase. Kiểm tra kết nối Internet rồi tải lại trang.","error");return}
+    const email=el("clinicSyncEmail").value.trim(),password=el("clinicSyncPassword").value;
+    if(!email||!password){alert("Vui lòng nhập email và mật khẩu tài khoản quản trị.");return}
+    status("Đang đăng nhập…");
+    const {data,error}=await client.auth.signInWithPassword({email,password});
+    if(error){status("Đăng nhập không thành công: "+error.message,"error");return}
+    user=data.user;el("clinicSyncPassword").value="";
+    await initializeAfterLogin();
+  }
+  async function logout(){
+    if(!client)return;
+    ready=false;user=null;lastRemoteUpdatedAt=null;clearInterval(pollTimer);clearTimeout(pushTimer);
+    await client.auth.signOut();setLoginUI(false);show("clinicSyncFirstChoice",false);show("clinicSyncConflictChoice",false);show("clinicSyncPendingChoice",false);
+    status("Đã đăng xuất. Dữ liệu đã lưu trên thiết bị không bị xóa.");
+  }
+  function installStorageWatcher(){
+    Storage.prototype.setItem=function(key,value){
+      const result=originalSetItem.call(this,key,value);
+      if(this===localStorage&&ALL_KEYS.includes(String(key)))markDirty();
+      return result;
+    };
+  }
+  if(!client){status("Không tải được thư viện Supabase. Kiểm tra Internet.","error");return}
+  installStorageWatcher();
+  el("clinicSyncLogin")?.addEventListener("click",login);
+  el("clinicSyncLogout")?.addEventListener("click",logout);
+  el("clinicSyncNow")?.addEventListener("click",async()=>{
+    if(conflict){show("clinicSyncConflictChoice",true);status("Đang có xung đột. Hãy chọn một trong hai hướng xử lý trước.","warn");return}
+    if(localDirty||localStorage.getItem(DIRTY_KEY)==="1")await pushSnapshot(false);else await pollOnce();
+  });
+  el("clinicSyncBackup")?.addEventListener("click",downloadBackup);
+  el("clinicSyncBackup2")?.addEventListener("click",downloadBackup);
+  el("clinicSyncInitialize")?.addEventListener("click",initializeCloud);
+  el("clinicSyncPullFirst")?.addEventListener("click",pullCloud);
+  el("clinicSyncForcePush")?.addEventListener("click",forceUpload);
+  el("clinicSyncResolvePull")?.addEventListener("click",pullCloud);
+  el("clinicSyncApplyPending")?.addEventListener("click",()=>{if(pendingRemote){downloadBackup();applySnapshot(pendingRemote,true)}});
+  client.auth.getSession().then(({data})=>{
+    if(data.session){user=data.session.user;initializeAfterLogin()}
+  }).catch(err=>status("Không khôi phục được phiên đăng nhập: "+err.message,"error"));
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==="SIGNED_OUT"){ready=false;user=null;setLoginUI(false);status("Đã đăng xuất.")}
+  });
+})();
+</script>
+</body>
+</html>
