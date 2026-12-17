@@ -70,7 +70,7 @@ async function loadBirthdayPatients() {
   };
   Object.entries(groups).forEach(([key,rows])=>{const el=$("birthdayCount_"+key);if(el)el.textContent=String(rows.length);});
   const mothers=birthdayRows.filter(r=>!isChild(r)).length,children=birthdayRows.filter(isChild).length;
-  $("birthdayReminderStatus").textContent="Đã tải "+birthdayRows.length+" ngày sinh: "+mothers+" mẹ và "+children+" bé. Mỗi dịp sinh nhật có mã ưu đãi riêng trong năm "+n.year+".";
+  $("birthdayReminderStatus").textContent="Đã tải "+birthdayRows.length+" ngày sinh: "+mothers+" mẹ và "+children+" bé. Mã ưu đãi được ẩn sau khi áp dụng trong năm "+n.year+".";
 }
 async function ensureCoupon(key,year) {
   const {data,error}=await db.rpc("issue_birthday_discount_coupon",{p_patient_key:key,p_birthday_year:year});
@@ -108,6 +108,12 @@ function showBirthdayList(mode) {
     });
     couponWrap.append(coupon,copy);card.append(details,couponWrap);target.append(card);
     ensureCoupon(row.patient_key,n.year).then(code=>{
+      if(!code){
+        coupon.textContent="✓ Đã áp dụng – mã đã được ẩn";
+        coupon.title="Ưu đãi sinh nhật năm nay đã được áp dụng";
+        copy.disabled=true;
+        return;
+      }
       coupon.dataset.code=code;coupon.textContent=code+" · Giảm 50.000đ";coupon.title="Mã riêng, không trùng lặp";copy.disabled=false;
     }).catch(err=>{coupon.textContent="Chưa cấp được mã";coupon.title=err.message;console.error(err);});
   });
@@ -123,6 +129,31 @@ $("refreshBirthdayReminder")?.addEventListener("click",refreshBirthdayData);
 ["motherToday","childToday","motherMonth","childMonth"].forEach(key=>$("birthdayCard_"+key)?.addEventListener("click",()=>showBirthdayList(key)));
 $("birthdayListBack")?.addEventListener("click",()=>$("birthdayListPanel").hidden=true);
 
+async function applyBirthdayCoupon(code,button,result) {
+  if(!window.confirm("Xác nhận áp dụng ưu đãi 50.000đ cho mã "+code+"? Sau khi áp dụng, mã sẽ bị xóa và không thể dùng lại."))return;
+  button.disabled=true;button.textContent="Đang áp dụng…";
+  try{
+    if(!await admin())throw new Error("Chỉ tài khoản quản trị mới được áp dụng mã.");
+    const {data,error}=await db.rpc("apply_birthday_discount_coupon_for_admin",{p_coupon_code:code});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.message||"Không thể áp dụng mã.");
+    result.replaceChildren();result.dataset.state="valid";
+    const heading=document.createElement("strong");heading.textContent="✓ Đã áp dụng ưu đãi thành công";
+    const message=document.createElement("span");message.textContent="Mã "+code+" đã được xóa khỏi danh sách mã có thể sử dụng. Ưu đãi: "+Number(data.discount_vnd||50000).toLocaleString("vi-VN")+"đ.";
+    result.append(heading,message);
+    document.querySelectorAll(".birthdayCoupon").forEach(coupon=>{
+      if((coupon.dataset.code||"").toUpperCase()!==code.toUpperCase())return;
+      coupon.textContent="✓ Đã áp dụng – mã đã được ẩn";coupon.title="Ưu đãi sinh nhật này đã được áp dụng";
+      delete coupon.dataset.code;
+      const copy=coupon.parentElement?.querySelector(".birthdayCouponCopy");
+      if(copy){copy.disabled=true;copy.textContent="Đã áp dụng";}
+    });
+  }catch(error){
+    button.disabled=false;button.textContent="Áp dụng";
+    const message=document.createElement("span");message.textContent="Chưa áp dụng được: "+(error?.message||"Lỗi hệ thống.");
+    result.append(message);console.error("[Áp dụng mã sinh nhật]",error);
+  }
+}
 async function checkBirthdayCoupon(event) {
   event?.preventDefault();
   const input=$("birthdayCouponCheckInput"),button=$("birthdayCouponCheckButton"),result=$("birthdayCouponCheckResult");
@@ -148,13 +179,16 @@ async function checkBirthdayCoupon(event) {
         "Hiệu lực: "+(data.valid_from?viDate(data.valid_from):"Chưa thiết lập")+" – "+(data.valid_until?viDate(data.valid_until):"Chưa thiết lập")
       ];
       lines.forEach(value=>{const line=document.createElement("span");line.textContent=value;result.append(line);});
+      if(data.valid){
+        const apply=document.createElement("button");apply.type="button";apply.className="secondary birthdayCouponApply";
+        apply.textContent="Áp dụng";
+        apply.addEventListener("click",()=>applyBirthdayCoupon(data.coupon_code||code,apply,result));
+        result.append(apply);
+      }
     }
   }catch(error){
-    result.dataset.state="invalid";
-    result.textContent="Không kiểm tra được mã: "+(error?.message||"Lỗi hệ thống.");
+    result.dataset.state="invalid";result.textContent="Không kiểm tra được mã: "+(error?.message||"Lỗi hệ thống.");
     console.error("[Kiểm tra mã sinh nhật]",error);
-  }finally{
-    button.disabled=false;button.textContent="Kiểm tra mã";
-  }
+  }finally{button.disabled=false;button.textContent="Kiểm tra mã";}
 }
 $("birthdayCouponCheckForm")?.addEventListener("submit",checkBirthdayCoupon);
