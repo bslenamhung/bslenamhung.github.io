@@ -122,3 +122,39 @@ $("toggleBirthdayReminder")?.addEventListener("click",openBirthdayPanel);
 $("refreshBirthdayReminder")?.addEventListener("click",refreshBirthdayData);
 ["motherToday","childToday","motherMonth","childMonth"].forEach(key=>$("birthdayCard_"+key)?.addEventListener("click",()=>showBirthdayList(key)));
 $("birthdayListBack")?.addEventListener("click",()=>$("birthdayListPanel").hidden=true);
+
+async function checkBirthdayCoupon(event) {
+  event?.preventDefault();
+  const input=$("birthdayCouponCheckInput"),button=$("birthdayCouponCheckButton"),result=$("birthdayCouponCheckResult");
+  if(!input||!button||!result)return;
+  const code=input.value.trim();
+  result.hidden=false;result.removeAttribute("data-state");result.textContent="";
+  if(!code){result.textContent="Vui lòng nhập mã sinh nhật.";result.dataset.state="invalid";return;}
+  button.disabled=true;button.textContent="Đang kiểm tra…";
+  try{
+    if(!await admin())throw new Error("Chỉ tài khoản quản trị mới được kiểm tra mã.");
+    const {data,error}=await db.rpc("check_birthday_coupon_for_admin",{p_coupon_code:code});
+    if(error)throw error;
+    if(!data||typeof data!=="object")throw new Error("Phản hồi kiểm tra mã không hợp lệ.");
+    result.dataset.state=data.valid?"valid":"invalid";
+    const heading=document.createElement("strong");heading.textContent=data.message||"Kết quả kiểm tra mã";
+    result.append(heading);
+    if(data.found){
+      const lines=[
+        "Mã: "+(data.coupon_code||code.toUpperCase()),
+        "Khách hàng: "+(data.patient_name||"Chưa cập nhật"),
+        "Số điện thoại: "+(data.patient_phone||"Chưa cập nhật"),
+        "Ưu đãi: "+(Number(data.discount_vnd||0).toLocaleString("vi-VN"))+"đ",
+        "Hiệu lực: "+(data.valid_from?viDate(data.valid_from):"Chưa thiết lập")+" – "+(data.valid_until?viDate(data.valid_until):"Chưa thiết lập")
+      ];
+      lines.forEach(value=>{const line=document.createElement("span");line.textContent=value;result.append(line);});
+    }
+  }catch(error){
+    result.dataset.state="invalid";
+    result.textContent="Không kiểm tra được mã: "+(error?.message||"Lỗi hệ thống.");
+    console.error("[Kiểm tra mã sinh nhật]",error);
+  }finally{
+    button.disabled=false;button.textContent="Kiểm tra mã";
+  }
+}
+$("birthdayCouponCheckForm")?.addEventListener("submit",checkBirthdayCoupon);
