@@ -1751,6 +1751,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   let user=null, lastRemoteUpdatedAt=null, ready=false, applyingRemote=false;
   let pushTimer=null, pollTimer=null, pendingRemote=null, busy=false;
   let localDirty=false, conflict=false;
+  let localMutationVersion=0;
   const originalSetItem=Storage.prototype.setItem;
 
   function status(message,kind="normal"){
@@ -1804,6 +1805,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   function markDirty(){
     if(!ready||applyingRemote||!user)return;
+    localMutationVersion++;
     localDirty=true;
     originalSetItem.call(localStorage,DIRTY_KEY,"1");
     clearTimeout(pushTimer);
@@ -1844,6 +1846,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   async function pushSnapshot(force){
     if(!client||!user||!ready||busy)return false;
     busy=true;
+    const versionAtStart=localMutationVersion;
     try{
       const snap=makeSnapshot(),now=new Date().toISOString();
       const payload={user_id:user.id,patients:snap.patients,app_state:snap.app_state,updated_at:now};
@@ -1860,14 +1863,29 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         status("Phát hiện thiết bị khác đã cập nhật dữ liệu trước. Tôi chưa ghi đè để tránh mất phiếu. Hãy chọn cách xử lý bên dưới.","warn");
         return false;
       }
-      saveMarker(result.data.updated_at||now);
-      status("Đã đồng bộ thành công lúc "+new Date().toLocaleTimeString("vi-VN")+". Bệnh nhân: "+snap.patients.length+".","ok");
+      const remoteTs=result.data.updated_at||now;
+      if(localMutationVersion===versionAtStart){
+        saveMarker(remoteTs);
+        status("Đã đồng bộ thành công lúc "+new Date().toLocaleTimeString("vi-VN")+". Bệnh nhân: "+snap.patients.length+".","ok");
+      }else{
+        lastRemoteUpdatedAt=remoteTs;
+        originalSetItem.call(localStorage,MARKER_KEY,JSON.stringify({uid:user.id,updated_at:remoteTs}));
+        localDirty=true;
+        originalSetItem.call(localStorage,DIRTY_KEY,"1");
+        status("Đã gửi một phần thay đổi lên Cloud; có thao tác mới phát sinh trong lúc đồng bộ. Hệ thống đang gửi tiếp để không bỏ sót dữ liệu.","warn");
+      }
       return true;
     }catch(err){
       console.error("Clinic cloud sync error",err);
       status("Chưa đồng bộ được: "+(err.message||String(err))+". Dữ liệu trên thiết bị vẫn được giữ.","error");
       return false;
-    }finally{busy=false}
+    }finally{
+      busy=false;
+      if(ready&&localDirty&&!conflict){
+        clearTimeout(pushTimer);
+        pushTimer=setTimeout(()=>pushSnapshot(false),500);
+      }
+    }
   }
   async function forceUpload(){
     if(!confirm("Thao tác này sẽ dùng toàn bộ dữ liệu trên thiết bị hiện tại để cập nhật dữ liệu Cloud. Trước khi ghi đè, hệ thống sẽ tải bản sao lưu Cloud về thiết bị. Anh chắc chắn muốn tiếp tục?"))return;
@@ -1878,6 +1896,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     const ok=await pushSnapshot(true);if(ok)startPolling();
   }
   async function pullCloud(){
+    if(hasUnsavedForm()){
+      status("Đang có thông tin chưa lưu trên biểu mẫu. Hãy lưu hoặc làm mới biểu mẫu trước khi lấy dữ liệu Cloud để tránh mất nội dung đang nhập.","warn");
+      return;
+    }
     if(!confirm("Tôi sẽ tự tải bản sao lưu dữ liệu hiện tại của thiết bị này, sau đó thay dữ liệu trên thiết bị bằng dữ liệu Cloud. Tiếp tục?"))return;
     const b=await fetchRemote();if(b.error){status("Không đọc được dữ liệu Cloud: "+b.error.message,"error");return}
     if(!b.data){status("Cloud chưa có dữ liệu để tải.","warn");return}
@@ -1974,15 +1996,21 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   el("clinicSyncLogout")?.addEventListener("click",logout);
   el("clinicSyncNow")?.addEventListener("click",async()=>{
     if(conflict){show("clinicSyncConflictChoice",true);status("Đang có xung đột. Hãy chọn một trong hai hướng xử lý trước.","warn");return}
-    if(localDirty||localStorage.getItem(DIRTY_KEY)==="1")await pushSnapshot(false);else await pollOnce();
-  });
+    if(localDirty||localStorage.getItem(DIRTY_KEY)==="1")await pushSnapshot(false);else await pollOnce();  });
   el("clinicSyncBackup")?.addEventListener("click",downloadBackup);
   el("clinicSyncBackup2")?.addEventListener("click",downloadBackup);
   el("clinicSyncInitialize")?.addEventListener("click",initializeCloud);
   el("clinicSyncPullFirst")?.addEventListener("click",pullCloud);
   el("clinicSyncForcePush")?.addEventListener("click",forceUpload);
   el("clinicSyncResolvePull")?.addEventListener("click",pullCloud);
-  el("clinicSyncApplyPending")?.addEventListener("click",()=>{if(pendingRemote){downloadBackup();applySnapshot(pendingRemote,true)}});
+  el("clinicSyncApplyPending")?.addEventListener("click",()=>{
+    if(!pendingRemote)return;
+    if(hasUnsavedForm()){
+      status("Đang có thông tin chưa lưu trên biểu mẫu. Hãy lưu hoặc làm mới biểu mẫu trước khi nhận dữ liệu từ thiết bị kia.","warn");
+      return;
+    }
+    downloadBackup();applySnapshot(pendingRemote,true);
+  });
   client.auth.getSession().then(({data})=>{
     if(data.session){user=data.session.user;initializeAfterLogin()}
   }).catch(err=>status("Không khôi phục được phiên đăng nhập: "+err.message,"error"));
