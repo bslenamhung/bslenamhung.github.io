@@ -1774,14 +1774,24 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     const patients=parseStored(DATA_KEY);
     return {patients:Array.isArray(patients)?patients:[],app_state:{schema_version:1,keys}};
   }
-  function downloadBackup(){
-    const backup={format:"bs-hung-clinic-backup-v1",created_at:new Date().toISOString(),keys:{}};
-    ALL_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)backup.keys[k]=v});
+  function downloadJsonBackup(backup,filename){
     const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download="sao_luu_so_thu_tien_bs_hung_"+new Date().toISOString().slice(0,10)+".json";
-    document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},1500);
+    a.href=url;a.download=filename;
+    document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},1800);
+  }
+  function downloadBackup(){
+    const backup={format:"bs-hung-clinic-backup-v1",source:"device",created_at:new Date().toISOString(),keys:{}};
+    ALL_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)backup.keys[k]=v});
+    downloadJsonBackup(backup,"sao_luu_so_thu_tien_bs_hung_"+new Date().toISOString().slice(0,10)+".json");
     status("Đã tạo bản sao lưu JSON của dữ liệu trên thiết bị này.","ok");
+  }
+  function downloadCloudBackup(row){
+    const backup={format:"bs-hung-clinic-backup-v1",source:"cloud-before-overwrite",created_at:new Date().toISOString(),updated_at:row?.updated_at||null,keys:{}};
+    backup.keys[DATA_KEY]=JSON.stringify(Array.isArray(row?.patients)?row.patients:[]);
+    const keys=row?.app_state?.keys&&typeof row.app_state.keys==="object"?row.app_state.keys:{};
+    Object.entries(keys).forEach(([k,v])=>{if(SYNC_KEYS.includes(k))backup.keys[k]=JSON.stringify(v)});
+    downloadJsonBackup(backup,"sao_luu_du_lieu_cloud_truoc_khi_ghi_de_"+new Date().toISOString().slice(0,10)+".json");
   }
   function marker(){
     try{return JSON.parse(localStorage.getItem(MARKER_KEY)||"null")}catch(_){return null}
@@ -1860,7 +1870,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     }finally{busy=false}
   }
   async function forceUpload(){
-    if(!confirm("Thao tác này sẽ dùng toàn bộ dữ liệu trên thiết bị hiện tại để cập nhật dữ liệu Cloud, thay thế bản Cloud đang có. Anh đã sao lưu và chắc chắn muốn tiếp tục chưa?"))return;
+    if(!confirm("Thao tác này sẽ dùng toàn bộ dữ liệu trên thiết bị hiện tại để cập nhật dữ liệu Cloud. Trước khi ghi đè, hệ thống sẽ tải bản sao lưu Cloud về thiết bị. Anh chắc chắn muốn tiếp tục?"))return;
+    const remote=await fetchRemote();
+    if(remote.error){status("Không thể sao lưu bản Cloud trước khi ghi đè: "+remote.error.message,"error");return}
+    if(remote.data)downloadCloudBackup(remote.data);
     ready=true;show("clinicSyncConflictChoice",false);show("clinicSyncFirstChoice",false);
     const ok=await pushSnapshot(true);if(ok)startPolling();
   }
@@ -1872,7 +1885,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     applySnapshot(b.data,true);
   }
   async function initializeCloud(){
-    if(!confirm("Đưa toàn bộ dữ liệu bệnh nhân, danh mục và kho thuốc trên thiết bị này lên Cloud làm bản dữ liệu chung ban đầu? Nếu Cloud đã có dữ liệu, bản Cloud sẽ được thay bằng dữ liệu trên thiết bị này."))return;
+    const remote=await fetchRemote();
+    if(remote.error){status("Không kiểm tra được Cloud trước khi khởi tạo: "+remote.error.message,"error");return}
+    if(!confirm("Đưa toàn bộ dữ liệu bệnh nhân, danh mục và kho thuốc trên thiết bị này lên Cloud làm bản dữ liệu chung?"+(remote.data?" Cloud hiện đã có dữ liệu; hệ thống sẽ tải bản sao lưu Cloud trước khi thay thế.":" Cloud hiện chưa có bản ghi.")))return;
+    if(remote.data)downloadCloudBackup(remote.data);
     ready=true;show("clinicSyncFirstChoice",false);
     const ok=await pushSnapshot(true);if(ok)startPolling();
   }
