@@ -1995,4 +1995,60 @@ document.addEventListener("DOMContentLoaded",function(){
  },true);
 })();
 </script>
+<script id="stale-patient-alerts-v1">
+(function(){
+ const $=id=>document.getElementById(id);
+ const client=()=>window.__BSHUNG_SUPABASE_CLIENT__;
+ const dateOnly=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ const daysBetween=(a,b)=>Math.floor((dateOnly(b)-dateOnly(a))/86400000);
+ const fmt=d=>{if(!d)return "Chưa có";const x=new Date(d+"T00:00:00");return isNaN(x)?"Chưa có":x.toLocaleDateString("vi-VN");};
+ const safe=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ function showList(kind,rows){
+  const panel=$(kind==="pregnancy"?"stalePregnancyPanel":"staleObstetricPanel");
+  const list=$(kind==="pregnancy"?"stalePregnancyPatientList":"staleObstetricPatientList");
+  const status=$(kind==="pregnancy"?"stalePregnancyPanelStatus":"staleObstetricPanelStatus");
+  const section=$(kind==="pregnancy"?"pregnancyAdmin":"adminDueDatePanel");
+  if(!panel||!list)return;
+  document.querySelectorAll("#adminView .adminExpandablePanel").forEach(el=>el.hidden=true);
+  ["stalePregnancyPanel","staleObstetricPanel"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
+  if(section==="adminDueDatePanel")$(section).hidden=false;
+  panel.hidden=false;
+  status.textContent=rows.length?("Có "+rows.length+" bệnh nhân cần được rà soát."):"Không có bệnh nhân nào quá hạn theo tiêu chí hiện tại.";
+  list.innerHTML=rows.length?rows.map((p,i)=>'<article class="panel stalePatientRow"><strong>'+(i+1)+'. '+safe(p.display_name||"Chưa có tên")+'</strong><div>SĐT: '+safe(p.phone||"Chưa cập nhật")+'</div><div>Ngày dự sinh: '+fmt(p.due_date)+'</div><div>Lần cập nhật số liệu gần nhất: '+fmt(p.last_date)+'</div><small>Đã '+p.days+' ngày chưa cập nhật</small></article>').join(""):'<p class="muted">Danh sách hiện đang trống.</p>';
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ async function load(kind){
+  const status=$(kind==="pregnancy"?"stalePregnancyPanelStatus":"staleObstetricPanelStatus");
+  const list=$(kind==="pregnancy"?"stalePregnancyPatientList":"staleObstetricPatientList");
+  if(status)status.textContent="Đang tải danh sách bệnh nhân…";
+  const db=client();
+  if(!db){if(status)status.textContent="Chưa kết nối được cơ sở dữ liệu. Vui lòng tải lại trang.";return;}
+  try{
+   const [pr,records]=await Promise.all([
+    db.from("profiles").select("user_id,display_name,phone,due_date,created_at").not("due_date","is",null),
+    kind==="pregnancy"
+      ?db.from("fetal_weight_records").select("patient_user_id,scan_date").order("scan_date",{ascending:false})
+      :db.from("patient_weight_entries").select("patient_user_id,measured_on").order("measured_on",{ascending:false})
+   ]);
+   if(pr.error)throw pr.error;if(records.error)throw records.error;
+   const latest=new Map();
+   (records.data||[]).forEach(r=>{const d=kind==="pregnancy"?r.scan_date:r.measured_on;if(r.patient_user_id&&d&&!latest.has(r.patient_user_id))latest.set(r.patient_user_id,d);});
+   const today=dateOnly(new Date());
+   const threshold=kind==="pregnancy"?28:7;
+   const rows=(pr.data||[]).map(p=>{const last=latest.get(p.user_id)||p.created_at?.slice(0,10)||null;const days=last?daysBetween(new Date(last+"T00:00:00"),today):9999;return {...p,last_date:last,days};}).filter(p=>p.days>threshold).sort((a,b)=>b.days-a.days);
+   const count=$(kind==="pregnancy"?"stalePregnancyAlertCount":"staleObstetricAlertCount");
+   const bell=$(kind==="pregnancy"?"stalePregnancyAlert":"staleObstetricAlert");
+   if(count)count.textContent=String(rows.length);if(bell)bell.hidden=rows.length===0;
+   showList(kind,rows);
+  }catch(error){if(status)status.textContent="Không tải được danh sách: "+(error?.message||"Lỗi kết nối hoặc quyền truy cập.");if(list)list.innerHTML='<p class="muted">Vui lòng thử tải lại trang hoặc kiểm tra quyền truy cập dữ liệu.</p>';}
+ }
+ function bind(kind,bellId,closeId){
+  const bell=$(bellId),close=$(closeId);
+  bell?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();load(kind);});
+  close?.addEventListener("click",()=>{const p=$(kind==="pregnancy"?"stalePregnancyPanel":"staleObstetricPanel");if(p)p.hidden=true;});
+ }
+ bind("pregnancy","stalePregnancyAlert","closeStalePregnancyPanel");
+ bind("obstetric","staleObstetricAlert","closeStaleObstetricPanel");
+})();
+</script>
 </body></html>
