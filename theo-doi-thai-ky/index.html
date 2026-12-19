@@ -2052,4 +2052,18 @@ document.addEventListener("DOMContentLoaded",function(){
  bind("obstetric","staleObstetricAlert","closeStaleObstetricPanel");
 })();
 </script>
+<script id="clinic-header-fixed-height">
+(function(){
+  const header=document.querySelector("body>header.clinicHeader");
+  if(!header)return;
+  const update=()=>{
+    const height=Math.ceil(header.getBoundingClientRect().height);
+    if(height>0)document.body.style.setProperty("--clinic-header-height",height+"px");
+  };
+  update();
+  if("ResizeObserver" in window)new ResizeObserver(update).observe(header);
+  window.addEventListener("resize",update,{passive:true});
+  window.addEventListener("orientationchange",()=>requestAnimationFrame(update),{passive:true});
+})();
+</script>
 </body></html>
