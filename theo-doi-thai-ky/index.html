@@ -1979,7 +1979,7 @@ document.addEventListener("DOMContentLoaded",function(){
  };
  const ids=Object.values(targets);
  document.addEventListener("click",function(event){
-  const button=event.target.closest("#adminView .adminAreaSwitch button");
+  if(event.target.closest(".stalePregnancyAlert"))return;\n  const button=event.target.closest("#adminView .adminAreaSwitch button");
   if(!button||!targets[button.id])return;
   event.preventDefault();
   event.stopImmediatePropagation();
