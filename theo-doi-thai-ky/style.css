@@ -2268,10 +2268,13 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
   }
 }
 
-/* Keep only the upper clinic brand bar visible while patient/admin pages scroll. */
-body:has(#patientView:not([hidden])) header.clinicHeader,
-body:has(#adminView:not([hidden])) header.clinicHeader{
+/* Pin the original clinic brand header at the top while the patient/admin page scrolls. */
+body:has(#patientView:not([hidden])) > header.clinicHeader,
+body:has(#adminView:not([hidden])) > header.clinicHeader{
   position:sticky!important;
   top:0!important;
-  z-index:9000!important;
+  z-index:10002!important;
+  width:100%!important;
+  background:#fff!important;
+  align-self:flex-start!important;
 }
