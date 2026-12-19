@@ -55,5 +55,5 @@
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 };
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{const wait=setInterval(()=>{if(document.querySelector("#patientGamePanel")){clearInterval(wait);init();}},250);});else init();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
