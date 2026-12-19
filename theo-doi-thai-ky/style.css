@@ -2268,13 +2268,36 @@ html body #pregnancyArticleModal .pregnancyArticleDialog{
   }
 }
 
-/* Pin the original clinic brand header at the top while the patient/admin page scrolls. */
+/* Fixed clinic header shared by every patient tab and the admin interface.
+   The measured header height is reserved above main to prevent content overlap. */
 body:has(#patientView:not([hidden])) > header.clinicHeader,
 body:has(#adminView:not([hidden])) > header.clinicHeader{
-  position:sticky!important;
+  position:fixed!important;
   top:0!important;
+  left:0!important;
+  right:0!important;
   z-index:10002!important;
   width:100%!important;
   background:#fff!important;
   align-self:flex-start!important;
 }
+body:has(#patientView:not([hidden])) > main,
+body:has(#adminView:not([hidden])) > main{
+  padding-top:calc(var(--clinic-header-height, 0px) + 18px)!important;
+}
+/* Keep the same top brand bar in the installed full-screen patient app mode too. */
+body.patient-app-mode>header.clinicHeader{
+  display:flex!important;
+  position:fixed!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  z-index:10002!important;
+  background:#fff!important;
+}
+body.patient-app-mode #patientView{
+  top:var(--clinic-header-height, 0px)!important;
+  height:calc(100dvh - var(--clinic-header-height, 0px))!important;
+  inset-inline:0!important;
+}
+
