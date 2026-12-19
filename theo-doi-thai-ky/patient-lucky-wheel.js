@@ -42,7 +42,8 @@
    @media(min-width:600px){.plw-stage{width:300px}}
   `;
   document.head.append(style);
-  const gameGrid=card.closest(".patientGameGrid");\n  if(gameGrid)gameGrid.insertAdjacentElement("afterend",panel);else card.insertAdjacentElement("afterend",panel);
+  const gameGrid=card.closest(".patientGameGrid");
+  if(gameGrid)gameGrid.insertAdjacentElement("afterend",panel);else card.insertAdjacentElement("afterend",panel);
   button.addEventListener("click",()=>{panel.hidden=!panel.hidden;if(!panel.hidden)panel.scrollIntoView({behavior:"smooth",block:"center"});});
   const wheel=panel.querySelector(".plw-wheel"),spin=panel.querySelector(".plw-spin"),result=panel.querySelector(".plw-result");
   let rotation=0,busy=false;
