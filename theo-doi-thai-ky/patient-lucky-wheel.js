@@ -10,8 +10,7 @@
   const panel=document.createElement("section");
   panel.className="patientLuckyWheelPanel";
   panel.hidden=true;
-  const prizes=Array(32).fill("luck");
-  [[0,"50000"],[3,"20000"],[7,"10000"],[9,"20000"],[11,"10000"],[13,"20000"],[15,"10000"],[17,"20000"],[19,"10000"],[21,"20000"],[23,"10000"],[25,"20000"],[27,"10000"],[29,"10000"],[31,"10000"],[5,"10000"]].forEach(([i,v])=>prizes[i]=v);
+  const prizes=Array.from({length:32},(_,i)=>i%2===1?"luck":(i===0?"50000":[2,6,10,14,18].includes(i)?"20000":"10000"));
   const wheelColors=["#f4a6c5","#f6d88b","#a8d8cf","#c8b2e8"];
   const slice=360/prizes.length;
   const gradient=prizes.map((value,i)=>`${wheelColors[i%4]} ${i*slice}deg ${(i+1)*slice}deg`).join(",");
