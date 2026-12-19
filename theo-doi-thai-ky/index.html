@@ -1960,4 +1960,39 @@ document.addEventListener("DOMContentLoaded",function(){
 <script type="module" src="perpetual-calendar-analysis.js?v=20261217-v1"></script>
 <script type="module" src="perpetual-calendar-important-days.js?v=20261217-v1"></script>
 <script type="module" src="postpartum-baby-names.js?v=20261216-twin-fields-v1"></script>
+<script id="admin-first-level-exclusive-navigation">
+/* Mỗi nút quản trị cấp 1 chỉ mở đúng một khu vực; không để các panel chồng/lẫn nhau. */
+(function(){
+ const nav=document.querySelector("#adminView .adminAreaSwitch");
+ if(!nav||nav.dataset.exclusiveReady)return;
+ nav.dataset.exclusiveReady="1";
+ const targets={
+  togglePregnancyAdmin:"pregnancyAdmin",
+  toggleObstetricTracking:"adminDueDatePanel",
+  togglePostpartumAdmin:"postpartumAdminPanel",
+  toggleRegistrationApproval:"registrationApprovalPanel",
+  toggleInfertilityAdmin:"infertilityAdminPanel",
+  toggleGynecologyAdmin:"gynecologyAdminPanel",
+  togglePatientAccessStats:"patientAccessStatsPanel",
+  toggleBirthdayReminder:"birthdayReminderPanel",
+  toggleLuckyWheelAdmin:"luckyWheelAdminPanel"
+ };
+ const ids=Object.values(targets);
+ document.addEventListener("click",function(event){
+  const button=event.target.closest("#adminView .adminAreaSwitch button");
+  if(!button||!targets[button.id])return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const admin=document.getElementById("adminView");
+  ids.forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=true;});
+  admin.querySelectorAll(".adminExpandablePanel").forEach(panel=>panel.hidden=true);
+  nav.querySelectorAll("button").forEach(item=>{item.classList.remove("active");item.setAttribute("aria-expanded","false");});
+  const target=document.getElementById(targets[button.id]);
+  if(target)target.hidden=false;
+  button.classList.add("active");
+  button.setAttribute("aria-expanded","true");
+  if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+ },true);
+})();
+</script>
 </body></html>
