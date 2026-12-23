@@ -295,15 +295,41 @@ async function loadVisits(kind,id){
  const {data,error}=await db.from(c.visits).select("*").eq("record_id",id).order("visit_date",{ascending:false});
  if(error){const p=document.createElement("p");p.textContent="Không tải được lịch sử lần khám.";target.append(p);console.error(error);return;}
  if(!data?.length){const p=document.createElement("p");p.className="muted";p.textContent="Chưa có lần khám nào được ghi nhận.";target.append(p);return;}
- data.forEach(v=>{
+ let gynecologyFiles=[];
+ if(kind==="gynecology"&&state.gynecology.selected?.patient_user_id){
+  const dates=[...new Set(data.map(v=>v.visit_date).filter(Boolean))];
+  if(dates.length){
+   const {data:tests,error:testError}=await db.from("patient_test_records").select("id,test_date,test_name").eq("patient_user_id",state.gynecology.selected.patient_user_id).eq("note","Đính kèm từ lần khám phụ khoa").in("test_date",dates);
+   if(testError)console.error("Không tải được tệp xét nghiệm phụ khoa:",testError);
+   if(tests?.length){
+    const {data:files,error:fileError}=await db.from("patient_test_attachments").select("test_record_id,storage_path,file_name,mime_type").in("test_record_id",tests.map(t=>t.id));
+    if(fileError)console.error("Không tải được tệp đính kèm phụ khoa:",fileError);
+    gynecologyFiles=files||[];
+    const testMap=new Map(tests.map(t=>[t.id,t]));
+    gynecologyFiles=gynecologyFiles.map(f=>({...f,test_date:testMap.get(f.test_record_id)?.test_date}));
+   }
+  }
+ }
+ for(const v of data){
   const card=document.createElement("article");card.className="specialtyVisitCard";
   const h=document.createElement("strong");h.textContent=dateText(v.visit_date)+" · "+(v.visit_type||"Lần khám");
   card.append(h);
   const keys=kind==="infertility"?["diagnosis","investigations","treatment","follow_up_date","notes"]:["symptoms","diagnosis","investigations","treatment","follow_up_date","notes"];
   const labels={symptoms:"Triệu chứng",diagnosis:"Chẩn đoán",investigations:"Xét nghiệm / kết quả",treatment:"Điều trị / xử trí",follow_up_date:"Tái khám",notes:"Ghi chú"};
   keys.forEach(k=>{if(!v[k])return;const p=document.createElement("p");p.textContent=labels[k]+": "+(k==="follow_up_date"?dateText(v[k]):v[k]);card.append(p);});
+  const related=gynecologyFiles.filter(f=>f.test_date===v.visit_date);
+  if(related.length){
+   const wrap=document.createElement("div");wrap.className="infertilityTestFileLinks";
+   const title=document.createElement("strong");title.textContent="Tệp xét nghiệm đính kèm:";wrap.append(title);
+   for(const file of related){
+    const {data:signed,error:signedError}=await db.storage.from("patient-lab-files").createSignedUrl(file.storage_path,3600);
+    if(signedError||!signed?.signedUrl){console.error("Không tạo được liên kết tệp phụ khoa:",signedError);continue;}
+    const a=document.createElement("a");a.href=signed.signedUrl;a.target="_blank";a.rel="noopener";a.textContent="📎 "+file.file_name;wrap.append(a);
+   }
+   if(wrap.childElementCount>1)card.append(wrap);
+  }
   target.append(card);
- });
+ }
 }
 async function saveRecord(kind,event){
  event.preventDefault();const c=configs[kind],s=state[kind],form=$(c.form),status=$(c.status);
@@ -482,10 +508,42 @@ async function saveVisit(kind,event){
  const {data:auth}=await db.auth.getUser();const rawVisit=form.elements.namedItem("visit_date")?.value.trim()||"",rawFollow=form.elements.namedItem("follow_up_date")?.value.trim()||"";
  if(!viDateToIso(rawVisit)){status.textContent="Vui lòng nhập ngày khám hợp lệ theo dd/mm/yyyy.";return;}
  if(rawFollow&&!viDateToIso(rawFollow)){status.textContent="Ngày tái khám không hợp lệ. Vui lòng nhập dd/mm/yyyy.";return;}
+ const files=kind==="gynecology"?Array.from($("gynecologyVisitFiles")?.files||[]):[];
+ if(files.length&&!s.selected.patient_user_id){status.textContent="Hồ sơ này chưa liên kết tài khoản bệnh nhân nên chưa thể lưu tệp xét nghiệm.";return;}
+ for(const file of files){
+  if(!infertilityFileMime(file)){status.textContent="Tệp "+file.name+" không đúng định dạng. Chọn JPG, PNG, WEBP, PDF, DOC hoặc DOCX.";return;}
+  if(file.size<1||file.size>10*1024*1024){status.textContent="Tệp "+file.name+" phải lớn hơn 0 và không vượt quá 10 MB.";return;}
+ }
  const values=getFormValues(form,c.visitFields);
- const {error}=await db.from(c.visits).insert({...values,record_id:s.selected.id,created_by:auth.user.id});
- if(error){status.textContent="Không lưu được lần khám ("+error.code+").";console.error(error);return;}
- status.textContent="Đã lưu lần khám.";form.reset();form.elements.visit_date.value=isoDateToVi(today);await loadVisits(kind,s.selected.id);
+ const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Đang lưu…";status.textContent="";
+ const {data:visit,error}=await db.from(c.visits).insert({...values,record_id:s.selected.id,created_by:auth.user.id}).select("id,visit_date").single();
+ if(error||!visit){status.textContent="Không lưu được lần khám ("+(error?.code||"lỗi không xác định")+").";console.error(error);button.disabled=false;button.textContent="＋ Lưu lần khám";return;}
+ const failures=[];
+ if(files.length){
+  for(const file of files){
+   let testId=null,storagePath=null;
+   try{
+    const testName="Phụ khoa - "+file.name.slice(0,110);
+    const {data:test,error:testError}=await db.from("patient_test_records").insert({patient_user_id:s.selected.patient_user_id,created_by:auth.user.id,test_date:visit.visit_date,test_name:testName,note:"Đính kèm từ lần khám phụ khoa"}).select("id").single();
+    if(testError||!test)throw new Error(testError?.message||"Không tạo được hồ sơ tệp xét nghiệm.");
+    testId=test.id;
+    const safeName=file.name.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"phieu-xet-nghiem";
+    storagePath=s.selected.patient_user_id+"/"+test.id+"/"+crypto.randomUUID()+"_"+safeName;
+    const {error:uploadError}=await db.storage.from("patient-lab-files").upload(storagePath,file,{contentType:infertilityFileMime(file),upsert:false});
+    if(uploadError)throw new Error("Không tải được "+file.name+": "+uploadError.message);
+    const {error:metaError}=await db.from("patient_test_attachments").insert({test_record_id:test.id,patient_user_id:s.selected.patient_user_id,created_by:auth.user.id,storage_path:storagePath,file_name:file.name,mime_type:infertilityFileMime(file),size_bytes:file.size});
+    if(metaError)throw new Error("Không lưu được thông tin tệp "+file.name+": "+metaError.message);
+   }catch(err){
+    failures.push(err?.message||("Lỗi tải "+file.name));
+    if(storagePath){const {error:cleanup}=await db.storage.from("patient-lab-files").remove([storagePath]);if(cleanup)console.error(cleanup);}
+    if(testId){const {error:cleanup}=await db.from("patient_test_records").delete().eq("id",testId);if(cleanup)console.error(cleanup);}
+   }
+  }
+ }
+ form.reset();form.elements.visit_date.value=isoDateToVi(today);
+ status.textContent=failures.length?"Đã lưu lần khám, nhưng chưa tải được "+failures.length+" tệp: "+failures.join(" · "):"Đã lưu lần khám"+(files.length?" và "+files.length+" tệp xét nghiệm.":" .");
+ await loadVisits(kind,s.selected.id);
+ button.disabled=false;button.textContent="＋ Lưu lần khám";
 }
 function init(kind){
  const c=configs[kind],s=state[kind];
