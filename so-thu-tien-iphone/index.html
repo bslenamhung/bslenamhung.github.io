@@ -471,7 +471,7 @@ function syncDateDisplay(id){
  if(input&&display) display.textContent=formatDate(input.value)||"Chọn ngày";
 }
 
-function today(){return new Date().toISOString().slice(0,10)}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function vnd(k){return (Math.round(Number(k)||0)*1000).toLocaleString("vi-VN")+" đ"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function escA(s){return esc(s)}
