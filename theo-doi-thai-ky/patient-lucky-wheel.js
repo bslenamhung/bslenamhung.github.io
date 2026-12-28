@@ -4,7 +4,7 @@
  const fmt=n=>Number(n||0).toLocaleString("vi-VN");
  const money=n=>fmt(n)+"đ";
  const when=s=>s?new Date(s).toLocaleString("vi-VN"):"—";
- const prizePct={grand:"0,02%",first:"0,1%",second:"0,2%",third:"0,4%",encouragement:"1%",luck:"98,28%"};
+ const prizePct={grand:"0,02%",first:"0,1%",second:"0,2%",third:"0,4%",encouragement:"1%",luck:"98,28%"};\n const outcomeIndex={grand:0,first:1,second:2,third:3,encouragement:4,luck:5};
  const admin=async()=>{if(!db)return false;const r=await db.auth.getSession();return !r.error&&r.data?.session?.user?.app_metadata?.role==="admin";};
  const patient=async()=>{if(!db)return false;const r=await db.auth.getSession();return !r.error&&r.data?.session?.user?.app_metadata?.role==="patient"&&!!r.data?.session?.user?.id;};
  const css=document.createElement("style");
@@ -35,7 +35,7 @@
   }
   spin.addEventListener("click",async()=>{
    if(busy)return;busy=true;lastMessage="";spin.disabled=true;result.textContent="Đang xác nhận lượt và quay…";
-   try{const r=await db.rpc("lucky_wheel_spin");if(r.error)throw r.error;if(!r.data?.success)throw new Error("Chưa ghi nhận được kết quả.");rotation+=2880+Math.floor(Math.random()*360);wheel.style.transform="rotate("+rotation+"deg)";await new Promise(resolve=>window.setTimeout(resolve,5100));lastMessage="🎉 "+r.data.outcome_label+(Number(r.data.voucher_amount_vnd)>0?" · Voucher trị giá "+money(r.data.voucher_amount_vnd):"");result.textContent=lastMessage;}
+   try{const r=await db.rpc("lucky_wheel_spin");if(r.error)throw r.error;if(!r.data?.success)throw new Error("Chưa ghi nhận được kết quả.");const idx=outcomeIndex[r.data.outcome_code]??5,current=((rotation%360)+360)%360,target=(360-((idx*60)+30)+360)%360,delta=(target-current+360)%360;rotation+=2880+delta;wheel.style.transform="rotate("+rotation+"deg)";await new Promise(resolve=>window.setTimeout(resolve,5100));lastMessage="🎉 "+r.data.outcome_label+(Number(r.data.voucher_amount_vnd)>0?" · Voucher trị giá "+money(r.data.voucher_amount_vnd):"");result.textContent=lastMessage;}
    catch(e){lastMessage=e?.message||"Không quay được lúc này. Vui lòng thử lại.";result.textContent=lastMessage;console.error("[Quay may mắn]",e);}
    finally{busy=false;await refresh();if(lastMessage)result.textContent=lastMessage;}
   });
