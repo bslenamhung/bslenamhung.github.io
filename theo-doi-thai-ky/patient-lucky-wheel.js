@@ -67,7 +67,7 @@
   }
   async function loadAdmin(){
    setStatus("Đang tải dữ liệu vòng quay…");if(!await admin())throw new Error("Chỉ tài khoản quản trị mới được truy cập chức năng này.");
-   const rs=await Promise.all([db.from("lucky_wheel_campaign").select("total_spin_budget,total_granted").eq("id",true).single(),db.from("lucky_wheel_inventory").select("outcome_code,outcome_label,total_quantity,remaining_quantity").order("outcome_order"),db.from("profiles").select("user_id,display_name,phone,username").order("display_name"),db.from("lucky_wheel_patient_balances").select("patient_user_id,granted_spins,used_spins"),db.from("lucky_wheel_admin_grants").select("id,patient_user_id,quantity,note,created_at").order("created_at",{ascending:false}).limit(30)]);
+   const rs=await Promise.all([db.from("lucky_wheel_campaign").select("total_spin_budget,total_granted").eq("id",true).single(),db.from("lucky_wheel_inventory").select("outcome_code,outcome_label,total_quantity,remaining_quantity").order("outcome_order"),db.rpc("lucky_wheel_admin_list_patients"),db.from("lucky_wheel_patient_balances").select("patient_user_id,granted_spins,used_spins"),db.from("lucky_wheel_admin_grants").select("id,patient_user_id,quantity,note,created_at").order("created_at",{ascending:false}).limit(30)]);
    for(const r of rs)if(r.error)throw r.error;patients=rs[2].data||[];balances=new Map((rs[3].data||[]).map(x=>[x.patient_user_id,x]));inventory=rs[1].data||[];
    const names=new Map(patients.map(p=>[p.user_id,p.display_name||p.username||p.user_id]));grants=(rs[4].data||[]).map(g=>({...g,patient_name:names.get(g.patient_user_id)||g.patient_user_id}));render(rs[0].data);setStatus("Đã tải dữ liệu. Chỉ phần Game được kết nối.");
   }
