@@ -10,7 +10,7 @@ async function recordContactClick(type){
   try{
     if(!window.supabase||!window.SUPABASE_URL)return;
     if(!['phone','zalo'].includes(type))return;
-    const c=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY||window.SUPABASE_ANON_KEY);
+    const c=window.getBSHungSupabaseClient?.(); if(!c)return;
     await c.rpc('record_contact_click',{p_contact_type:type});
   }catch(e){/* non-blocking */}
 }
@@ -28,7 +28,7 @@ async function loadData(){
   let snapshot=null;
   try{
     if(window.supabase&&window.SUPABASE_URL&&window.SUPABASE_ANON_KEY){
-      const client=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+      const client=window.getBSHungSupabaseClient?.(); if(!client)return;
       const query=client.from('site_content_public').select('content,updated_at').eq('id',1).maybeSingle();
       const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase read timeout')),3500));
       const {data,error}=await Promise.race([query,timeout]);
