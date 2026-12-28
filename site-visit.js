@@ -6,7 +6,7 @@
   async function run(){
     try{
       if(!window.supabase || !window.SUPABASE_URL) return;
-      const c=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY||window.SUPABASE_ANON_KEY);
+      const c=window.getBSHungSupabaseClient?.(); if(!c)return;
       const r=await c.rpc('record_site_visit');
       if(r?.error) throw r.error;
       const row=Array.isArray(r.data)?r.data[0]:r.data;
