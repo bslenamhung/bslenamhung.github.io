@@ -4,7 +4,8 @@
  const fmt=n=>Number(n||0).toLocaleString("vi-VN");
  const money=n=>fmt(n)+"đ";
  const when=s=>s?new Date(s).toLocaleString("vi-VN"):"—";
- const prizePct={grand:"0,02%",first:"0,1%",second:"0,2%",third:"0,4%",encouragement:"1%",luck:"98,28%"};\n const outcomeIndex={grand:0,first:1,second:2,third:3,encouragement:4,luck:5};
+ const prizePct={grand:"0,02%",first:"0,1%",second:"0,2%",third:"0,4%",encouragement:"1%",luck:"98,28%"};
+ const outcomeIndex={grand:0,first:1,second:2,third:3,encouragement:4,luck:5};
  const admin=async()=>{if(!db)return false;const r=await db.auth.getSession();return !r.error&&r.data?.session?.user?.app_metadata?.role==="admin";};
  const patient=async()=>{if(!db)return false;const r=await db.auth.getSession();return !r.error&&r.data?.session?.user?.app_metadata?.role==="patient"&&!!r.data?.session?.user?.id;};
  const css=document.createElement("style");
