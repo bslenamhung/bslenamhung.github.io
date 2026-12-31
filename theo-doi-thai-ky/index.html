@@ -2056,4 +2056,68 @@ document.addEventListener("DOMContentLoaded",function(){
   window.addEventListener("orientationchange",()=>requestAnimationFrame(update),{passive:true});
 })();
 </script>
+
+<script id="patient-game-fireworks-2027">
+(function(){
+  if(window.__bsHungGameFireworks2027Ready)return;
+  window.__bsHungGameFireworks2027Ready=true;
+  const nav=document.getElementById("patientBottomNav");
+  if(!nav)return;
+  let canvas=null,ctx=null,raf=0,rockets=[],sparks=[],startedAt=0,lastTime=0,resizeHandler=null;
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  function stop(){
+    if(raf)cancelAnimationFrame(raf);
+    raf=0;rockets=[];sparks=[];
+    if(resizeHandler)window.removeEventListener("resize",resizeHandler);
+    resizeHandler=null;
+    if(canvas){canvas.remove();canvas=null;ctx=null;}
+  }
+  function launch(){
+    stop();
+    canvas=document.createElement("canvas");
+    canvas.setAttribute("aria-hidden","true");
+    canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:99999;pointer-events:none;";
+    document.body.appendChild(canvas);
+    ctx=canvas.getContext("2d");
+    if(!ctx){stop();return;}
+    const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);};
+    resize();resizeHandler=resize;window.addEventListener("resize",resizeHandler,{passive:true});
+    startedAt=performance.now();lastTime=startedAt;
+    const colors=["#f43f86","#ffbd4a","#54c8f5","#a78bfa","#ffffff","#f97316"];
+    function rocket(){
+      const x=rand(innerWidth*.12,innerWidth*.88);
+      rockets.push({x,y:innerHeight+12,vx:rand(-.7,.7),vy:rand(-8,-11),targetY:rand(innerHeight*.16,innerHeight*.62),color:colors[Math.floor(Math.random()*colors.length)]});
+    }
+    for(let i=0;i<3;i++)setTimeout(rocket,i*260);
+    function burst(r){
+      const n=rand(42,68),color=r.color;
+      for(let i=0;i<n;i++){const a=Math.PI*2*i/n+rand(-.08,.08),speed=rand(1.5,5.2);sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:rand(42,76),max:76,color,size:rand(1.2,2.7)});}
+    }
+    function frame(now){
+      if(!canvas)return;
+      const dt=Math.min(2,(now-lastTime)/16.67||1);lastTime=now;
+      ctx.clearRect(0,0,innerWidth,innerHeight);
+      if(now-startedAt<2600&&Math.random()<.12)rocket();
+      rockets=rockets.filter(r=>r.y>r.targetY);
+      for(const r of rockets){
+        r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.045*dt;
+        ctx.beginPath();ctx.moveTo(r.x,r.y+13);ctx.lineTo(r.x-r.vx*2,r.y+25);ctx.strokeStyle=r.color;ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;
+        if(r.y<=r.targetY){burst(r);r.y=-1;}
+      }
+      for(const p of sparks){
+        p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.045*dt;p.vx*=.985;p.life-=dt;
+        ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;sparks=sparks.filter(p=>p.life>0);
+      if(now-startedAt<6200||sparks.length||rockets.length)raf=requestAnimationFrame(frame);else stop();
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  nav.addEventListener("click",function(e){
+    const button=e.target.closest('button[data-target="game"]');
+    if(button)launch();
+  });
+})();
+</script>
+
 </body></html>
